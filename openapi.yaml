@@ -1,0 +1,3046 @@
+openapi: 3.1.0
+info:
+  title: FreshCook Server API
+  version: 0.3.0
+  description: 'Practices 8–11. Five authenticated Edge Functions for external catalogs; personal CRUD through
+    Supabase PostgREST with Row Level Security. Supabase Auth endpoints handle signup, email confirmation and
+    password recovery. Provider responses and auth-gateway errors may not follow the application error schema.
+
+
+    Pagination: all PostgREST list GET operations support limit/offset, Range and Prefer: count=exact. Catalog
+    Edge Functions currently return provider-bounded arrays without server-side pages; no pagination is claimed
+    for them.
+
+
+    Versioning: info.version is the version of the FreshCook HTTP contract, not the OpenAPI specification revision
+    or the Supabase installation version. Patch = compatible bug fixes or documentation, minor = backward-compatible
+    additions, major = breaking client-visible changes requiring a separately deployed contract. No runtime X-API-Version
+    response header or /vN path is implemented.'
+servers:
+- url: https://{projectRef}.supabase.co
+  variables:
+    projectRef:
+      default: YOUR_PROJECT_REF
+      description: Supabase project reference
+security:
+- UserJWT: []
+  ProjectKey: []
+tags:
+- name: Catalog proxy
+- name: Personal data REST
+- name: Settings and profile
+paths:
+  /functions/v1/products-lookup:
+    get:
+      tags:
+      - Catalog proxy
+      summary: Lookup a product by GTIN
+      operationId: products_lookup
+      responses:
+        '200':
+          description: Normalized catalog response; content may be cached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductLookup'
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '405':
+          description: 405 METHOD_NOT_ALLOWED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '429':
+          description: 429 RATE_LIMITED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '502':
+          description: 502 UPSTREAM_FAILURE (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '504':
+          description: 504 UPSTREAM_TIMEOUT (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: 500 INTERNAL_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: 404 NOT_FOUND (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      description: Requires Supabase user JWT and publishable apikey. Responses from the Auth platform may have
+        a different JSON shape.
+      parameters:
+      - name: gtin
+        in: query
+        required: true
+        description: Barcode 8–14 digits
+        schema:
+          type: string
+          pattern: ^[0-9]{8,14}$
+  /functions/v1/recipes-search:
+    get:
+      tags:
+      - Catalog proxy
+      summary: Search recipes by title
+      operationId: recipes_search
+      responses:
+        '200':
+          description: Normalized catalog response; content may be cached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeSummaries'
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '405':
+          description: 405 METHOD_NOT_ALLOWED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '429':
+          description: 429 RATE_LIMITED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '502':
+          description: 502 UPSTREAM_FAILURE (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '504':
+          description: 504 UPSTREAM_TIMEOUT (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: 500 INTERNAL_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      description: Requires Supabase user JWT and publishable apikey. Responses from the Auth platform may have
+        a different JSON shape.
+      parameters:
+      - name: query
+        in: query
+        required: true
+        description: 1–100 characters
+        schema:
+          type: string
+  /functions/v1/recipe-details:
+    get:
+      tags:
+      - Catalog proxy
+      summary: Get full recipe
+      operationId: recipe_details
+      responses:
+        '200':
+          description: Normalized catalog response; content may be cached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeDetail'
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '405':
+          description: 405 METHOD_NOT_ALLOWED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '429':
+          description: 429 RATE_LIMITED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '502':
+          description: 502 UPSTREAM_FAILURE (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '504':
+          description: 504 UPSTREAM_TIMEOUT (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: 500 INTERNAL_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '404':
+          description: 404 NOT_FOUND (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      description: Requires Supabase user JWT and publishable apikey. Responses from the Auth platform may have
+        a different JSON shape.
+      parameters:
+      - name: id
+        in: query
+        required: true
+        description: Numeric TheMealDB meal ID
+        schema:
+          type: string
+          pattern: ^[0-9]{1,20}$
+  /functions/v1/recipes-by-ingredient:
+    get:
+      tags:
+      - Catalog proxy
+      summary: Search recipes by one ingredient
+      operationId: recipes_by_ingredient
+      responses:
+        '200':
+          description: Normalized catalog response; content may be cached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeSummaries'
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '405':
+          description: 405 METHOD_NOT_ALLOWED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '429':
+          description: 429 RATE_LIMITED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '502':
+          description: 502 UPSTREAM_FAILURE (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '504':
+          description: 504 UPSTREAM_TIMEOUT (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: 500 INTERNAL_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      description: Requires Supabase user JWT and publishable apikey. Responses from the Auth platform may have
+        a different JSON shape.
+      parameters:
+      - name: ingredient
+        in: query
+        required: true
+        description: Single ingredient (free API only)
+        schema:
+          type: string
+  /functions/v1/recipe-categories:
+    get:
+      tags:
+      - Catalog proxy
+      summary: List provider recipe categories
+      operationId: recipe_categories
+      responses:
+        '200':
+          description: Normalized catalog response; content may be cached
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecipeCategoryList'
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '405':
+          description: 405 METHOD_NOT_ALLOWED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '429':
+          description: 429 RATE_LIMITED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '502':
+          description: 502 UPSTREAM_FAILURE (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '504':
+          description: 504 UPSTREAM_TIMEOUT (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '500':
+          description: 500 INTERNAL_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+      description: Requires Supabase user JWT and publishable apikey. Responses from the Auth platform may have
+        a different JSON shape.
+  /rest/v1/profiles:
+    get:
+      tags:
+      - Settings and profile
+      description: 'Supabase PostgREST endpoint; RLS limits rows. Use eq.id filter for a single record.
+
+
+        Pagination: limit/offset (and order for stability) or Range/Range-Unit; Content-Range in the response.
+        Use Prefer: count=exact to obtain total visible rows. RLS applies before results are returned; count never
+        includes unauthorized rows.'
+      parameters:
+      - name: select
+        in: query
+        required: false
+        schema:
+          type: string
+        example: '*'
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/PageOffset'
+      - $ref: '#/components/parameters/StableOrder'
+      - $ref: '#/components/parameters/PreferCount'
+      - $ref: '#/components/parameters/ItemsRange'
+      - $ref: '#/components/parameters/RangeUnit'
+      operationId: list_profiles
+      summary: List profiles
+      responses:
+        '200':
+          description: Rows visible to this user under RLS
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/profiles'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '206':
+          description: 'Partial Content: a page of rows visible under RLS (e.g. Prefer: count=exact and limited
+            range).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/profiles'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+    patch:
+      tags:
+      - Settings and profile
+      summary: Update own profiles by id
+      operationId: update_profiles
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                display_name: &id012
+                  type:
+                  - string
+                  - 'null'
+                avatar_url: &id013
+                  type:
+                  - string
+                  - 'null'
+      responses:
+        '204':
+          description: Updated; PostgREST may return 200 with representation
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /rest/v1/user_settings:
+    get:
+      tags:
+      - Settings and profile
+      description: 'Supabase PostgREST endpoint; RLS limits rows. Use eq.id filter for a single record.
+
+
+        Pagination: limit/offset (and order for stability) or Range/Range-Unit; Content-Range in the response.
+        Use Prefer: count=exact to obtain total visible rows. RLS applies before results are returned; count never
+        includes unauthorized rows.'
+      parameters:
+      - name: select
+        in: query
+        required: false
+        schema:
+          type: string
+        example: '*'
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/PageOffset'
+      - $ref: '#/components/parameters/StableOrder'
+      - $ref: '#/components/parameters/PreferCount'
+      - $ref: '#/components/parameters/ItemsRange'
+      - $ref: '#/components/parameters/RangeUnit'
+      operationId: list_user_settings
+      summary: List user_settings
+      responses:
+        '200':
+          description: Rows visible to this user under RLS
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/user_settings'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '206':
+          description: 'Partial Content: a page of rows visible under RLS (e.g. Prefer: count=exact and limited
+            range).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/user_settings'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+    patch:
+      tags:
+      - Settings and profile
+      summary: Update own user_settings by id
+      operationId: update_user_settings
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                theme: &id014
+                  type:
+                  - string
+                  - 'null'
+                expiration_warning_days: &id015
+                  type: integer
+                notifications_enabled: &id016
+                  type: boolean
+      responses:
+        '204':
+          description: Updated; PostgREST may return 200 with representation
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /rest/v1/product_categories:
+    get:
+      tags:
+      - Personal data REST
+      description: 'Supabase PostgREST endpoint; RLS limits rows. Use eq.id filter for a single record.
+
+
+        Pagination: limit/offset (and order for stability) or Range/Range-Unit; Content-Range in the response.
+        Use Prefer: count=exact to obtain total visible rows. RLS applies before results are returned; count never
+        includes unauthorized rows.'
+      parameters:
+      - name: select
+        in: query
+        required: false
+        schema:
+          type: string
+        example: '*'
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/PageOffset'
+      - $ref: '#/components/parameters/StableOrder'
+      - $ref: '#/components/parameters/PreferCount'
+      - $ref: '#/components/parameters/ItemsRange'
+      - $ref: '#/components/parameters/RangeUnit'
+      operationId: list_product_categories
+      summary: List product_categories
+      responses:
+        '200':
+          description: Rows visible to this user under RLS
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/product_categories'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '206':
+          description: 'Partial Content: a page of rows visible under RLS (e.g. Prefer: count=exact and limited
+            range).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/product_categories'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+    post:
+      tags:
+      - Personal data REST
+      summary: Create product_categories (user-owned rows only)
+      operationId: create_product_categories
+      parameters:
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: &id001
+                owner_id: &id017
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                name: &id018
+                  type:
+                  - string
+                  - 'null'
+                icon_name: &id019
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - name
+      responses:
+        '201':
+          description: Created (or 200/201 with representation depending on Prefer)
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    patch:
+      tags:
+      - Personal data REST
+      summary: Update own product_categories by id
+      operationId: update_product_categories
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: *id001
+      responses:
+        '204':
+          description: Updated; PostgREST may return 200 with representation
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+      - Personal data REST
+      summary: Delete own product_categories by id
+      operationId: delete_product_categories
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      responses:
+        '204':
+          description: Deleted if row is accessible; no-match also returns 204
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /rest/v1/recipe_categories:
+    get:
+      tags:
+      - Personal data REST
+      description: 'Supabase PostgREST endpoint; RLS limits rows. Use eq.id filter for a single record.
+
+
+        Pagination: limit/offset (and order for stability) or Range/Range-Unit; Content-Range in the response.
+        Use Prefer: count=exact to obtain total visible rows. RLS applies before results are returned; count never
+        includes unauthorized rows.'
+      parameters:
+      - name: select
+        in: query
+        required: false
+        schema:
+          type: string
+        example: '*'
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/PageOffset'
+      - $ref: '#/components/parameters/StableOrder'
+      - $ref: '#/components/parameters/PreferCount'
+      - $ref: '#/components/parameters/ItemsRange'
+      - $ref: '#/components/parameters/RangeUnit'
+      operationId: list_recipe_categories
+      summary: List recipe_categories
+      responses:
+        '200':
+          description: Rows visible to this user under RLS
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/recipe_categories'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '206':
+          description: 'Partial Content: a page of rows visible under RLS (e.g. Prefer: count=exact and limited
+            range).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/recipe_categories'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+    post:
+      tags:
+      - Personal data REST
+      summary: Create recipe_categories (user-owned rows only)
+      operationId: create_recipe_categories
+      parameters:
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: &id002
+                owner_id: &id020
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                name: &id021
+                  type:
+                  - string
+                  - 'null'
+                external_name: &id022
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - name
+      responses:
+        '201':
+          description: Created (or 200/201 with representation depending on Prefer)
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    patch:
+      tags:
+      - Personal data REST
+      summary: Update own recipe_categories by id
+      operationId: update_recipe_categories
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: *id002
+      responses:
+        '204':
+          description: Updated; PostgREST may return 200 with representation
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+      - Personal data REST
+      summary: Delete own recipe_categories by id
+      operationId: delete_recipe_categories
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      responses:
+        '204':
+          description: Deleted if row is accessible; no-match also returns 204
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /rest/v1/products:
+    get:
+      tags:
+      - Personal data REST
+      description: 'Supabase PostgREST endpoint; RLS limits rows. Use eq.id filter for a single record.
+
+
+        Pagination: limit/offset (and order for stability) or Range/Range-Unit; Content-Range in the response.
+        Use Prefer: count=exact to obtain total visible rows. RLS applies before results are returned; count never
+        includes unauthorized rows.'
+      parameters:
+      - name: select
+        in: query
+        required: false
+        schema:
+          type: string
+        example: '*'
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/PageOffset'
+      - $ref: '#/components/parameters/StableOrder'
+      - $ref: '#/components/parameters/PreferCount'
+      - $ref: '#/components/parameters/ItemsRange'
+      - $ref: '#/components/parameters/RangeUnit'
+      operationId: list_products
+      summary: List products
+      responses:
+        '200':
+          description: Rows visible to this user under RLS
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/products'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '206':
+          description: 'Partial Content: a page of rows visible under RLS (e.g. Prefer: count=exact and limited
+            range).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/products'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+    post:
+      tags:
+      - Personal data REST
+      summary: Create products (user-owned rows only)
+      operationId: create_products
+      parameters:
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: &id003
+                owner_id: &id023
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                category_id: &id024
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                name: &id025
+                  type:
+                  - string
+                  - 'null'
+                barcode: &id026
+                  type:
+                  - string
+                  - 'null'
+                brand: &id027
+                  type:
+                  - string
+                  - 'null'
+                default_unit: &id028
+                  type:
+                  - string
+                  - 'null'
+                image_url: &id029
+                  type:
+                  - string
+                  - 'null'
+                source: &id030
+                  type:
+                  - string
+                  - 'null'
+                external_id: &id031
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - name
+              - source
+      responses:
+        '201':
+          description: Created (or 200/201 with representation depending on Prefer)
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    patch:
+      tags:
+      - Personal data REST
+      summary: Update own products by id
+      operationId: update_products
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: *id003
+      responses:
+        '204':
+          description: Updated; PostgREST may return 200 with representation
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+      - Personal data REST
+      summary: Delete own products by id
+      operationId: delete_products
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      responses:
+        '204':
+          description: Deleted if row is accessible; no-match also returns 204
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /rest/v1/storage_zones:
+    get:
+      tags:
+      - Personal data REST
+      description: 'Supabase PostgREST endpoint; RLS limits rows. Use eq.id filter for a single record.
+
+
+        Pagination: limit/offset (and order for stability) or Range/Range-Unit; Content-Range in the response.
+        Use Prefer: count=exact to obtain total visible rows. RLS applies before results are returned; count never
+        includes unauthorized rows.'
+      parameters:
+      - name: select
+        in: query
+        required: false
+        schema:
+          type: string
+        example: '*'
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/PageOffset'
+      - $ref: '#/components/parameters/StableOrder'
+      - $ref: '#/components/parameters/PreferCount'
+      - $ref: '#/components/parameters/ItemsRange'
+      - $ref: '#/components/parameters/RangeUnit'
+      operationId: list_storage_zones
+      summary: List storage_zones
+      responses:
+        '200':
+          description: Rows visible to this user under RLS
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/storage_zones'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '206':
+          description: 'Partial Content: a page of rows visible under RLS (e.g. Prefer: count=exact and limited
+            range).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/storage_zones'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+    post:
+      tags:
+      - Personal data REST
+      summary: Create storage_zones (user-owned rows only)
+      operationId: create_storage_zones
+      parameters:
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: &id004
+                owner_id: &id032
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                name: &id033
+                  type:
+                  - string
+                  - 'null'
+                zone_type: &id034
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - owner_id
+              - name
+      responses:
+        '201':
+          description: Created (or 200/201 with representation depending on Prefer)
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    patch:
+      tags:
+      - Personal data REST
+      summary: Update own storage_zones by id
+      operationId: update_storage_zones
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: *id004
+      responses:
+        '204':
+          description: Updated; PostgREST may return 200 with representation
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+      - Personal data REST
+      summary: Delete own storage_zones by id
+      operationId: delete_storage_zones
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      responses:
+        '204':
+          description: Deleted if row is accessible; no-match also returns 204
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /rest/v1/stock_batches:
+    get:
+      tags:
+      - Personal data REST
+      description: 'Supabase PostgREST endpoint; RLS limits rows. Use eq.id filter for a single record.
+
+
+        Pagination: limit/offset (and order for stability) or Range/Range-Unit; Content-Range in the response.
+        Use Prefer: count=exact to obtain total visible rows. RLS applies before results are returned; count never
+        includes unauthorized rows.'
+      parameters:
+      - name: select
+        in: query
+        required: false
+        schema:
+          type: string
+        example: '*'
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/PageOffset'
+      - $ref: '#/components/parameters/StableOrder'
+      - $ref: '#/components/parameters/PreferCount'
+      - $ref: '#/components/parameters/ItemsRange'
+      - $ref: '#/components/parameters/RangeUnit'
+      operationId: list_stock_batches
+      summary: List stock_batches
+      responses:
+        '200':
+          description: Rows visible to this user under RLS
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/stock_batches'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '206':
+          description: 'Partial Content: a page of rows visible under RLS (e.g. Prefer: count=exact and limited
+            range).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/stock_batches'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+    post:
+      tags:
+      - Personal data REST
+      summary: Create stock_batches (user-owned rows only)
+      operationId: create_stock_batches
+      parameters:
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: &id005
+                owner_id: &id035
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                product_id: &id036
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                storage_zone_id: &id037
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                quantity: &id038
+                  type:
+                  - number
+                  - 'null'
+                unit: &id039
+                  type:
+                  - string
+                  - 'null'
+                expiration_date: &id040
+                  type:
+                  - string
+                  - 'null'
+                  format: date
+              required:
+              - owner_id
+              - product_id
+              - quantity
+      responses:
+        '201':
+          description: Created (or 200/201 with representation depending on Prefer)
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    patch:
+      tags:
+      - Personal data REST
+      summary: Update own stock_batches by id
+      operationId: update_stock_batches
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: *id005
+      responses:
+        '204':
+          description: Updated; PostgREST may return 200 with representation
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+      - Personal data REST
+      summary: Delete own stock_batches by id
+      operationId: delete_stock_batches
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      responses:
+        '204':
+          description: Deleted if row is accessible; no-match also returns 204
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /rest/v1/recipes:
+    get:
+      tags:
+      - Personal data REST
+      description: 'Supabase PostgREST endpoint; RLS limits rows. Use eq.id filter for a single record.
+
+
+        Pagination: limit/offset (and order for stability) or Range/Range-Unit; Content-Range in the response.
+        Use Prefer: count=exact to obtain total visible rows. RLS applies before results are returned; count never
+        includes unauthorized rows.'
+      parameters:
+      - name: select
+        in: query
+        required: false
+        schema:
+          type: string
+        example: '*'
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/PageOffset'
+      - $ref: '#/components/parameters/StableOrder'
+      - $ref: '#/components/parameters/PreferCount'
+      - $ref: '#/components/parameters/ItemsRange'
+      - $ref: '#/components/parameters/RangeUnit'
+      operationId: list_recipes
+      summary: List recipes
+      responses:
+        '200':
+          description: Rows visible to this user under RLS
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/recipes'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '206':
+          description: 'Partial Content: a page of rows visible under RLS (e.g. Prefer: count=exact and limited
+            range).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/recipes'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+    post:
+      tags:
+      - Personal data REST
+      summary: Create recipes (user-owned rows only)
+      operationId: create_recipes
+      parameters:
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: &id006
+                owner_id: &id041
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                category_id: &id042
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                name: &id043
+                  type:
+                  - string
+                  - 'null'
+                instructions: &id044
+                  type:
+                  - string
+                  - 'null'
+                servings: &id045
+                  type: integer
+                image_url: &id046
+                  type:
+                  - string
+                  - 'null'
+                source: &id047
+                  type:
+                  - string
+                  - 'null'
+                external_id: &id048
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - name
+              - source
+      responses:
+        '201':
+          description: Created (or 200/201 with representation depending on Prefer)
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    patch:
+      tags:
+      - Personal data REST
+      summary: Update own recipes by id
+      operationId: update_recipes
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: *id006
+      responses:
+        '204':
+          description: Updated; PostgREST may return 200 with representation
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+      - Personal data REST
+      summary: Delete own recipes by id
+      operationId: delete_recipes
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      responses:
+        '204':
+          description: Deleted if row is accessible; no-match also returns 204
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /rest/v1/ingredients:
+    get:
+      tags:
+      - Personal data REST
+      description: 'Supabase PostgREST endpoint; RLS limits rows. Use eq.id filter for a single record.
+
+
+        Pagination: limit/offset (and order for stability) or Range/Range-Unit; Content-Range in the response.
+        Use Prefer: count=exact to obtain total visible rows. RLS applies before results are returned; count never
+        includes unauthorized rows.'
+      parameters:
+      - name: select
+        in: query
+        required: false
+        schema:
+          type: string
+        example: '*'
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/PageOffset'
+      - $ref: '#/components/parameters/StableOrder'
+      - $ref: '#/components/parameters/PreferCount'
+      - $ref: '#/components/parameters/ItemsRange'
+      - $ref: '#/components/parameters/RangeUnit'
+      operationId: list_ingredients
+      summary: List ingredients
+      responses:
+        '200':
+          description: Rows visible to this user under RLS
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ingredients'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '206':
+          description: 'Partial Content: a page of rows visible under RLS (e.g. Prefer: count=exact and limited
+            range).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ingredients'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+    post:
+      tags:
+      - Personal data REST
+      summary: Create ingredients (user-owned rows only)
+      operationId: create_ingredients
+      parameters:
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: &id007
+                owner_id: &id049
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                name: &id050
+                  type:
+                  - string
+                  - 'null'
+                normalized_name: &id051
+                  type:
+                  - string
+                  - 'null'
+                default_unit: &id052
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - name
+              - normalized_name
+      responses:
+        '201':
+          description: Created (or 200/201 with representation depending on Prefer)
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    patch:
+      tags:
+      - Personal data REST
+      summary: Update own ingredients by id
+      operationId: update_ingredients
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: *id007
+      responses:
+        '204':
+          description: Updated; PostgREST may return 200 with representation
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+      - Personal data REST
+      summary: Delete own ingredients by id
+      operationId: delete_ingredients
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      responses:
+        '204':
+          description: Deleted if row is accessible; no-match also returns 204
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /rest/v1/recipe_ingredients:
+    get:
+      tags:
+      - Personal data REST
+      description: 'Supabase PostgREST endpoint; RLS limits rows. Use eq.id filter for a single record.
+
+
+        Pagination: limit/offset (and order for stability) or Range/Range-Unit; Content-Range in the response.
+        Use Prefer: count=exact to obtain total visible rows. RLS applies before results are returned; count never
+        includes unauthorized rows.'
+      parameters:
+      - name: select
+        in: query
+        required: false
+        schema:
+          type: string
+        example: '*'
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/PageOffset'
+      - $ref: '#/components/parameters/StableOrder'
+      - $ref: '#/components/parameters/PreferCount'
+      - $ref: '#/components/parameters/ItemsRange'
+      - $ref: '#/components/parameters/RangeUnit'
+      operationId: list_recipe_ingredients
+      summary: List recipe_ingredients
+      responses:
+        '200':
+          description: Rows visible to this user under RLS
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/recipe_ingredients'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '206':
+          description: 'Partial Content: a page of rows visible under RLS (e.g. Prefer: count=exact and limited
+            range).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/recipe_ingredients'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+    post:
+      tags:
+      - Personal data REST
+      summary: Create recipe_ingredients (user-owned rows only)
+      operationId: create_recipe_ingredients
+      parameters:
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: &id008
+                owner_id: &id053
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                recipe_id: &id054
+                  type: string
+                  format: uuid
+                ingredient_id: &id055
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                position: &id056
+                  type: integer
+                quantity: &id057
+                  type:
+                  - number
+                  - 'null'
+                unit: &id058
+                  type:
+                  - string
+                  - 'null'
+                measure_text: &id059
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - recipe_id
+              - ingredient_id
+              - position
+      responses:
+        '201':
+          description: Created (or 200/201 with representation depending on Prefer)
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    patch:
+      tags:
+      - Personal data REST
+      summary: Update own recipe_ingredients by id
+      operationId: update_recipe_ingredients
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: *id008
+      responses:
+        '204':
+          description: Updated; PostgREST may return 200 with representation
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+      - Personal data REST
+      summary: Delete own recipe_ingredients by id
+      operationId: delete_recipe_ingredients
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      responses:
+        '204':
+          description: Deleted if row is accessible; no-match also returns 204
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /rest/v1/product_ingredients:
+    get:
+      tags:
+      - Personal data REST
+      description: 'Supabase PostgREST endpoint; RLS limits rows. Use eq.id filter for a single record.
+
+
+        Pagination: limit/offset (and order for stability) or Range/Range-Unit; Content-Range in the response.
+        Use Prefer: count=exact to obtain total visible rows. RLS applies before results are returned; count never
+        includes unauthorized rows.'
+      parameters:
+      - name: select
+        in: query
+        required: false
+        schema:
+          type: string
+        example: '*'
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/PageOffset'
+      - $ref: '#/components/parameters/StableOrder'
+      - $ref: '#/components/parameters/PreferCount'
+      - $ref: '#/components/parameters/ItemsRange'
+      - $ref: '#/components/parameters/RangeUnit'
+      operationId: list_product_ingredients
+      summary: List product_ingredients
+      responses:
+        '200':
+          description: Rows visible to this user under RLS
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/product_ingredients'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '206':
+          description: 'Partial Content: a page of rows visible under RLS (e.g. Prefer: count=exact and limited
+            range).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/product_ingredients'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+    post:
+      tags:
+      - Personal data REST
+      summary: Create product_ingredients (user-owned rows only)
+      operationId: create_product_ingredients
+      parameters:
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: &id009
+                owner_id: &id060
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                product_id: &id061
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                ingredient_id: &id062
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                is_confirmed: &id063
+                  type: boolean
+              required:
+              - owner_id
+              - product_id
+              - ingredient_id
+      responses:
+        '201':
+          description: Created (or 200/201 with representation depending on Prefer)
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    patch:
+      tags:
+      - Personal data REST
+      summary: Update own product_ingredients by id
+      operationId: update_product_ingredients
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: *id009
+      responses:
+        '204':
+          description: Updated; PostgREST may return 200 with representation
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+      - Personal data REST
+      summary: Delete own product_ingredients by id
+      operationId: delete_product_ingredients
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      responses:
+        '204':
+          description: Deleted if row is accessible; no-match also returns 204
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /rest/v1/meal_plan_selections:
+    get:
+      tags:
+      - Personal data REST
+      description: 'Supabase PostgREST endpoint; RLS limits rows. Use eq.id filter for a single record.
+
+
+        Pagination: limit/offset (and order for stability) or Range/Range-Unit; Content-Range in the response.
+        Use Prefer: count=exact to obtain total visible rows. RLS applies before results are returned; count never
+        includes unauthorized rows.'
+      parameters:
+      - name: select
+        in: query
+        required: false
+        schema:
+          type: string
+        example: '*'
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/PageOffset'
+      - $ref: '#/components/parameters/StableOrder'
+      - $ref: '#/components/parameters/PreferCount'
+      - $ref: '#/components/parameters/ItemsRange'
+      - $ref: '#/components/parameters/RangeUnit'
+      operationId: list_meal_plan_selections
+      summary: List meal_plan_selections
+      responses:
+        '200':
+          description: Rows visible to this user under RLS
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/meal_plan_selections'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '206':
+          description: 'Partial Content: a page of rows visible under RLS (e.g. Prefer: count=exact and limited
+            range).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/meal_plan_selections'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+    post:
+      tags:
+      - Personal data REST
+      summary: Create meal_plan_selections (user-owned rows only)
+      operationId: create_meal_plan_selections
+      parameters:
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: &id010
+                owner_id: &id064
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                recipe_id: &id065
+                  type: string
+                  format: uuid
+                planned_date: &id066
+                  type:
+                  - string
+                  - 'null'
+                  format: date
+                meal_type: &id067
+                  type:
+                  - string
+                  - 'null'
+                servings: &id068
+                  type: integer
+              required:
+              - owner_id
+              - recipe_id
+              - planned_date
+      responses:
+        '201':
+          description: Created (or 200/201 with representation depending on Prefer)
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    patch:
+      tags:
+      - Personal data REST
+      summary: Update own meal_plan_selections by id
+      operationId: update_meal_plan_selections
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: *id010
+      responses:
+        '204':
+          description: Updated; PostgREST may return 200 with representation
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+      - Personal data REST
+      summary: Delete own meal_plan_selections by id
+      operationId: delete_meal_plan_selections
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      responses:
+        '204':
+          description: Deleted if row is accessible; no-match also returns 204
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /rest/v1/shopping_items:
+    get:
+      tags:
+      - Personal data REST
+      description: 'Supabase PostgREST endpoint; RLS limits rows. Use eq.id filter for a single record.
+
+
+        Pagination: limit/offset (and order for stability) or Range/Range-Unit; Content-Range in the response.
+        Use Prefer: count=exact to obtain total visible rows. RLS applies before results are returned; count never
+        includes unauthorized rows.'
+      parameters:
+      - name: select
+        in: query
+        required: false
+        schema:
+          type: string
+        example: '*'
+      - $ref: '#/components/parameters/PageLimit'
+      - $ref: '#/components/parameters/PageOffset'
+      - $ref: '#/components/parameters/StableOrder'
+      - $ref: '#/components/parameters/PreferCount'
+      - $ref: '#/components/parameters/ItemsRange'
+      - $ref: '#/components/parameters/RangeUnit'
+      operationId: list_shopping_items
+      summary: List shopping_items
+      responses:
+        '200':
+          description: Rows visible to this user under RLS
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/shopping_items'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '206':
+          description: 'Partial Content: a page of rows visible under RLS (e.g. Prefer: count=exact and limited
+            range).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/shopping_items'
+          headers:
+            Content-Range:
+              $ref: '#/components/headers/ContentRange'
+            Range-Unit:
+              $ref: '#/components/headers/RangeUnit'
+    post:
+      tags:
+      - Personal data REST
+      summary: Create shopping_items (user-owned rows only)
+      operationId: create_shopping_items
+      parameters:
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: &id011
+                owner_id: &id069
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                product_id: &id070
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                ingredient_id: &id071
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                source_recipe_id: &id072
+                  type:
+                  - string
+                  - 'null'
+                  format: uuid
+                name: &id073
+                  type:
+                  - string
+                  - 'null'
+                quantity: &id074
+                  type:
+                  - number
+                  - 'null'
+                unit: &id075
+                  type:
+                  - string
+                  - 'null'
+                is_purchased: &id076
+                  type: boolean
+              required:
+              - owner_id
+              - name
+      responses:
+        '201':
+          description: Created (or 200/201 with representation depending on Prefer)
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '403':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    patch:
+      tags:
+      - Personal data REST
+      summary: Update own shopping_items by id
+      operationId: update_shopping_items
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      - name: Prefer
+        in: header
+        schema:
+          type: string
+        example: return=representation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties: *id011
+      responses:
+        '204':
+          description: Updated; PostgREST may return 200 with representation
+        '400':
+          description: 400 VALIDATION_ERROR (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+    delete:
+      tags:
+      - Personal data REST
+      summary: Delete own shopping_items by id
+      operationId: delete_shopping_items
+      parameters:
+      - name: id
+        in: query
+        required: true
+        schema:
+          type: string
+        example: eq.<uuid>
+      responses:
+        '204':
+          description: Deleted if row is accessible; no-match also returns 204
+        '401':
+          description: 401 UNAUTHORIZED (gateway auth errors may differ)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+components:
+  securitySchemes:
+    UserJWT:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Supabase Auth access_token, NOT the publishable key
+    ProjectKey:
+      type: apiKey
+      in: header
+      name: apikey
+      description: Supabase publishable key (sb_publishable_...). Never use service_role or secret key.
+  schemas:
+    ApiError:
+      type: object
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          required:
+          - code
+          - message
+          - requestId
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            requestId:
+              type: string
+              format: uuid
+    ProductLookup:
+      type: object
+      required:
+      - barcode
+      - name
+      - brand
+      - categories
+      - imageUrl
+      - source
+      properties:
+        barcode:
+          type: string
+          example: '3017620422003'
+        name:
+          type:
+          - string
+          - 'null'
+        brand:
+          type:
+          - string
+          - 'null'
+        categories:
+          type: array
+          items:
+            type: string
+        imageUrl:
+          type:
+          - string
+          - 'null'
+        source:
+          const: openfoodfacts
+    RecipeSummary:
+      type: object
+      required:
+      - id
+      - name
+      - source
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type:
+          - string
+          - 'null'
+        area:
+          type:
+          - string
+          - 'null'
+        imageUrl:
+          type:
+          - string
+          - 'null'
+        source:
+          const: themealdb
+    RecipeIngredientDTO:
+      type: object
+      required:
+      - name
+      - measureText
+      - quantity
+      - unit
+      properties:
+        name:
+          type: string
+        measureText:
+          type: string
+        quantity:
+          type:
+          - number
+          - 'null'
+        unit:
+          type:
+          - string
+          - 'null'
+    RecipeDetail:
+      type: object
+      required:
+      - id
+      - name
+      - ingredients
+      - source
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        category:
+          type:
+          - string
+          - 'null'
+        area:
+          type:
+          - string
+          - 'null'
+        instructions:
+          type:
+          - string
+          - 'null'
+        imageUrl:
+          type:
+          - string
+          - 'null'
+        ingredients:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeIngredientDTO'
+        source:
+          const: themealdb
+    RecipeCategoryDTO:
+      type: object
+      required:
+      - name
+      - source
+      properties:
+        name:
+          type: string
+        description:
+          type:
+          - string
+          - 'null'
+        imageUrl:
+          type:
+          - string
+          - 'null'
+        source:
+          const: themealdb
+    RecipeSummaries:
+      type: object
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeSummary'
+    RecipeCategoryList:
+      type: object
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecipeCategoryDTO'
+    profiles:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        auth_user_id:
+          type: string
+          format: uuid
+        display_name: *id012
+        avatar_url: *id013
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - auth_user_id
+    user_settings:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        profile_id:
+          type: string
+          format: uuid
+        theme: *id014
+        expiration_warning_days: *id015
+        notifications_enabled: *id016
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - profile_id
+    product_categories:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id: *id017
+        name: *id018
+        icon_name: *id019
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - name
+    recipe_categories:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id: *id020
+        name: *id021
+        external_name: *id022
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - name
+    products:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id: *id023
+        category_id: *id024
+        name: *id025
+        barcode: *id026
+        brand: *id027
+        default_unit: *id028
+        image_url: *id029
+        source: *id030
+        external_id: *id031
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - name
+      - source
+    storage_zones:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id: *id032
+        name: *id033
+        zone_type: *id034
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - owner_id
+      - name
+    stock_batches:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id: *id035
+        product_id: *id036
+        storage_zone_id: *id037
+        quantity: *id038
+        unit: *id039
+        expiration_date: *id040
+        added_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - owner_id
+      - product_id
+      - quantity
+    recipes:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id: *id041
+        category_id: *id042
+        name: *id043
+        instructions: *id044
+        servings: *id045
+        image_url: *id046
+        source: *id047
+        external_id: *id048
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - name
+      - source
+    ingredients:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id: *id049
+        name: *id050
+        normalized_name: *id051
+        default_unit: *id052
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - name
+      - normalized_name
+    recipe_ingredients:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id: *id053
+        recipe_id: *id054
+        ingredient_id: *id055
+        position: *id056
+        quantity: *id057
+        unit: *id058
+        measure_text: *id059
+      required:
+      - id
+      - recipe_id
+      - ingredient_id
+      - position
+    product_ingredients:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id: *id060
+        product_id: *id061
+        ingredient_id: *id062
+        is_confirmed: *id063
+      required:
+      - id
+      - owner_id
+      - product_id
+      - ingredient_id
+    meal_plan_selections:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id: *id064
+        recipe_id: *id065
+        planned_date: *id066
+        meal_type: *id067
+        servings: *id068
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - owner_id
+      - recipe_id
+      - planned_date
+    shopping_items:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        owner_id: *id069
+        product_id: *id070
+        ingredient_id: *id071
+        source_recipe_id: *id072
+        name: *id073
+        quantity: *id074
+        unit: *id075
+        is_purchased: *id076
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - id
+      - owner_id
+      - name
+  parameters:
+    PageLimit:
+      name: limit
+      in: query
+      required: false
+      description: 'Maximum rows to return (PostgREST). Example: limit=20. Use with offset and a stable order
+        for pagination.'
+      schema:
+        type: integer
+        minimum: 0
+      example: 20
+    PageOffset:
+      name: offset
+      in: query
+      required: false
+      description: Zero-based index of the first row (PostgREST).
+      schema:
+        type: integer
+        minimum: 0
+        default: 0
+      example: 0
+    StableOrder:
+      name: order
+      in: query
+      required: false
+      description: Stable order for reliable paging, e.g. created_at.desc,id.desc (use only columns supported
+        by the selected table).
+      schema:
+        type: string
+      example: id.asc
+    PreferCount:
+      name: Prefer
+      in: header
+      required: false
+      description: 'To request total count in Content-Range, send Prefer: count=exact (may cost more on large
+        tables).'
+      schema:
+        type: string
+        enum:
+        - count=exact
+        - count=planned
+        - count=estimated
+      example: count=exact
+    ItemsRange:
+      name: Range
+      in: header
+      required: false
+      description: 'Alternative to limit/offset, inclusive item range, e.g. Range: 0-19. Do not combine with limit/offset
+        in one request.'
+      schema:
+        type: string
+      example: 0-19
+    RangeUnit:
+      name: Range-Unit
+      in: header
+      required: false
+      description: Use items with the Range request header.
+      schema:
+        type: string
+        enum:
+        - items
+      example: items
+  headers:
+    ContentRange:
+      description: 'Returned item range and optionally total; e.g. 0-19/* or 0-19/57 with Prefer: count=exact.'
+      schema:
+        type: string
+      example: 0-19/57
+    RangeUnit:
+      description: Unit used to page the returned array.
+      schema:
+        type: string
+      example: items
+externalDocs:
+  description: 'FreshCook: configure Supabase Auth for signup, email confirmations and recovery (not custom Edge
+    Functions).'
+  url: https://supabase.com/docs/guides/auth/passwords
+x-freshcook-versioning:
+  contractVersion: 0.3.0
+  policy: Semantic major.minor.patch; patch compatible fixes/docs, minor compatible additions, major incompatible
+    changes.
+  compatibility: Current routes remain unversioned. Breaking changes require a new deployed contract and updated
+    clients; none is deployed yet.
+  releaseSource: openapi.yaml (info.version) and Git history
