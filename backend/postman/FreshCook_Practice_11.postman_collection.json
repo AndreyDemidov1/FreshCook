@@ -1,0 +1,1585 @@
+{
+  "info": {
+    "name": "FreshCook | Practice 11 | Backend Regression",
+    "description": "Автоматизированные проверки 18 путей API, Auth, CRUD/RLS и негативных сценариев. Требуются два подтверждённых тестовых пользователя. Порядок запросов сохранять; регистрация намеренно не запускается. Используйте безопасное окружение из практики 9.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Подготовка: Auth и профили",
+      "item": [
+        {
+          "name": "Вход пользователя A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  " const data = pm.response.json();",
+                  " pm.test('Непустой access_token', () => pm.expect(data.access_token).to.be.a('string').and.not.empty);",
+                  " pm.environment.set('tokenA', data.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/v1/token?grant_type=password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{emailA}}\",\"password\":\"{{passwordA}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Вход пользователя B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  " const data = pm.response.json();",
+                  " pm.test('Непустой access_token', () => pm.expect(data.access_token).to.be.a('string').and.not.empty);",
+                  " pm.environment.set('tokenB', data.access_token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/v1/token?grant_type=password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"email\":\"{{emailB}}\",\"password\":\"{{passwordB}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Профиль пользователя A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  " const data = pm.response.json();",
+                  " pm.test('Ровно один профиль', () => pm.expect(data).to.be.an('array').with.lengthOf(1));",
+                  " if (data.length === 1) pm.environment.set('profileA', data[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/profiles?select=id,auth_user_id,display_name"
+          },
+          "response": []
+        },
+        {
+          "name": "Профиль пользователя B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  " const data = pm.response.json();",
+                  " pm.test('Ровно один профиль', () => pm.expect(data).to.be.an('array').with.lengthOf(1));",
+                  " if (data.length === 1) pm.environment.set('profileB', data[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/profiles?select=id,auth_user_id,display_name"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02. Успешные вызовы Edge Functions",
+      "item": [
+        {
+          "name": "GET products-lookup — успешный ответ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  " const data = pm.response.json();",
+                  " pm.test('Контракт products-lookup', () => { pm.expect(data.source).to.eql('openfoodfacts'); pm.expect(data.barcode).to.eql('3017620422003'); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/functions/v1/products-lookup?gtin=3017620422003"
+          },
+          "response": []
+        },
+        {
+          "name": "GET recipes-search — успешный ответ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  " const data = pm.response.json();",
+                  " pm.test('Контракт recipes-search', () => { pm.expect(data.items).to.be.an('array'); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/functions/v1/recipes-search?query=chicken"
+          },
+          "response": []
+        },
+        {
+          "name": "GET recipe-details — успешный ответ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  " const data = pm.response.json();",
+                  " pm.test('Контракт recipe-details', () => { pm.expect(data.ingredients).to.be.an('array'); pm.expect(data.id).to.eql('52772'); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/functions/v1/recipe-details?id=52772"
+          },
+          "response": []
+        },
+        {
+          "name": "GET recipes-by-ingredient — успешный ответ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  " const data = pm.response.json();",
+                  " pm.test('Контракт recipes-by-ingredient', () => { pm.expect(data.items).to.be.an('array'); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/functions/v1/recipes-by-ingredient?ingredient=chicken_breast"
+          },
+          "response": []
+        },
+        {
+          "name": "GET recipe-categories — успешный ответ",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) {",
+                  " const data = pm.response.json();",
+                  " pm.test('Контракт recipe-categories', () => { pm.expect(data.items).to.be.an('array').that.is.not.empty; });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/functions/v1/recipe-categories"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03. Негативные тесты всех 5 Edge Functions",
+      "item": [
+        {
+          "name": "Неверный параметр — products-lookup",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('VALIDATION_ERROR', () => pm.expect(d.error.code).to.eql('VALIDATION_ERROR'));",
+                  " pm.test('Есть requestId', () => pm.expect(d.error.requestId).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/functions/v1/products-lookup?gtin=not-a-barcode"
+          },
+          "response": []
+        },
+        {
+          "name": "Неверный параметр — recipes-search",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('VALIDATION_ERROR', () => pm.expect(d.error.code).to.eql('VALIDATION_ERROR'));",
+                  " pm.test('Есть requestId', () => pm.expect(d.error.requestId).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/functions/v1/recipes-search?query=%20%20"
+          },
+          "response": []
+        },
+        {
+          "name": "Неверный параметр — recipe-details",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('VALIDATION_ERROR', () => pm.expect(d.error.code).to.eql('VALIDATION_ERROR'));",
+                  " pm.test('Есть requestId', () => pm.expect(d.error.requestId).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/functions/v1/recipe-details?id=abc"
+          },
+          "response": []
+        },
+        {
+          "name": "Неверный параметр — recipes-by-ingredient",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('VALIDATION_ERROR', () => pm.expect(d.error.code).to.eql('VALIDATION_ERROR'));",
+                  " pm.test('Есть requestId', () => pm.expect(d.error.requestId).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/functions/v1/recipes-by-ingredient?ingredient=%3Cscript%3E"
+          },
+          "response": []
+        },
+        {
+          "name": "Недопустимый метод — recipe-categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 405', () => pm.response.to.have.status(405));",
+                  "if (pm.response.code === 405) pm.test('METHOD_NOT_ALLOWED', () => pm.expect(pm.response.json().error.code).to.eql('METHOD_NOT_ALLOWED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/functions/v1/recipe-categories"
+          },
+          "response": []
+        },
+        {
+          "name": "Недействительный JWT — recipe-categories",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+                  "if (pm.response.code === 401) pm.test('UNAUTHORIZED', () => pm.expect(pm.response.json().error.code).to.eql('UNAUTHORIZED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid.jwt"
+              }
+            ],
+            "url": "{{baseUrl}}/functions/v1/recipe-categories"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04. Негативные тесты всех 13 PostgREST путей",
+      "item": [
+        {
+          "name": "profiles: неизвестное поле в select",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('PostgREST вернул диагностический JSON', () => pm.expect(d).to.be.an('object'));",
+                  " pm.test('Есть код ошибки', () => pm.expect(d.code).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/profiles?select=__freshcook_nonexistent_column__"
+          },
+          "response": []
+        },
+        {
+          "name": "user_settings: неизвестное поле в select",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('PostgREST вернул диагностический JSON', () => pm.expect(d).to.be.an('object'));",
+                  " pm.test('Есть код ошибки', () => pm.expect(d.code).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/user_settings?select=__freshcook_nonexistent_column__"
+          },
+          "response": []
+        },
+        {
+          "name": "product_categories: неизвестное поле в select",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('PostgREST вернул диагностический JSON', () => pm.expect(d).to.be.an('object'));",
+                  " pm.test('Есть код ошибки', () => pm.expect(d.code).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/product_categories?select=__freshcook_nonexistent_column__"
+          },
+          "response": []
+        },
+        {
+          "name": "recipe_categories: неизвестное поле в select",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('PostgREST вернул диагностический JSON', () => pm.expect(d).to.be.an('object'));",
+                  " pm.test('Есть код ошибки', () => pm.expect(d.code).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/recipe_categories?select=__freshcook_nonexistent_column__"
+          },
+          "response": []
+        },
+        {
+          "name": "products: неизвестное поле в select",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('PostgREST вернул диагностический JSON', () => pm.expect(d).to.be.an('object'));",
+                  " pm.test('Есть код ошибки', () => pm.expect(d.code).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/products?select=__freshcook_nonexistent_column__"
+          },
+          "response": []
+        },
+        {
+          "name": "storage_zones: неизвестное поле в select",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('PostgREST вернул диагностический JSON', () => pm.expect(d).to.be.an('object'));",
+                  " pm.test('Есть код ошибки', () => pm.expect(d.code).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/storage_zones?select=__freshcook_nonexistent_column__"
+          },
+          "response": []
+        },
+        {
+          "name": "stock_batches: неизвестное поле в select",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('PostgREST вернул диагностический JSON', () => pm.expect(d).to.be.an('object'));",
+                  " pm.test('Есть код ошибки', () => pm.expect(d.code).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/stock_batches?select=__freshcook_nonexistent_column__"
+          },
+          "response": []
+        },
+        {
+          "name": "recipes: неизвестное поле в select",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('PostgREST вернул диагностический JSON', () => pm.expect(d).to.be.an('object'));",
+                  " pm.test('Есть код ошибки', () => pm.expect(d.code).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/recipes?select=__freshcook_nonexistent_column__"
+          },
+          "response": []
+        },
+        {
+          "name": "ingredients: неизвестное поле в select",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('PostgREST вернул диагностический JSON', () => pm.expect(d).to.be.an('object'));",
+                  " pm.test('Есть код ошибки', () => pm.expect(d.code).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/ingredients?select=__freshcook_nonexistent_column__"
+          },
+          "response": []
+        },
+        {
+          "name": "recipe_ingredients: неизвестное поле в select",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('PostgREST вернул диагностический JSON', () => pm.expect(d).to.be.an('object'));",
+                  " pm.test('Есть код ошибки', () => pm.expect(d.code).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/recipe_ingredients?select=__freshcook_nonexistent_column__"
+          },
+          "response": []
+        },
+        {
+          "name": "product_ingredients: неизвестное поле в select",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('PostgREST вернул диагностический JSON', () => pm.expect(d).to.be.an('object'));",
+                  " pm.test('Есть код ошибки', () => pm.expect(d.code).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/product_ingredients?select=__freshcook_nonexistent_column__"
+          },
+          "response": []
+        },
+        {
+          "name": "meal_plan_selections: неизвестное поле в select",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('PostgREST вернул диагностический JSON', () => pm.expect(d).to.be.an('object'));",
+                  " pm.test('Есть код ошибки', () => pm.expect(d.code).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/meal_plan_selections?select=__freshcook_nonexistent_column__"
+          },
+          "response": []
+        },
+        {
+          "name": "shopping_items: неизвестное поле в select",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+                  "if (pm.response.code === 400) {",
+                  " const d = pm.response.json();",
+                  " pm.test('PostgREST вернул диагностический JSON', () => pm.expect(d).to.be.an('object'));",
+                  " pm.test('Есть код ошибки', () => pm.expect(d.code).to.be.a('string').and.not.empty);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/shopping_items?select=__freshcook_nonexistent_column__"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05. CRUD и RLS: два пользователя",
+      "item": [
+        {
+          "name": "A создаёт собственный товар",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  " const d = pm.response.json();",
+                  " pm.test('Создана одна запись', () => pm.expect(d).to.be.an('array').with.lengthOf(1));",
+                  " if (d.length === 1) pm.environment.set('p11ProductId', d[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner_id\":\"{{profileA}}\",\"name\":\"FreshCook P11 test product\",\"source\":\"custom\",\"default_unit\":\"pcs\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A видит свой товар",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test('Владелец видит запись', () => pm.expect(pm.response.json()).to.have.lengthOf(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/products?select=id,name,owner_id&id=eq.{{p11ProductId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "B НЕ видит чужой товар",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test('RLS скрывает запись', () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/products?select=id,name&id=eq.{{p11ProductId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "B НЕ меняет чужой товар",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test('RLS запретил изменение', () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/products?id=eq.{{p11ProductId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Hacked\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B НЕ удаляет чужой товар",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test('RLS запретил удаление', () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/products?id=eq.{{p11ProductId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "B НЕ создаёт товар с владельцем A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('RLS не пропустил чужой owner_id', () => pm.expect([400,403]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner_id\":\"{{profileA}}\",\"name\":\"Invalid owner\",\"source\":\"custom\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A проверяет неизменность товара",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) { const d=pm.response.json(); pm.test('Запись не изменена', () => pm.expect(d[0].name).to.eql('FreshCook P11 test product')); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/products?select=id,name&id=eq.{{p11ProductId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "A обновляет свой товар",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test('Своё изменение прошло', () => pm.expect(pm.response.json()[0].name).to.eql('FreshCook P11 updated product'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/products?id=eq.{{p11ProductId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"FreshCook P11 updated product\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A удаляет товар (cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test('Удалена одна строка', () => pm.expect(pm.response.json()).to.have.lengthOf(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/products?id=eq.{{p11ProductId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "A убеждается в удалении",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test('После удаления список пуст', () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/products?select=id&id=eq.{{p11ProductId}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06. Покупки: RLS и очистка данных",
+      "item": [
+        {
+          "name": "Создание покупки",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "if (pm.response.code === 201) {",
+                  " const d=pm.response.json();",
+                  " pm.test('Одна покупка создана', () => pm.expect(d).to.have.lengthOf(1));",
+                  " if (d.length === 1) pm.environment.set('p11ShoppingId',d[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/shopping_items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"owner_id\":\"{{profileA}}\",\"name\":\"FreshCook P11 shopping test\",\"is_purchased\":false}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "B НЕ видит покупку A",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test('RLS скрывает покупку', () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenB}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/shopping_items?select=id,name&id=eq.{{p11ShoppingId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Удаление покупки (cleanup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test('Удалена одна покупка', () => pm.expect(pm.response.json()).to.have.lengthOf(1));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/shopping_items?id=eq.{{p11ShoppingId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Покупка отсутствует после cleanup",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "if (pm.response.code === 200) pm.test('Покупка удалена', () => pm.expect(pm.response.json()).to.have.lengthOf(0));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/shopping_items?select=id&id=eq.{{p11ShoppingId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Покупка без владельца отклоняется",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('NOT NULL / RLS запретили запись', () => pm.expect([400,403]).to.include(pm.response.code));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "apikey",
+                "value": "{{publishableKey}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tokenA}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Prefer",
+                "value": "return=representation"
+              }
+            ],
+            "url": "{{baseUrl}}/rest/v1/shopping_items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\":\"Invalid without owner\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Every test uses environment variables; never put passwords or JWTs in the collection."
+        ]
+      }
+    }
+  ]
+}
