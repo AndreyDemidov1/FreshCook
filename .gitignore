@@ -1,0 +1,14 @@
+# Supabase — временные файлы CLI
+backend/supabase/.temp/
+backend/supabase/.branches/
+
+# Локальные SQL-запросы Supabase Studio
+backend/supabase/snippets/
+
+# Локальные переменные окружения и секреты
+.env
+.env.*
+!.env.example
+
+# Локальные окружения Postman
+*.postman_environment.json
