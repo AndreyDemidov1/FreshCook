@@ -1,0 +1,214 @@
+{
+  "info": {
+    "name": "FreshCook | Practice 10 | 6 HTTP Requests",
+    "description": "Шесть примеров из раздела 6 практики 8: пять каталоговых GET через Supabase Edge Functions и один POST в shopping_items через PostgREST. Использует переменные окружения практики 9. Два отрицательных кейса из предыдущей коллекции перенесены в практику 11.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 | Продукт по штрихкоду (Open Food Facts)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+              "if(pm.response.code === 200) { const d=pm.response.json(); pm.test(\"Источник Open Food Facts\",()=>pm.expect(d.source).to.eql(\"openfoodfacts\")); pm.test(\"Штрихкод сохранён\",()=>pm.expect(d.barcode).to.eql(\"3017620422003\")); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishableKey}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/functions/v1/products-lookup?gtin=3017620422003"
+      },
+      "response": []
+    },
+    {
+      "name": "02 | Поиск рецептов (TheMealDB)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code===200) { const d=pm.response.json(); pm.test(\"Получен массив\",()=>pm.expect(d.items).to.be.an(\"array\")); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishableKey}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/functions/v1/recipes-search?query=chicken"
+      },
+      "response": []
+    },
+    {
+      "name": "03 | Полный рецепт (TheMealDB)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code===200) { const d=pm.response.json(); pm.test(\"Есть ингредиенты\",()=>pm.expect(d.ingredients).to.be.an(\"array\")); pm.test(\"Исходные меры не выдуманы\",()=>pm.expect(d.ingredients.every(x=>x.quantity===null && x.unit===null)).to.be.true); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishableKey}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/functions/v1/recipe-details?id=52772"
+      },
+      "response": []
+    },
+    {
+      "name": "04 | Рецепты с ингредиентом (TheMealDB)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code===200) pm.test(\"Получен массив\",()=>pm.expect(pm.response.json().items).to.be.an(\"array\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishableKey}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/functions/v1/recipes-by-ingredient?ingredient=chicken_breast"
+      },
+      "response": []
+    },
+    {
+      "name": "05 | Категории рецептов (TheMealDB)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\",()=>pm.response.to.have.status(200));",
+              "if(pm.response.code===200) pm.test(\"Категории получены\",()=>pm.expect(pm.response.json().items).to.be.an(\"array\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishableKey}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          }
+        ],
+        "url": "{{baseUrl}}/functions/v1/recipe-categories"
+      },
+      "response": []
+    },
+    {
+      "name": "06 | Добавление позиции в покупки (PostgREST, практика 9)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Позиция создана (201)', () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) {",
+              "  const data = pm.response.json();",
+              "  pm.test('Возвращена одна запись', () => pm.expect(data).to.be.an('array').with.lengthOf(1));",
+              "  if (data.length === 1) {",
+              "    pm.test('Название совпадает', () => pm.expect(data[0].name).to.eql('Салфетки'));",
+              "    pm.test('Владелец совпадает с профилем A', () => pm.expect(data[0].owner_id).to.eql(pm.environment.get('profileA')));",
+              "    pm.test('Изначально не куплено', () => pm.expect(data[0].is_purchased).to.eql(false));",
+              "  }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "apikey",
+            "value": "{{publishableKey}}"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{tokenA}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Prefer",
+            "value": "return=representation"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"owner_id\":\"{{profileA}}\",\"name\":\"Салфетки\",\"is_purchased\":false}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/rest/v1/shopping_items"
+      },
+      "response": []
+    }
+  ]
+}

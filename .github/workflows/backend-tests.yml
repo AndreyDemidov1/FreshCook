@@ -1,0 +1,88 @@
+name: FreshCook backend tests
+
+on:
+  push:
+    paths:
+      - 'backend/**'
+      - 'openapi.yaml'
+      - '.github/workflows/backend-tests.yml'
+  pull_request:
+    paths:
+      - 'backend/**'
+      - 'openapi.yaml'
+      - '.github/workflows/backend-tests.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit and collection-contract tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run all backend unit tests
+        run: node --disable-warning=ExperimentalWarning --experimental-strip-types --test backend/tests/unit/*.test.mjs
+
+  postman-integration:
+    name: Postman integration against Supabase Cloud
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'feature/backend-and-testing')
+    runs-on: ubuntu-latest
+    env:
+      FRESHCOOK_BASE_URL: ${{ vars.FRESHCOOK_BASE_URL }}
+      FRESHCOOK_PUBLISHABLE_KEY: ${{ secrets.FRESHCOOK_PUBLISHABLE_KEY }}
+      FRESHCOOK_TEST_EMAIL_A: ${{ secrets.FRESHCOOK_TEST_EMAIL_A }}
+      FRESHCOOK_TEST_PASSWORD_A: ${{ secrets.FRESHCOOK_TEST_PASSWORD_A }}
+      FRESHCOOK_TEST_EMAIL_B: ${{ secrets.FRESHCOOK_TEST_EMAIL_B }}
+      FRESHCOOK_TEST_PASSWORD_B: ${{ secrets.FRESHCOOK_TEST_PASSWORD_B }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm test-only configuration
+        shell: bash
+        run: |
+          for var in FRESHCOOK_BASE_URL FRESHCOOK_PUBLISHABLE_KEY FRESHCOOK_TEST_EMAIL_A FRESHCOOK_TEST_PASSWORD_A FRESHCOOK_TEST_EMAIL_B FRESHCOOK_TEST_PASSWORD_B; do
+            if [[ -z "${!var}" ]]; then
+              echo "Missing Actions configuration: $var"
+              exit 1
+            fi
+          done
+          if [[ "$FRESHCOOK_BASE_URL" != https://*.supabase.co ]]; then
+            echo 'FRESHCOOK_BASE_URL must be a Supabase HTTPS project URL'
+            exit 1
+          fi
+      - name: Run Postman regression collection
+        shell: bash
+        run: |
+          mkdir -p reports
+          npx --yes newman@6 run backend/postman/FreshCook_Practice_11.postman_collection.json \
+            -e backend/postman/FreshCook_Practice_09.postman_environment.example.json \
+            --env-var "baseUrl=$FRESHCOOK_BASE_URL" \
+            --env-var "publishableKey=$FRESHCOOK_PUBLISHABLE_KEY" \
+            --env-var "emailA=$FRESHCOOK_TEST_EMAIL_A" \
+            --env-var "passwordA=$FRESHCOOK_TEST_PASSWORD_A" \
+            --env-var "emailB=$FRESHCOOK_TEST_EMAIL_B" \
+            --env-var "passwordB=$FRESHCOOK_TEST_PASSWORD_B" \
+            --reporters cli,junit \
+            --reporter-junit-export reports/newman.xml
+      - name: Upload integration report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: freshcook-postman-report
+          path: reports/newman.xml
+          if-no-files-found: ignore

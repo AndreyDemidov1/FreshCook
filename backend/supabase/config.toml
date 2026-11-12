@@ -1,0 +1,22 @@
+project_id = "freshcook"
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["freshcook://auth/callback"]
+
+[auth.email]
+enabled = true
+enable_confirmations = true
+
+# Gateway-level JWT check off for preflight and new publishable keys.
+# @supabase/server withSupabase({ auth: "user" }) verifies user JWT within each function.
+[functions.products-lookup]
+verify_jwt = false
+[functions.recipes-search]
+verify_jwt = false
+[functions.recipe-details]
+verify_jwt = false
+[functions.recipes-by-ingredient]
+verify_jwt = false
+[functions.recipe-categories]
+verify_jwt = false
