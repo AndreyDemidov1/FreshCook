@@ -32,7 +32,11 @@ jobs:
 
   postman-integration:
     name: Postman integration against Supabase Cloud
-    if: github.event_name == 'workflow_dispatch'
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'feature/backend-and-testing')
     runs-on: ubuntu-latest
     env:
       FRESHCOOK_BASE_URL: ${{ vars.FRESHCOOK_BASE_URL }}
