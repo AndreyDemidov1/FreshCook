@@ -23,5 +23,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "FreshCook"
-include(":app")
- 
+include(":app", ":domain")

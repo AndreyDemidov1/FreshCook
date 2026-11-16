@@ -1,4 +1,4 @@
-package com.example.freshcook.ui.theme
+package com.example.freshcook.presentation.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
