@@ -1,0 +1,91 @@
+package com.example.freshcook.presentation.ui.components
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.freshcook.R
+
+enum class FreshCookTab(
+    val label: String,
+    @DrawableRes val iconRes: Int,
+    @DrawableRes val selectedIconRes: Int,
+    @DrawableRes val darkSelectedIconRes: Int,
+) {
+    PRODUCTS("Продукты", R.drawable.ic_fridge, R.drawable.ic_fridge_selected, R.drawable.ic_fridge_selected_dark),
+    RECIPES("Рецепты", R.drawable.ic_recipe, R.drawable.ic_recipe_selected, R.drawable.ic_recipe_selected_dark),
+    SHOPPING("Покупки", R.drawable.ic_bag, R.drawable.ic_bag_selected, R.drawable.ic_bag_selected_dark),
+    CALENDAR("Календарь", R.drawable.ic_calendar, R.drawable.ic_calendar_selected, R.drawable.ic_calendar_selected_dark),
+}
+
+@Composable
+fun FreshCookBottomNavigation(
+    selectedTab: FreshCookTab,
+    onTabSelected: (FreshCookTab) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // Учитываем тему MaterialTheme, а не только системную тему:
+    // переключатель темы в галерее тоже должен менять обводку выбранной иконки.
+    val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+    ) {
+        Row(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(vertical = 7.dp)) {
+            FreshCookTab.entries.forEach { tab ->
+                val selected = selectedTab == tab
+                Column(
+                    modifier = Modifier.weight(1f).heightIn(min = 60.dp)
+                        .semantics { role = Role.Tab }
+                        .clickable { onTabSelected(tab) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+                ) {
+                    Icon(
+                        painter = painterResource(
+                            when {
+                                !selected -> tab.iconRes
+                                isDarkTheme -> tab.darkSelectedIconRes
+                                else -> tab.selectedIconRes
+                            },
+                        ),
+                        contentDescription = null,
+                        modifier = Modifier.size(29.dp),
+                        tint = if (!selected && isDarkTheme) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                    )
+                    Text(
+                        text = tab.label,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                    )
+                }
+            }
+        }
+    }
+}
