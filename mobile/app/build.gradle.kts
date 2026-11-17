@@ -32,6 +32,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+        isCoreLibraryDesugaringEnabled = true
     }
     buildFeatures {
         compose = true
@@ -103,6 +104,9 @@ dependencies {
 
     // Библиотека для работы с CameraX
     implementation("androidx.camera:camera-core:1.4.0")
+
+    // Core Library Desugaring to support java.time on older Android versions
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     // Подключение модуля domain
     implementation(project(":domain"))
