@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,6 +7,15 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.kotlin.serialization)
 }
+
+
+// Локальная конфигурация клиента. Секреты backend сюда не добавлять.
+val freshCookLocalProperties = Properties().apply {
+    val config = rootProject.file("local.properties")
+    if (config.isFile) config.inputStream().use { load(it) }
+}
+fun quoteForBuildConfig(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
 
 android {
     namespace = "com.example.freshcook"
@@ -18,6 +29,11 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
+
+        buildConfigField("String", "FRESHCOOK_SUPABASE_URL", quoteForBuildConfig(
+            freshCookLocalProperties.getProperty("freshcook.supabase.url", "")))
+        buildConfigField("String", "FRESHCOOK_SUPABASE_PUBLISHABLE_KEY", quoteForBuildConfig(
+            freshCookLocalProperties.getProperty("freshcook.supabase.publishableKey", "")))
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -35,6 +51,7 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
     buildFeatures {
+        buildConfig = true
         compose = true
     }
 
@@ -75,12 +92,12 @@ dependencies {
     implementation(libs.hilt.lifecycle.viewmodel.compose)
 
     // Tests
+    testImplementation(libs.mockwebserver3)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.turbine)
     androidTestImplementation(libs.mockk.android) {
         exclude(group = "org.junit.jupiter")
     }
-    androidTestImplementation(libs.mockk.android)
 
     // Библиотека для иконок
     implementation(libs.androidx.compose.material.icons.core)
