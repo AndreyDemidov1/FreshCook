@@ -6,7 +6,9 @@ import com.example.freshcook.domain.model.Recipe
 import com.example.freshcook.domain.repository.RecipeRepository
 
 /** Should: хранит полный рецепт, но не гарантирует офлайн-фото без локально сохранённого файла. */
-class CacheViewedRecipeUseCase(private val repository: RecipeRepository) {
+class CacheViewedRecipeUseCase(
+    private val repository: RecipeRepository,
+) {
     suspend operator fun invoke(recipe: Recipe): DomainResult<Unit> {
         if (recipe.id.isBlank() || recipe.title.isBlank() || recipe.baseServings <= 0) {
             return DomainResult.Failure(DomainError.InvalidInput("recipe", "Некорректные данные рецепта"))

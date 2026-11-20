@@ -11,20 +11,22 @@ class GenerateShoppingListUseCase(
     private val shopping: ShoppingRepository,
 ) {
     suspend operator fun invoke(): DomainResult<List<ShoppingItem>> {
-        val calculation = when (val result = calculator()) {
-            is DomainResult.Failure -> return result
-            is DomainResult.Success -> result.value
-        }
-        val generated = calculation.missing.map { missing ->
-            ShoppingItem(
-                id = "generated:${missing.productId ?: missing.name.trim().lowercase()}:${missing.unit.name}",
-                name = missing.name,
-                quantity = missing.quantity,
-                unit = missing.unit,
-                productId = missing.productId,
-                source = ShoppingSource.GENERATED,
-            )
-        }
+        val calculation =
+            when (val result = calculator()) {
+                is DomainResult.Failure -> return result
+                is DomainResult.Success -> result.value
+            }
+        val generated =
+            calculation.missing.map { missing ->
+                ShoppingItem(
+                    id = "generated:${missing.productId ?: missing.name.trim().lowercase()}:${missing.unit.name}",
+                    name = missing.name,
+                    quantity = missing.quantity,
+                    unit = missing.unit,
+                    productId = missing.productId,
+                    source = ShoppingSource.GENERATED,
+                )
+            }
         return when (val saved = shopping.replaceGeneratedItems(generated)) {
             is DomainResult.Failure -> saved
             is DomainResult.Success -> DomainResult.Success(generated)

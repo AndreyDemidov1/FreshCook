@@ -1,9 +1,14 @@
 package com.example.freshcook.domain.scanner
 
 sealed interface ScanResult {
-    data class Detected(val code: String) : ScanResult
+    data class Detected(
+        val code: String,
+    ) : ScanResult
+
     data object PermissionDenied : ScanResult
+
     data object Cancelled : ScanResult
+
     data object Unreadable : ScanResult
 }
 

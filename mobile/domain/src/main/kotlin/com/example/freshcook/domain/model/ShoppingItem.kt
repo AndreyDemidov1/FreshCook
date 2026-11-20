@@ -21,7 +21,9 @@ data class MissingIngredient(
     val productId: String? = null,
 )
 
-data class MissingIngredientsReport(val missing: List<MissingIngredient>)
+data class MissingIngredientsReport(
+    val missing: List<MissingIngredient>,
+)
 
 data class RecipeRecommendation(
     val recipe: Recipe,

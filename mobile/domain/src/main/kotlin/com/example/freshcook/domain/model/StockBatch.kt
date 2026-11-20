@@ -5,9 +5,16 @@ import java.time.LocalDate
 
 enum class StorageKind { FRIDGE, FREEZER, PANTRY }
 
-data class StorageZone(val id: String, val name: String, val kind: StorageKind)
+data class StorageZone(
+    val id: String,
+    val name: String,
+    val kind: StorageKind,
+)
 
-data class StorageLocation(val id: String, val name: String)
+data class StorageLocation(
+    val id: String,
+    val name: String,
+)
 
 /** При неизвестном сроке запас пригоден для вычислений только после подтверждения. */
 data class StockBatch(
@@ -25,6 +32,12 @@ data class StockBatch(
 }
 
 /** Продукт и партия в одной доменной проекции; join выполняет слой Data. */
-data class StockEntry(val product: Product, val batch: StockBatch)
+data class StockEntry(
+    val product: Product,
+    val batch: StockBatch,
+)
 
-data class BatchDeduction(val batchId: String, val quantity: BigDecimal)
+data class BatchDeduction(
+    val batchId: String,
+    val quantity: BigDecimal,
+)

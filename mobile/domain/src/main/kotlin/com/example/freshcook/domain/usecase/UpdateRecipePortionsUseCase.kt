@@ -9,7 +9,10 @@ class UpdateRecipePortionsUseCase(
     private val plan: MealPlanRepository,
     private val shoppingList: GenerateShoppingListUseCase,
 ) {
-    suspend operator fun invoke(recipeId: String, portions: Int): DomainResult<Unit> {
+    suspend operator fun invoke(
+        recipeId: String,
+        portions: Int,
+    ): DomainResult<Unit> {
         if (portions !in 1..99) return DomainResult.Failure(DomainError.InvalidInput("portions", "Допустимо от 1 до 99 порций"))
         if (plan.getSelections().none { it.recipeId == recipeId }) {
             return DomainResult.Failure(DomainError.NotFound("MealPlanSelection", recipeId))

@@ -24,9 +24,11 @@ class GetExpiringProductsUseCase(
         val today = LocalDate.now(clock)
         val dated = repository.getBatches().filter { it.quantity.signum() > 0 && it.expiryDate != null }
         val expired = dated.filter { it.expiryDate!!.isBefore(today) }.sortedBy { it.expiryDate }
-        val expiring = dated.filter {
-            !it.expiryDate!!.isBefore(today) && !it.expiryDate.isAfter(today.plusDays(warningDays))
-        }.sortedBy { it.expiryDate }
+        val expiring =
+            dated
+                .filter {
+                    !it.expiryDate!!.isBefore(today) && !it.expiryDate.isAfter(today.plusDays(warningDays))
+                }.sortedBy { it.expiryDate }
         return DomainResult.Success(ExpiringBatches(expiring, expired, dated.sortedBy { it.expiryDate }))
     }
 }

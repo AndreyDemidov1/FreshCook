@@ -21,10 +21,11 @@ class AddStockBatchUseCase(
     }
 }
 
-internal fun validateBatch(batch: StockBatch): DomainError? = when {
-    batch.id.isBlank() || batch.productId.isBlank() -> DomainError.InvalidInput("id", "Отсутствует ID партии или продукта")
-    batch.storageZoneId.isBlank() -> DomainError.InvalidInput("storageZoneId", "Не указано место хранения")
-    batch.quantity.signum() < 0 -> DomainError.InvalidInput("quantity", "Остаток не может быть отрицательным")
-    batch.unit.family == UnitFamily.UNRESOLVED -> DomainError.InvalidInput("unit", "Для партии требуется точная единица измерения")
-    else -> null
-}
+internal fun validateBatch(batch: StockBatch): DomainError? =
+    when {
+        batch.id.isBlank() || batch.productId.isBlank() -> DomainError.InvalidInput("id", "Отсутствует ID партии или продукта")
+        batch.storageZoneId.isBlank() -> DomainError.InvalidInput("storageZoneId", "Не указано место хранения")
+        batch.quantity.signum() < 0 -> DomainError.InvalidInput("quantity", "Остаток не может быть отрицательным")
+        batch.unit.family == UnitFamily.UNRESOLVED -> DomainError.InvalidInput("unit", "Для партии требуется точная единица измерения")
+        else -> null
+    }

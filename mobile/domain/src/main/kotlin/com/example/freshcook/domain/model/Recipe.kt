@@ -7,6 +7,8 @@ data class RecipeIngredient(
     val quantity: BigDecimal?,
     val unit: MeasurementUnit,
     val productId: String? = null,
+    /** Исходная мера провайдера; до подтверждения неоднозначные меры не пересчитываются. */
+    val originalMeasureText: String? = null,
 )
 
 data class Recipe(
