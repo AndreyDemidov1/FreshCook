@@ -43,8 +43,13 @@ class RemoteCatalogDataSource
 
         suspend fun recipesByIngredient(ingredient: String): DomainResult<List<CatalogRecipeSummary>> {
             val normalized = ingredient.trim()
-            if (normalized.isBlank() || normalized.length > 100) {
-                return DomainResult.Failure(DomainError.InvalidInput("ingredient", "Укажите ингредиент"))
+            if (!normalized.matches(Regex("""[\p{L}\p{N} _-]{1,80}"""))) {
+                return DomainResult.Failure(
+                    DomainError.InvalidInput(
+                        "ingredient",
+                        "Название ингредиента: от 1 до 80 символов (буквы, цифры, пробел, _ или -)",
+                    ),
+                )
             }
             return executor.execute({ api.recipesByIngredient(normalized) }) { it.items.map { dto -> dto.toDomain() } }
         }
