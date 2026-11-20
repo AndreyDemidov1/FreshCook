@@ -11,8 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.freshcook.presentation.ui.theme.FreshCookTheme
 import com.example.freshcook.R
+import com.example.freshcook.presentation.ui.theme.FreshCookTheme
 
 /** Поле фотографии при добавлении рецепта: заполненное, пустое, недоступное. */
 @Composable
@@ -39,8 +39,12 @@ private fun RecipePhotoSamples() {
 
 @Preview(name = "Recipe photos – Light", showBackground = true, widthDp = 390)
 @Composable
-private fun RecipePhotosLightPreview() { FreshCookTheme(darkTheme = false) { RecipePhotoSamples() } }
+private fun RecipePhotosLightPreview() {
+    FreshCookTheme(darkTheme = false) { RecipePhotoSamples() }
+}
 
 @Preview(name = "Recipe photos – Dark", showBackground = true, widthDp = 390)
 @Composable
-private fun RecipePhotosDarkPreview() { FreshCookTheme(darkTheme = true) { RecipePhotoSamples() } }
+private fun RecipePhotosDarkPreview() {
+    FreshCookTheme(darkTheme = true) { RecipePhotoSamples() }
+}

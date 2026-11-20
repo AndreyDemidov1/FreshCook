@@ -2,16 +2,16 @@ package com.example.freshcook.presentation.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,7 +41,12 @@ fun FreshCookPortionStepper(
         ) {
             Text("Порции", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             IconButton(onClick = { onPortionsChange((portions - 1).coerceAtLeast(minPortions)) }, enabled = portions > minPortions) {
-                Icon(painterResource(R.drawable.ic_minus), contentDescription = "Уменьшить порции", modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface)
+                Icon(
+                    painterResource(R.drawable.ic_minus),
+                    contentDescription = "Уменьшить порции",
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
             }
             Surface(
                 modifier = Modifier.width(58.dp), // Даже при 10–99 порциях ширина не меняется.
@@ -59,7 +64,12 @@ fun FreshCookPortionStepper(
                 )
             }
             IconButton(onClick = { onPortionsChange((portions + 1).coerceAtMost(maxPortions)) }, enabled = portions < maxPortions) {
-                Icon(painterResource(R.drawable.ic_black_plus), contentDescription = "Увеличить порции", modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurface)
+                Icon(
+                    painterResource(R.drawable.ic_black_plus),
+                    contentDescription = "Увеличить порции",
+                    modifier = Modifier.size(20.dp),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
             }
         }
     }

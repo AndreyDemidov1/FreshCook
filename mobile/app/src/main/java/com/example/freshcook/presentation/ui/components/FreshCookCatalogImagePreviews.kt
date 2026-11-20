@@ -46,8 +46,12 @@ private fun CatalogImageSamples() {
 
 @Preview(name = "Catalog images – Light", widthDp = 390, showBackground = true)
 @Composable
-private fun CatalogImagesLightPreview() { FreshCookTheme(darkTheme = false) { CatalogImageSamples() } }
+private fun CatalogImagesLightPreview() {
+    FreshCookTheme(darkTheme = false) { CatalogImageSamples() }
+}
 
 @Preview(name = "Catalog images – Dark", widthDp = 390, showBackground = true)
 @Composable
-private fun CatalogImagesDarkPreview() { FreshCookTheme(darkTheme = true) { CatalogImageSamples() } }
+private fun CatalogImagesDarkPreview() {
+    FreshCookTheme(darkTheme = true) { CatalogImageSamples() }
+}

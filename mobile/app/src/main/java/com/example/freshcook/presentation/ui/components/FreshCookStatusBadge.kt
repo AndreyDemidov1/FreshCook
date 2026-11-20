@@ -25,7 +25,9 @@ import com.example.freshcook.presentation.ui.theme.LightSuccessContainer
 import com.example.freshcook.presentation.ui.theme.LightWarning
 import com.example.freshcook.presentation.ui.theme.LightWarningContainer
 
-enum class FreshnessStatus(val label: String) {
+enum class FreshnessStatus(
+    val label: String,
+) {
     FRESH("Свежий продукт"),
     EXPIRING("Скоро истечёт"),
     EXPIRED("Просрочено"),
@@ -34,8 +36,7 @@ enum class FreshnessStatus(val label: String) {
 
 /** Общий цвет успеха: точка свежего продукта и галочка резервной копии. */
 @Composable
-internal fun freshCookSuccessColor(): Color =
-    if (MaterialTheme.colorScheme.background.luminance() < 0.5f) DarkSuccess else LightSuccess
+internal fun freshCookSuccessColor(): Color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) DarkSuccess else LightSuccess
 
 @Composable
 fun FreshCookStatusBadge(
@@ -52,14 +53,17 @@ fun FreshCookStatusBadge(
             foreground = freshCookSuccessColor()
             background = if (dark) DarkSuccessContainer else LightSuccessContainer
         }
+
         FreshnessStatus.EXPIRING -> {
             foreground = if (dark) DarkWarning else LightWarning
             background = if (dark) DarkWarningContainer else LightWarningContainer
         }
+
         FreshnessStatus.EXPIRED -> {
             foreground = MaterialTheme.colorScheme.error
             background = MaterialTheme.colorScheme.errorContainer
         }
+
         FreshnessStatus.UNKNOWN -> {
             foreground = MaterialTheme.colorScheme.onSurfaceVariant
             background = MaterialTheme.colorScheme.surfaceVariant
@@ -74,8 +78,7 @@ fun FreshCookStatusBadge(
                     width = 1.dp,
                     color = foreground.copy(alpha = 0.65f),
                     shape = RoundedCornerShape(12.dp),
-                )
-                .padding(horizontal = 10.dp, vertical = 6.dp),
+                ).padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {

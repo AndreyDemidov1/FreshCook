@@ -27,8 +27,12 @@ private fun ScreenStateSamples() {
 
 @Preview(name = "States – Light", widthDp = 390, showBackground = true)
 @Composable
-private fun StatesLightPreview() { FreshCookTheme(darkTheme = false) { ScreenStateSamples() } }
+private fun StatesLightPreview() {
+    FreshCookTheme(darkTheme = false) { ScreenStateSamples() }
+}
 
 @Preview(name = "States – Dark", widthDp = 390, showBackground = true)
 @Composable
-private fun StatesDarkPreview() { FreshCookTheme(darkTheme = true) { ScreenStateSamples() } }
+private fun StatesDarkPreview() {
+    FreshCookTheme(darkTheme = true) { ScreenStateSamples() }
+}

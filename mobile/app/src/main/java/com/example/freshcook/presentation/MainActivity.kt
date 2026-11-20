@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             FreshCookTheme {
-                //HomeScreen(title = appInfo.title)
+                // HomeScreen(title = appInfo.title)
                 FreshCookComponentGalleryDemo()
             }
         }

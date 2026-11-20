@@ -15,8 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.freshcook.presentation.ui.theme.FreshCookTheme
 import com.example.freshcook.R
+import com.example.freshcook.presentation.ui.theme.FreshCookTheme
 
 /** Отмеченное, неотмеченное и отключённое состояние строк выбора. */
 @Composable
@@ -53,8 +53,12 @@ private fun SelectionRowSamples() {
 
 @Preview(name = "Selection rows – Light", showBackground = true, widthDp = 390)
 @Composable
-private fun SelectionRowsLightPreview() { FreshCookTheme(darkTheme = false) { SelectionRowSamples() } }
+private fun SelectionRowsLightPreview() {
+    FreshCookTheme(darkTheme = false) { SelectionRowSamples() }
+}
 
 @Preview(name = "Selection rows – Dark", showBackground = true, widthDp = 390)
 @Composable
-private fun SelectionRowsDarkPreview() { FreshCookTheme(darkTheme = true) { SelectionRowSamples() } }
+private fun SelectionRowsDarkPreview() {
+    FreshCookTheme(darkTheme = true) { SelectionRowSamples() }
+}

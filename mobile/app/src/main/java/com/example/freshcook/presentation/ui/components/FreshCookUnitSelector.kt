@@ -7,9 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -20,18 +20,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -56,17 +56,26 @@ fun FreshCookUnitSelector(
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val interactive = enabled && units.isNotEmpty()
-    val contentColor = if (enabled) MaterialTheme.colorScheme.onSurface
-                       else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-    val iconColor = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant
-                    else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+    val contentColor =
+        if (enabled) {
+            MaterialTheme.colorScheme.onSurface
+        } else {
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+        }
+    val iconColor =
+        if (enabled) {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+        }
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
         FreshCookQuantityLabel(label)
         Box(
-            modifier = Modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
-                selectorWidthPx = coordinates.size.width
-            },
+            modifier =
+                Modifier.fillMaxWidth().onGloballyPositioned { coordinates ->
+                    selectorWidthPx = coordinates.size.width
+                },
         ) {
             Surface(
                 onClick = {
@@ -75,8 +84,11 @@ fun FreshCookUnitSelector(
                     expanded = true
                 },
                 enabled = interactive,
-                modifier = Modifier.fillMaxWidth().height(56.dp)
-                    .semantics { contentDescription = "$label: $unit" },
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .semantics { contentDescription = "$label: $unit" },
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -113,7 +125,10 @@ fun FreshCookUnitSelector(
                 units.forEachIndexed { index, option ->
                     DropdownMenuItem(
                         text = { Text(option) },
-                        onClick = { onUnitChange(option); expanded = false },
+                        onClick = {
+                            onUnitChange(option)
+                            expanded = false
+                        },
                     )
                     if (index < units.lastIndex) {
                         HorizontalDivider()

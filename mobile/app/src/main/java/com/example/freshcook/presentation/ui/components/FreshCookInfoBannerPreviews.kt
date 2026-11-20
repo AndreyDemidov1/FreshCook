@@ -23,8 +23,12 @@ private fun BannerSamples() {
 
 @Preview(name = "Banners – Light", widthDp = 390, showBackground = true)
 @Composable
-private fun BannersLightPreview() { FreshCookTheme(darkTheme = false) { BannerSamples() } }
+private fun BannersLightPreview() {
+    FreshCookTheme(darkTheme = false) { BannerSamples() }
+}
 
 @Preview(name = "Banners – Dark", widthDp = 390, showBackground = true)
 @Composable
-private fun BannersDarkPreview() { FreshCookTheme(darkTheme = true) { BannerSamples() } }
+private fun BannersDarkPreview() {
+    FreshCookTheme(darkTheme = true) { BannerSamples() }
+}

@@ -11,8 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.freshcook.presentation.ui.theme.FreshCookTheme
 import com.example.freshcook.R
+import com.example.freshcook.presentation.ui.theme.FreshCookTheme
 
 /** Личная коллекция: рецепт с фотографией и без неё. */
 @Composable
@@ -39,8 +39,12 @@ private fun PersonalRecipeSamples() {
 
 @Preview(name = "Personal recipes – Light", showBackground = true, widthDp = 390)
 @Composable
-private fun PersonalRecipesLightPreview() { FreshCookTheme(darkTheme = false) { PersonalRecipeSamples() } }
+private fun PersonalRecipesLightPreview() {
+    FreshCookTheme(darkTheme = false) { PersonalRecipeSamples() }
+}
 
 @Preview(name = "Personal recipes – Dark", showBackground = true, widthDp = 390)
 @Composable
-private fun PersonalRecipesDarkPreview() { FreshCookTheme(darkTheme = true) { PersonalRecipeSamples() } }
+private fun PersonalRecipesDarkPreview() {
+    FreshCookTheme(darkTheme = true) { PersonalRecipeSamples() }
+}

@@ -32,12 +32,16 @@ fun FreshCookButton(
 ) {
     val colors =
         when (style) {
-            FreshCookButtonStyle.PRIMARY -> ButtonDefaults.buttonColors()
-            FreshCookButtonStyle.SECONDARY ->
+            FreshCookButtonStyle.PRIMARY -> {
+                ButtonDefaults.buttonColors()
+            }
+
+            FreshCookButtonStyle.SECONDARY -> {
                 ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.secondary,
                     contentColor = MaterialTheme.colorScheme.onSecondary,
                 )
+            }
         }
 
     Button(

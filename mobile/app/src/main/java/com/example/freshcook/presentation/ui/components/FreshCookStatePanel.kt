@@ -48,8 +48,11 @@ fun FreshCookStatePanel(
         shape = RoundedCornerShape(18.dp),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 328.dp)
-                .padding(horizontal = 24.dp, vertical = 24.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 328.dp)
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

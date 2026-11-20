@@ -13,8 +13,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -33,46 +33,54 @@ fun FreshCookCatalogImage(
 ) {
     val imageModifier = modifier.clip(RoundedCornerShape(12.dp))
     when {
-        !imageUrl.isNullOrBlank() -> SubcomposeAsyncImage(
-            model = imageUrl,
-            contentDescription = contentDescription,
-            modifier = imageModifier,
-            contentScale = contentScale,
-            loading = {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            },
-            error = {
-                CatalogImagePlaceholder(
-                    iconRes = placeholderRes,
-                    contentDescription = contentDescription,
-                    modifier = Modifier.fillMaxSize(),
-                    iconTint = placeholderTint,
-                )
-            },
-        )
-        imageRes != null -> Surface(
-            modifier = imageModifier,
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surface,
-        ) {
-            Image(
-                painter = painterResource(imageRes),
+        !imageUrl.isNullOrBlank() -> {
+            SubcomposeAsyncImage(
+                model = imageUrl,
                 contentDescription = contentDescription,
-                modifier = Modifier.fillMaxSize(),
+                modifier = imageModifier,
                 contentScale = contentScale,
+                loading = {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                },
+                error = {
+                    CatalogImagePlaceholder(
+                        iconRes = placeholderRes,
+                        contentDescription = contentDescription,
+                        modifier = Modifier.fillMaxSize(),
+                        iconTint = placeholderTint,
+                    )
+                },
             )
         }
-        else -> CatalogImagePlaceholder(
-            iconRes = placeholderRes,
-            contentDescription = contentDescription,
-            modifier = imageModifier,
-            iconTint = placeholderTint,
-        )
+
+        imageRes != null -> {
+            Surface(
+                modifier = imageModifier,
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.surface,
+            ) {
+                Image(
+                    painter = painterResource(imageRes),
+                    contentDescription = contentDescription,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = contentScale,
+                )
+            }
+        }
+
+        else -> {
+            CatalogImagePlaceholder(
+                iconRes = placeholderRes,
+                contentDescription = contentDescription,
+                modifier = imageModifier,
+                iconTint = placeholderTint,
+            )
+        }
     }
 }
 

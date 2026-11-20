@@ -38,12 +38,13 @@ fun FreshCookRecipeCard(
     onClick: (() -> Unit)? = null,
 ) {
     val available = availableIngredients.coerceAtLeast(0)
-    val details = when {
-        isLoading -> "Подбираем рецепт"
-        totalIngredients > 0 && available >= totalIngredients -> "$cookingMinutes мин · всё есть"
-        totalIngredients > 0 -> "$cookingMinutes мин · $available из $totalIngredients ингредиентов"
-        else -> "$cookingMinutes мин · $servings порц."
-    }
+    val details =
+        when {
+            isLoading -> "Подбираем рецепт"
+            totalIngredients > 0 && available >= totalIngredients -> "$cookingMinutes мин · всё есть"
+            totalIngredients > 0 -> "$cookingMinutes мин · $available из $totalIngredients ингредиентов"
+            else -> "$cookingMinutes мин · $servings порц."
+        }
     val content: @Composable () -> Unit = {
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -62,13 +63,16 @@ fun FreshCookRecipeCard(
                         imageUrl = imageUrl,
                         imageRes = imageRes,
                         placeholderRes = placeholderRes,
-                        placeholderTint = if (placeholderRes == R.drawable.ic_image_placeholder) {
-                            MaterialTheme.colorScheme.primary
-                        } else null,
+                        placeholderTint =
+                            if (placeholderRes == R.drawable.ic_image_placeholder) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                null
+                            },
                         contentDescription = name,
                         modifier = Modifier.size(56.dp),
                         // Вся фотография помещается в миниатюре без обрезки.
-                        //contentScale = ContentScale.Fit,
+                        // contentScale = ContentScale.Fit,
                     )
                 }
             }

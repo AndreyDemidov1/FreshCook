@@ -62,4 +62,3 @@ private fun ButtonsLightPreview() {
 private fun ButtonsDarkPreview() {
     FreshCookTheme(darkTheme = true) { ButtonPreviewContent() }
 }
-

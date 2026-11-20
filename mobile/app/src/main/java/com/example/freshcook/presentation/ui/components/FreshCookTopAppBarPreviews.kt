@@ -39,8 +39,12 @@ private fun TopBarSamples(initialDarkTheme: Boolean) {
 
 @Preview(name = "Top app bar – Light", widthDp = 390, showBackground = true)
 @Composable
-private fun TopBarLightPreview() { TopBarSamples(initialDarkTheme = false) }
+private fun TopBarLightPreview() {
+    TopBarSamples(initialDarkTheme = false)
+}
 
 @Preview(name = "Top app bar – Dark", widthDp = 390, showBackground = true)
 @Composable
-private fun TopBarDarkPreview() { TopBarSamples(initialDarkTheme = true) }
+private fun TopBarDarkPreview() {
+    TopBarSamples(initialDarkTheme = true)
+}

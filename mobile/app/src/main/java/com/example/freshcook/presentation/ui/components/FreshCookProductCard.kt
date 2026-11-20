@@ -33,11 +33,17 @@ fun FreshCookProductCard(
     onClick: (() -> Unit)? = null,
     showStatusBadge: Boolean = false,
 ) {
-    val subtitle = buildString {
-        append(quantityText)
-        if (expiryText.isNotBlank()) { append(" · "); append(expiryText) }
-        else if (storagePlace.isNotBlank()) { append(" · "); append(storagePlace) }
-    }
+    val subtitle =
+        buildString {
+            append(quantityText)
+            if (expiryText.isNotBlank()) {
+                append(" · ")
+                append(expiryText)
+            } else if (storagePlace.isNotBlank()) {
+                append(" · ")
+                append(storagePlace)
+            }
+        }
     val cardContent: @Composable () -> Unit = {
         Row(
             modifier = Modifier.fillMaxWidth().padding(12.dp),

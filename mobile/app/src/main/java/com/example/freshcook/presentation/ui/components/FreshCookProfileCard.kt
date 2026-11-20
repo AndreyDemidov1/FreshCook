@@ -17,7 +17,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 
-enum class FreshCookProfileState(val message: String) {
+enum class FreshCookProfileState(
+    val message: String,
+) {
     GUEST("Войдите, чтобы синхронизировать данные"),
     SIGNED_IN("Аккаунт подключён"),
     SYNCING("Синхронизация…"),
@@ -60,7 +62,14 @@ fun FreshCookProfileCard(
                     Text(
                         text = state.message,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (state == FreshCookProfileState.ERROR) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color =
+                            if (state ==
+                                FreshCookProfileState.ERROR
+                            ) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
                     )
                 }
             }

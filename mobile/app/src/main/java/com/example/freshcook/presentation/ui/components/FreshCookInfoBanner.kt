@@ -23,16 +23,18 @@ fun FreshCookInfoBanner(
     modifier: Modifier = Modifier,
     style: FreshCookBannerStyle = FreshCookBannerStyle.ATTENTION,
 ) {
-    val containerColor: Color = if (style == FreshCookBannerStyle.ATTENTION) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.secondaryContainer
-    }
-    val contentColor = if (style == FreshCookBannerStyle.ATTENTION) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
+    val containerColor: Color =
+        if (style == FreshCookBannerStyle.ATTENTION) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.secondaryContainer
+        }
+    val contentColor =
+        if (style == FreshCookBannerStyle.ATTENTION) {
+            MaterialTheme.colorScheme.onPrimary
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),

@@ -48,8 +48,12 @@ private fun RecipeCardSamples() {
 
 @Preview(name = "Recipe cards – Light", widthDp = 390, showBackground = true)
 @Composable
-private fun RecipeCardsLightPreview() { FreshCookTheme(darkTheme = false) { RecipeCardSamples() } }
+private fun RecipeCardsLightPreview() {
+    FreshCookTheme(darkTheme = false) { RecipeCardSamples() }
+}
 
 @Preview(name = "Recipe cards – Dark", widthDp = 390, showBackground = true)
 @Composable
-private fun RecipeCardsDarkPreview() { FreshCookTheme(darkTheme = true) { RecipeCardSamples() } }
+private fun RecipeCardsDarkPreview() {
+    FreshCookTheme(darkTheme = true) { RecipeCardSamples() }
+}

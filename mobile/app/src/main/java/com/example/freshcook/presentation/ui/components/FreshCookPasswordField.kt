@@ -79,20 +79,23 @@ internal fun PasswordFieldContent(
             IconButton(
                 onClick = { onVisibilityChange(!passwordVisible) },
                 enabled = enabled,
-                modifier = Modifier.semantics {
-                    contentDescription = if (passwordVisible) "Скрыть пароль" else "Показать пароль"
-                    stateDescription = if (passwordVisible) "Пароль виден" else "Пароль скрыт"
-                },
+                modifier =
+                    Modifier.semantics {
+                        contentDescription = if (passwordVisible) "Скрыть пароль" else "Показать пароль"
+                        stateDescription = if (passwordVisible) "Пароль виден" else "Пароль скрыт"
+                    },
             ) {
                 Icon(
-                    painter = painterResource(
-                        id = if (passwordVisible) R.drawable.ic_eye_open else R.drawable.ic_eye_off,
-                    ),
+                    painter =
+                        painterResource(
+                            id = if (passwordVisible) R.drawable.ic_eye_open else R.drawable.ic_eye_off,
+                        ),
                     contentDescription = null, // Описание кнопки задано через semantics.
                     modifier = Modifier.size(24.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                        alpha = if (enabled) 1f else 0.38f,
-                    ),
+                    tint =
+                        MaterialTheme.colorScheme.onSurfaceVariant.copy(
+                            alpha = if (enabled) 1f else 0.38f,
+                        ),
                 )
             }
         },

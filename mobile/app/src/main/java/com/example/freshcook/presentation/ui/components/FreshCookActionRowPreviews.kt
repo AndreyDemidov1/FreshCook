@@ -11,8 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.freshcook.presentation.ui.theme.FreshCookTheme
 import com.example.freshcook.R
+import com.example.freshcook.presentation.ui.theme.FreshCookTheme
 
 /** Кнопки-строки из профиля и редактора рецептов. */
 @Composable
@@ -45,8 +45,12 @@ private fun ActionRowSamples() {
 
 @Preview(name = "Action rows – Light", showBackground = true, widthDp = 390)
 @Composable
-private fun ActionRowsLightPreview() { FreshCookTheme(darkTheme = false) { ActionRowSamples() } }
+private fun ActionRowsLightPreview() {
+    FreshCookTheme(darkTheme = false) { ActionRowSamples() }
+}
 
 @Preview(name = "Action rows – Dark", showBackground = true, widthDp = 390)
 @Composable
-private fun ActionRowsDarkPreview() { FreshCookTheme(darkTheme = true) { ActionRowSamples() } }
+private fun ActionRowsDarkPreview() {
+    FreshCookTheme(darkTheme = true) { ActionRowSamples() }
+}

@@ -31,8 +31,12 @@ private fun SyncStatusSamples() {
 
 @Preview(name = "Sync status – Light", showBackground = true, widthDp = 390)
 @Composable
-private fun SyncStatusLightPreview() { FreshCookTheme(darkTheme = false) { SyncStatusSamples() } }
+private fun SyncStatusLightPreview() {
+    FreshCookTheme(darkTheme = false) { SyncStatusSamples() }
+}
 
 @Preview(name = "Sync status – Dark", showBackground = true, widthDp = 390)
 @Composable
-private fun SyncStatusDarkPreview() { FreshCookTheme(darkTheme = true) { SyncStatusSamples() } }
+private fun SyncStatusDarkPreview() {
+    FreshCookTheme(darkTheme = true) { SyncStatusSamples() }
+}

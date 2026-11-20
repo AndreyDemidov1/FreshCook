@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -60,20 +60,24 @@ fun FreshCookBottomNavigation(
             FreshCookTab.entries.forEach { tab ->
                 val selected = selectedTab == tab
                 Column(
-                    modifier = Modifier.weight(1f).heightIn(min = 60.dp)
-                        .semantics { role = Role.Tab }
-                        .clickable { onTabSelected(tab) },
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 60.dp)
+                            .semantics { role = Role.Tab }
+                            .clickable { onTabSelected(tab) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                 ) {
                     Icon(
-                        painter = painterResource(
-                            when {
-                                !selected -> tab.iconRes
-                                isDarkTheme -> tab.darkSelectedIconRes
-                                else -> tab.selectedIconRes
-                            },
-                        ),
+                        painter =
+                            painterResource(
+                                when {
+                                    !selected -> tab.iconRes
+                                    isDarkTheme -> tab.darkSelectedIconRes
+                                    else -> tab.selectedIconRes
+                                },
+                            ),
                         contentDescription = null,
                         modifier = Modifier.size(29.dp),
                         tint = if (!selected && isDarkTheme) MaterialTheme.colorScheme.primary else Color.Unspecified,

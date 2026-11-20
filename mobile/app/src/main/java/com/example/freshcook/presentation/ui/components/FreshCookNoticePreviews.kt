@@ -35,8 +35,12 @@ private fun NoticeSamples() {
 
 @Preview(name = "Notice – Light", showBackground = true, widthDp = 390)
 @Composable
-private fun NoticeLightPreview() { FreshCookTheme(darkTheme = false) { NoticeSamples() } }
+private fun NoticeLightPreview() {
+    FreshCookTheme(darkTheme = false) { NoticeSamples() }
+}
 
 @Preview(name = "Notice – Dark", showBackground = true, widthDp = 390)
 @Composable
-private fun NoticeDarkPreview() { FreshCookTheme(darkTheme = true) { NoticeSamples() } }
+private fun NoticeDarkPreview() {
+    FreshCookTheme(darkTheme = true) { NoticeSamples() }
+}

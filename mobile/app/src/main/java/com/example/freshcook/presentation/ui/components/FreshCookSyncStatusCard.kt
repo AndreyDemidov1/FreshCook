@@ -29,12 +29,13 @@ fun FreshCookSyncStatusCard(
     modifier: Modifier = Modifier,
     statusText: String? = null,
 ) {
-    val description = statusText ?: when (state) {
-        FreshCookSyncState.NOT_CONNECTED -> "Состояние: требуется подключение"
-        FreshCookSyncState.SYNCING -> "Состояние: синхронизация…"
-        FreshCookSyncState.COMPLETED -> "Состояние: копия сохранена"
-        FreshCookSyncState.ERROR -> "Состояние: ошибка синхронизации"
-    }
+    val description =
+        statusText ?: when (state) {
+            FreshCookSyncState.NOT_CONNECTED -> "Состояние: требуется подключение"
+            FreshCookSyncState.SYNCING -> "Состояние: синхронизация…"
+            FreshCookSyncState.COMPLETED -> "Состояние: копия сохранена"
+            FreshCookSyncState.ERROR -> "Состояние: ошибка синхронизации"
+        }
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -60,8 +61,12 @@ fun FreshCookSyncStatusCard(
                 Text(
                     description,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (state == FreshCookSyncState.ERROR) MaterialTheme.colorScheme.error
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color =
+                        if (state == FreshCookSyncState.ERROR) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                 )
             }
         }

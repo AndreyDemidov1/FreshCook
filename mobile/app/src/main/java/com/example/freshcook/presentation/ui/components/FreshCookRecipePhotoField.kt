@@ -31,9 +31,12 @@ fun FreshCookRecipePhotoField(
 ) {
     val hasImage = !imageUrl.isNullOrBlank() || imageRes != null
     Box(
-        modifier = modifier.fillMaxWidth().height(180.dp)
-            .clip(RoundedCornerShape(17.dp))
-            .clickable(enabled = enabled, onClick = onClick),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(180.dp)
+                .clip(RoundedCornerShape(17.dp))
+                .clickable(enabled = enabled, onClick = onClick),
     ) {
         FreshCookCatalogImage(
             imageUrl = imageUrl,
@@ -47,9 +50,19 @@ fun FreshCookRecipePhotoField(
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
             color = if (hasImage) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.align(Alignment.BottomStart)
-                .then(if (hasImage) Modifier.background(Color.Black.copy(alpha = 0.58f), RoundedCornerShape(topEnd = 8.dp)) else Modifier)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+            modifier =
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .then(
+                        if (hasImage) {
+                            Modifier.background(
+                                color = Color.Black.copy(alpha = 0.58f),
+                                shape = RoundedCornerShape(topEnd = 8.dp),
+                            )
+                        } else {
+                            Modifier
+                        },
+                    ).padding(horizontal = 14.dp, vertical = 10.dp),
         )
     }
 }

@@ -31,8 +31,12 @@ private fun CategoryCardSamples() {
 
 @Preview(name = "Category cards – Light", widthDp = 390, showBackground = true)
 @Composable
-private fun CategoryCardsLightPreview() { FreshCookTheme(darkTheme = false) { CategoryCardSamples() } }
+private fun CategoryCardsLightPreview() {
+    FreshCookTheme(darkTheme = false) { CategoryCardSamples() }
+}
 
 @Preview(name = "Category cards – Dark", widthDp = 390, showBackground = true)
 @Composable
-private fun CategoryCardsDarkPreview() { FreshCookTheme(darkTheme = true) { CategoryCardSamples() } }
+private fun CategoryCardsDarkPreview() {
+    FreshCookTheme(darkTheme = true) { CategoryCardSamples() }
+}

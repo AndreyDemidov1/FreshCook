@@ -46,22 +46,28 @@ fun FreshCookSelectionRow(
                 painter = painterResource(iconRes),
                 contentDescription = null,
                 modifier = Modifier.size(28.dp),
-                tint = when (iconRes) {
-                    R.drawable.ic_fridge,
-                    R.drawable.ic_recipe,
-                    R.drawable.ic_bag,
-                    R.drawable.ic_bell -> MaterialTheme.colorScheme.secondary
-                    else -> freshCookIconTintForTheme(iconRes)
-                },
+                tint =
+                    when (iconRes) {
+                        R.drawable.ic_fridge,
+                        R.drawable.ic_recipe,
+                        R.drawable.ic_bag,
+                        R.drawable.ic_bell,
+                        -> MaterialTheme.colorScheme.secondary
+
+                        else -> freshCookIconTintForTheme(iconRes)
+                    },
             )
             Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Icon(
                 painter = painterResource(if (checked) R.drawable.ic_check_large else R.drawable.ic_circle_large),
                 contentDescription = if (checked) "Выбрано" else "Не выбрано",
                 modifier = Modifier.size(19.dp),
-                tint = if (checked) {
-                    freshCookSuccessColor()
-                } else MaterialTheme.colorScheme.outline,
+                tint =
+                    if (checked) {
+                        freshCookSuccessColor()
+                    } else {
+                        MaterialTheme.colorScheme.outline
+                    },
             )
         }
     }

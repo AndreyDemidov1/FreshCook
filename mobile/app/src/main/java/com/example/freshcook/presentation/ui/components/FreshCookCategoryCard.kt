@@ -26,11 +26,12 @@ fun FreshCookCategoryCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val suffix = when {
-        itemCount % 10 == 1 && itemCount % 100 != 11 -> "продукт"
-        itemCount % 10 in 2..4 && itemCount % 100 !in 12..14 -> "продукта"
-        else -> "продуктов"
-    }
+    val suffix =
+        when {
+            itemCount % 10 == 1 && itemCount % 100 != 11 -> "продукт"
+            itemCount % 10 in 2..4 && itemCount % 100 !in 12..14 -> "продукта"
+            else -> "продуктов"
+        }
     Card(
         onClick = onClick,
         modifier = modifier.heightIn(min = 104.dp),

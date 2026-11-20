@@ -90,7 +90,9 @@ fun FreshCookTopAppBar(
                 Surface(
                     modifier = Modifier.size(36.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(11.dp),
+                    shape =
+                        androidx.compose.foundation.shape
+                            .RoundedCornerShape(11.dp),
                     border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                     onClick = { onProfileClick?.invoke() },
                     enabled = onProfileClick != null,

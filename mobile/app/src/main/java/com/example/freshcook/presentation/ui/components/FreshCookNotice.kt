@@ -37,14 +37,17 @@ fun FreshCookNotice(
             background = MaterialTheme.colorScheme.secondaryContainer
             foreground = MaterialTheme.colorScheme.onSurfaceVariant
         }
+
         FreshCookNoticeType.WARNING -> {
             background = if (isDark) DarkWarningContainer else LightWarningContainer
             foreground = if (isDark) DarkWarning else LightWarning
         }
+
         FreshCookNoticeType.SUCCESS -> {
             background = if (isDark) DarkSuccessContainer else LightSuccessContainer
             foreground = if (isDark) DarkSuccess else LightSuccess
         }
+
         FreshCookNoticeType.ERROR -> {
             background = MaterialTheme.colorScheme.errorContainer
             foreground = MaterialTheme.colorScheme.error

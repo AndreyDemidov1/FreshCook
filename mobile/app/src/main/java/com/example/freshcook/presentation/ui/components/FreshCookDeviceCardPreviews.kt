@@ -35,8 +35,12 @@ private fun DeviceCardSamples() {
 
 @Preview(name = "Device cards – Light", showBackground = true, widthDp = 390)
 @Composable
-private fun DeviceCardsLightPreview() { FreshCookTheme(darkTheme = false) { DeviceCardSamples() } }
+private fun DeviceCardsLightPreview() {
+    FreshCookTheme(darkTheme = false) { DeviceCardSamples() }
+}
 
 @Preview(name = "Device cards – Dark", showBackground = true, widthDp = 390)
 @Composable
-private fun DeviceCardsDarkPreview() { FreshCookTheme(darkTheme = true) { DeviceCardSamples() } }
+private fun DeviceCardsDarkPreview() {
+    FreshCookTheme(darkTheme = true) { DeviceCardSamples() }
+}

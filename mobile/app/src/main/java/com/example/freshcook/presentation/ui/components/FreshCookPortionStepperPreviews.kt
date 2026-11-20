@@ -1,8 +1,8 @@
 package com.example.freshcook.presentation.ui.components
 
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -25,11 +25,15 @@ private fun PortionSample() {
 
 @Preview(name = "Portions – Light", widthDp = 390, showBackground = true)
 @Composable
-private fun PortionsLightPreview() { FreshCookTheme(darkTheme = false) { PortionSample() } }
+private fun PortionsLightPreview() {
+    FreshCookTheme(darkTheme = false) { PortionSample() }
+}
 
 @Preview(name = "Portions – Dark", widthDp = 390, showBackground = true)
 @Composable
-private fun PortionsDarkPreview() { FreshCookTheme(darkTheme = true) { PortionSample() } }
+private fun PortionsDarkPreview() {
+    FreshCookTheme(darkTheme = true) { PortionSample() }
+}
 
 /** Проверка: при 9 → 10 порциях минус и плюс остаются на месте. */
 @Composable
@@ -48,8 +52,12 @@ private fun PortionWidthSamples() {
 
 @Preview(name = "Portions 9/10/99 – Light", widthDp = 390, showBackground = true)
 @Composable
-private fun PortionsWidthLightPreview() { FreshCookTheme(darkTheme = false) { PortionWidthSamples() } }
+private fun PortionsWidthLightPreview() {
+    FreshCookTheme(darkTheme = false) { PortionWidthSamples() }
+}
 
 @Preview(name = "Portions 9/10/99 – Dark", widthDp = 390, showBackground = true)
 @Composable
-private fun PortionsWidthDarkPreview() { FreshCookTheme(darkTheme = true) { PortionWidthSamples() } }
+private fun PortionsWidthDarkPreview() {
+    FreshCookTheme(darkTheme = true) { PortionWidthSamples() }
+}

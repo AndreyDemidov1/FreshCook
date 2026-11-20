@@ -1,71 +1,71 @@
 package com.example.freshcook.presentation.ui.gallery
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 import com.example.freshcook.presentation.ui.components.FreshCookActionRow
 import com.example.freshcook.presentation.ui.components.FreshCookActionRowStyle
-import com.example.freshcook.presentation.ui.components.FreshCookDeviceCard
-import com.example.freshcook.presentation.ui.components.FreshCookIngredientInputRow
-import com.example.freshcook.presentation.ui.components.FreshCookQuantityUnitRow
-import com.example.freshcook.presentation.ui.components.FreshCookNotice
-import com.example.freshcook.presentation.ui.components.FreshCookNoticeType
-import com.example.freshcook.presentation.ui.components.FreshCookPersonalRecipeRow
-import com.example.freshcook.presentation.ui.components.FreshCookRecipePhotoField
-import com.example.freshcook.presentation.ui.components.FreshCookSelectionRow
-import com.example.freshcook.presentation.ui.components.FreshCookSyncState
-import com.example.freshcook.presentation.ui.components.FreshCookSyncStatusCard
 import com.example.freshcook.presentation.ui.components.FreshCookBannerStyle
 import com.example.freshcook.presentation.ui.components.FreshCookBottomNavigation
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
 import com.example.freshcook.presentation.ui.components.FreshCookCategoryCard
 import com.example.freshcook.presentation.ui.components.FreshCookCategoryChip
+import com.example.freshcook.presentation.ui.components.FreshCookDeviceCard
 import com.example.freshcook.presentation.ui.components.FreshCookInfoBanner
+import com.example.freshcook.presentation.ui.components.FreshCookIngredientInputRow
+import com.example.freshcook.presentation.ui.components.FreshCookNotice
+import com.example.freshcook.presentation.ui.components.FreshCookNoticeType
+import com.example.freshcook.presentation.ui.components.FreshCookPasswordField
+import com.example.freshcook.presentation.ui.components.FreshCookPersonalRecipeRow
 import com.example.freshcook.presentation.ui.components.FreshCookPortionStepper
 import com.example.freshcook.presentation.ui.components.FreshCookProductCard
 import com.example.freshcook.presentation.ui.components.FreshCookProfileCard
 import com.example.freshcook.presentation.ui.components.FreshCookProfileMenuRow
 import com.example.freshcook.presentation.ui.components.FreshCookProfileState
+import com.example.freshcook.presentation.ui.components.FreshCookQuantityUnitRow
 import com.example.freshcook.presentation.ui.components.FreshCookRecipeCard
+import com.example.freshcook.presentation.ui.components.FreshCookRecipePhotoField
 import com.example.freshcook.presentation.ui.components.FreshCookScreenState
+import com.example.freshcook.presentation.ui.components.FreshCookSelectionRow
 import com.example.freshcook.presentation.ui.components.FreshCookShoppingItemRow
 import com.example.freshcook.presentation.ui.components.FreshCookStatePanel
 import com.example.freshcook.presentation.ui.components.FreshCookStatusBadge
+import com.example.freshcook.presentation.ui.components.FreshCookSyncState
+import com.example.freshcook.presentation.ui.components.FreshCookSyncStatusCard
 import com.example.freshcook.presentation.ui.components.FreshCookTab
 import com.example.freshcook.presentation.ui.components.FreshCookTextField
-import com.example.freshcook.presentation.ui.components.FreshCookPasswordField
 import com.example.freshcook.presentation.ui.components.FreshCookTopAppBar
 import com.example.freshcook.presentation.ui.components.FreshnessStatus
 import com.example.freshcook.presentation.ui.theme.FreshCookTheme
@@ -75,6 +75,7 @@ import com.example.freshcook.presentation.ui.theme.FreshCookTheme
 fun FreshCookComponentGalleryDemo(startInDarkTheme: Boolean = isSystemInDarkTheme()) {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
+
     fun dismissKeyboard() {
         focusManager.clearFocus()
         keyboardController?.hide()
@@ -91,15 +92,35 @@ fun FreshCookComponentGalleryDemo(startInDarkTheme: Boolean = isSystemInDarkThem
                     title = if (showProfile) "Мой аккаунт" else "Дизайн-система",
                     subtitle = if (showProfile) "Данные, рецепты и настройки" else "Компоненты FreshCook по макетам Figma",
                     darkTheme = darkTheme,
-                    onThemeChange = { dismissKeyboard(); darkTheme = it },
-                    onBackClick = if (showProfile) ({ dismissKeyboard(); showProfile = false }) else null,
-                    onProfileClick = { dismissKeyboard(); showProfile = true },
+                    onThemeChange = {
+                        dismissKeyboard()
+                        darkTheme = it
+                    },
+                    onBackClick =
+                        if (showProfile) {
+                            (
+                                {
+                                    dismissKeyboard()
+                                    showProfile = false
+                                }
+                            )
+                        } else {
+                            null
+                        },
+                    onProfileClick = {
+                        dismissKeyboard()
+                        showProfile = true
+                    },
                 )
             },
             bottomBar = {
                 FreshCookBottomNavigation(
                     selectedTab = selectedTab,
-                    onTabSelected = { dismissKeyboard(); selectedTab = it; showProfile = false },
+                    onTabSelected = {
+                        dismissKeyboard()
+                        selectedTab = it
+                        showProfile = false
+                    },
                 )
             },
         ) { innerPadding ->
@@ -112,6 +133,7 @@ fun FreshCookComponentGalleryDemo(startInDarkTheme: Boolean = isSystemInDarkThem
 private fun GalleryContent(modifier: Modifier = Modifier) {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
+
     fun dismissKeyboard() {
         focusManager.clearFocus()
         keyboardController?.hide()
@@ -128,30 +150,33 @@ private fun GalleryContent(modifier: Modifier = Modifier) {
     var accountEmail by remember { mutableStateOf("name@example.com") }
     var recipeTitle by remember { mutableStateOf("Паста с грибами") }
     var recipeTime by remember { mutableStateOf("25") }
-    val recipeSteps = remember {
-        mutableStateListOf(GalleryRecipeStep(0, "Отвари макароны до готовности"))
-    }
+    val recipeSteps =
+        remember {
+            mutableStateListOf(GalleryRecipeStep(0, "Отвари макароны до готовности"))
+        }
     var nextStepId by remember { mutableIntStateOf(1) }
     var backupProducts by remember { mutableStateOf(true) }
     var backupRecipes by remember { mutableStateOf(true) }
     var backupShopping by remember { mutableStateOf(true) }
     var backupSettings by remember { mutableStateOf(true) }
-    val demoIngredients = remember {
-        mutableStateListOf(GalleryIngredient(0, "Макароны", "200", "г"))
-    }
+    val demoIngredients =
+        remember {
+            mutableStateListOf(GalleryIngredient(0, "Макароны", "200", "г"))
+        }
     var nextIngredientId by remember { mutableIntStateOf(1) }
 
     Column(
-        modifier = modifier.fillMaxSize()
-            // На пустом месте экрана снимаем фокус с поля и скрываем клавиатуру.
-            .pointerInput(Unit) {
-                detectTapGestures(onTap = {
-                    focusManager.clearFocus()
-                    keyboardController?.hide()
-                })
-            }
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 22.dp, vertical = 16.dp),
+        modifier =
+            modifier
+                .fillMaxSize()
+                // На пустом месте экрана снимаем фокус с поля и скрываем клавиатуру.
+                .pointerInput(Unit) {
+                    detectTapGestures(onTap = {
+                        focusManager.clearFocus()
+                        keyboardController?.hide()
+                    })
+                }.verticalScroll(rememberScrollState())
+                .padding(horizontal = 22.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         GallerySectionTitle("Информационные блоки")
@@ -203,7 +228,10 @@ private fun GalleryContent(modifier: Modifier = Modifier) {
                 FreshCookCategoryChip(
                     label = category,
                     selected = chosenCategory == category,
-                    onClick = { dismissKeyboard(); chosenCategory = category },
+                    onClick = {
+                        dismissKeyboard()
+                        chosenCategory = category
+                    },
                 )
             }
         }
@@ -263,7 +291,10 @@ private fun GalleryContent(modifier: Modifier = Modifier) {
             totalIngredients = 0,
             isLoading = true,
         )
-        FreshCookPortionStepper(portions = portions, onPortionsChange = { dismissKeyboard(); portions = it })
+        FreshCookPortionStepper(portions = portions, onPortionsChange = {
+            dismissKeyboard()
+            portions = it
+        })
 
         GallerySectionTitle("Список покупок")
         FreshCookShoppingItemRow(
@@ -271,14 +302,20 @@ private fun GalleryContent(modifier: Modifier = Modifier) {
             quantityText = "100 мл",
             checked = creamPurchased,
             isManual = false,
-            onCheckedChange = { dismissKeyboard(); creamPurchased = it },
+            onCheckedChange = {
+                dismissKeyboard()
+                creamPurchased = it
+            },
         )
         FreshCookShoppingItemRow(
             name = "Хлеб",
             quantityText = "1 шт.",
             checked = breadPurchased,
             isManual = true,
-            onCheckedChange = { dismissKeyboard(); breadPurchased = it },
+            onCheckedChange = {
+                dismissKeyboard()
+                breadPurchased = it
+            },
         )
 
         GallerySectionTitle("Поля ввода")
@@ -390,53 +427,91 @@ private fun GalleryContent(modifier: Modifier = Modifier) {
         GallerySectionTitle("Синхронизация: статус и выбор данных")
         FreshCookSyncStatusCard(state = FreshCookSyncState.NOT_CONNECTED)
         FreshCookSelectionRow(
-            label = "Продукты и сроки", iconRes = R.drawable.ic_fridge,
-            checked = backupProducts, onCheckedChange = { dismissKeyboard(); backupProducts = it },
+            label = "Продукты и сроки",
+            iconRes = R.drawable.ic_fridge,
+            checked = backupProducts,
+            onCheckedChange = {
+                dismissKeyboard()
+                backupProducts = it
+            },
         )
         FreshCookSelectionRow(
-            label = "Собственные рецепты", iconRes = R.drawable.ic_recipe,
-            checked = backupRecipes, onCheckedChange = { dismissKeyboard(); backupRecipes = it },
+            label = "Собственные рецепты",
+            iconRes = R.drawable.ic_recipe,
+            checked = backupRecipes,
+            onCheckedChange = {
+                dismissKeyboard()
+                backupRecipes = it
+            },
         )
         FreshCookSelectionRow(
-            label = "Список покупок", iconRes = R.drawable.ic_bag,
-            checked = backupShopping, onCheckedChange = { dismissKeyboard(); backupShopping = it },
+            label = "Список покупок",
+            iconRes = R.drawable.ic_bag,
+            checked = backupShopping,
+            onCheckedChange = {
+                dismissKeyboard()
+                backupShopping = it
+            },
         )
         FreshCookSelectionRow(
-            label = "Настройки", iconRes = R.drawable.ic_bell,
-            checked = backupSettings, onCheckedChange = { dismissKeyboard(); backupSettings = it },
+            label = "Настройки",
+            iconRes = R.drawable.ic_bell,
+            checked = backupSettings,
+            onCheckedChange = {
+                dismissKeyboard()
+                backupSettings = it
+            },
         )
         FreshCookNotice("Синхронизация станет доступна после подключения API и авторизации.")
         FreshCookSyncStatusCard(state = FreshCookSyncState.COMPLETED, statusText = "Пример состояния: копия сохранена")
 
         GallerySectionTitle("Строки настроек")
         FreshCookProfileMenuRow(
-            title = "Тема оформления", description = "Светлая / тёмная",
-            iconRes = R.drawable.ic_sun, iconTint = MaterialTheme.colorScheme.secondary, onClick = { dismissKeyboard() },
+            title = "Тема оформления",
+            description = "Светлая / тёмная",
+            iconRes = R.drawable.ic_sun,
+            iconTint = MaterialTheme.colorScheme.secondary,
+            onClick = { dismissKeyboard() },
         )
         FreshCookProfileMenuRow(
-            title = "Напоминания о сроках", description = "За 3 дня до окончания",
-            iconRes = R.drawable.ic_calendar, iconTint = MaterialTheme.colorScheme.secondary, onClick = { dismissKeyboard() },
+            title = "Напоминания о сроках",
+            description = "За 3 дня до окончания",
+            iconRes = R.drawable.ic_calendar,
+            iconTint = MaterialTheme.colorScheme.secondary,
+            onClick = { dismissKeyboard() },
         )
         FreshCookProfileMenuRow(
-            title = "Единицы измерения", description = "Граммы и миллилитры",
-            iconRes = R.drawable.ic_recipe, iconTint = MaterialTheme.colorScheme.secondary, onClick = { dismissKeyboard() },
+            title = "Единицы измерения",
+            description = "Граммы и миллилитры",
+            iconRes = R.drawable.ic_recipe,
+            iconTint = MaterialTheme.colorScheme.secondary,
+            onClick = { dismissKeyboard() },
         )
         FreshCookProfileMenuRow(
-            title = "Места хранения", description = "Холодильник, морозильник, кладовая",
-            iconRes = R.drawable.ic_fridge, iconTint = MaterialTheme.colorScheme.secondary, onClick = { dismissKeyboard() },
+            title = "Места хранения",
+            description = "Холодильник, морозильник, кладовая",
+            iconRes = R.drawable.ic_fridge,
+            iconTint = MaterialTheme.colorScheme.secondary,
+            onClick = { dismissKeyboard() },
         )
         FreshCookProfileMenuRow(
-            title = "О FreshCook", description = "Версия 0.1",
-            iconRes = R.drawable.ic_check_large, onClick = { dismissKeyboard() },
+            title = "О FreshCook",
+            description = "Версия 0.1",
+            iconRes = R.drawable.ic_check_large,
+            onClick = { dismissKeyboard() },
         )
 
         GallerySectionTitle("Компактные карточки своих рецептов")
         FreshCookPersonalRecipeRow(
-            name = "Овощной омлет", description = "Свой рецепт · 15 минут", onClick = { dismissKeyboard() },
+            name = "Овощной омлет",
+            description = "Свой рецепт · 15 минут",
+            onClick = { dismissKeyboard() },
         )
         FreshCookPersonalRecipeRow(
-            name = "Паста с грибами", description = "В избранном · 25 минут",
-            imageRes = R.drawable.img_pasta_mushrooms, onClick = { dismissKeyboard() },
+            name = "Паста с грибами",
+            description = "В избранном · 25 минут",
+            imageRes = R.drawable.img_pasta_mushrooms,
+            onClick = { dismissKeyboard() },
         )
 
         GallerySectionTitle("Редактирование рецепта: элементы формы")
@@ -556,13 +631,20 @@ private fun GalleryContent(modifier: Modifier = Modifier) {
         FreshCookStatePanel(FreshCookScreenState.ERROR)
         FreshCookStatePanel(FreshCookScreenState.NO_CAMERA)
     }
-
 }
 
 /** Только данные интерактивного примера в галерее, не доменная модель рецепта. */
-private data class GalleryIngredient(val id: Int, val name: String, val quantity: String, val unit: String)
+private data class GalleryIngredient(
+    val id: Int,
+    val name: String,
+    val quantity: String,
+    val unit: String,
+)
 
-private data class GalleryRecipeStep(val id: Int, val description: String)
+private data class GalleryRecipeStep(
+    val id: Int,
+    val description: String,
+)
 
 @Composable
 private fun GallerySectionTitle(text: String) {
@@ -571,8 +653,12 @@ private fun GallerySectionTitle(text: String) {
 
 @Preview(name = "Component Gallery – Light", showBackground = true, widthDp = 390, heightDp = 820)
 @Composable
-private fun ComponentGalleryLightPreview() { FreshCookComponentGalleryDemo(startInDarkTheme = false) }
+private fun ComponentGalleryLightPreview() {
+    FreshCookComponentGalleryDemo(startInDarkTheme = false)
+}
 
 @Preview(name = "Component Gallery – Dark", showBackground = true, widthDp = 390, heightDp = 820)
 @Composable
-private fun ComponentGalleryDarkPreview() { FreshCookComponentGalleryDemo(startInDarkTheme = true) }
+private fun ComponentGalleryDarkPreview() {
+    FreshCookComponentGalleryDemo(startInDarkTheme = true)
+}

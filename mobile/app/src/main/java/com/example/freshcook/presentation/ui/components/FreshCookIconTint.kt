@@ -15,7 +15,9 @@ import com.example.freshcook.R
  * Выбор темы основан на MaterialTheme: работает и с переключателем в галерее.
  */
 @Composable
-internal fun freshCookIconTintForTheme(@DrawableRes iconRes: Int): Color {
+internal fun freshCookIconTintForTheme(
+    @DrawableRes iconRes: Int,
+): Color {
     if (MaterialTheme.colorScheme.surface.luminance() >= 0.5f) return Color.Unspecified
 
     return when (iconRes) {
@@ -30,7 +32,9 @@ internal fun freshCookIconTintForTheme(@DrawableRes iconRes: Int): Color {
         R.drawable.ic_sync,
         R.drawable.ic_sync_big,
         R.drawable.ic_user,
-        R.drawable.ic_user_big -> MaterialTheme.colorScheme.secondary
+        R.drawable.ic_user_big,
+        -> MaterialTheme.colorScheme.secondary
+
         R.drawable.ic_arrow_back,
         R.drawable.ic_bag,
         R.drawable.ic_bottle_of_milk,
@@ -58,7 +62,9 @@ internal fun freshCookIconTintForTheme(@DrawableRes iconRes: Int): Color {
         R.drawable.ic_sun,
         R.drawable.ic_wheat,
         R.drawable.ic_wifi,
-        R.drawable.ic_yogurt -> MaterialTheme.colorScheme.primary
+        R.drawable.ic_yogurt,
+        -> MaterialTheme.colorScheme.primary
+
         else -> Color.Unspecified
     }
 }

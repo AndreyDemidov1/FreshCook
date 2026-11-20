@@ -60,8 +60,12 @@ private fun IngredientInputSamples() {
 
 @Preview(name = "Ingredient inputs – Light", showBackground = true, widthDp = 390)
 @Composable
-private fun IngredientInputsLightPreview() { FreshCookTheme(darkTheme = false) { IngredientInputSamples() } }
+private fun IngredientInputsLightPreview() {
+    FreshCookTheme(darkTheme = false) { IngredientInputSamples() }
+}
 
 @Preview(name = "Ingredient inputs – Dark", showBackground = true, widthDp = 390)
 @Composable
-private fun IngredientInputsDarkPreview() { FreshCookTheme(darkTheme = true) { IngredientInputSamples() } }
+private fun IngredientInputsDarkPreview() {
+    FreshCookTheme(darkTheme = true) { IngredientInputSamples() }
+}
