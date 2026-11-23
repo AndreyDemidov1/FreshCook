@@ -102,8 +102,10 @@ dependencies {
     // Библиотека для иконок
     implementation(libs.androidx.compose.material.icons.core)
 
-    // Room
+    // Room 3 + SQLite driver, DataStore settings
     implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.sqlite.bundled)
+    implementation(libs.androidx.datastore.preferences)
     ksp(libs.androidx.room.compiler)
 
     // Navigation
@@ -125,6 +127,14 @@ dependencies {
     // Core Library Desugaring to support java.time on older Android versions
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
+    // Проверка локальных репозиториев и БД на устройстве
+    androidTestImplementation(libs.kotlinx.coroutines.test)
+
     // Подключение модуля domain
     implementation(project(":domain"))
+}
+
+// Schemas are versioned for future Room migrations.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
 }
