@@ -18,10 +18,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -46,6 +48,7 @@ fun FreshCookBottomNavigation(
     selectedTab: FreshCookTab,
     onTabSelected: (FreshCookTab) -> Unit,
     modifier: Modifier = Modifier,
+    enabledTabs: Set<FreshCookTab> = FreshCookTab.entries.toSet(),
 ) {
     // Учитываем тему MaterialTheme, а не только системную тему:
     // переключатель темы в галерее тоже должен менять обводку выбранной иконки.
@@ -59,13 +62,17 @@ fun FreshCookBottomNavigation(
         Row(modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(vertical = 7.dp)) {
             FreshCookTab.entries.forEach { tab ->
                 val selected = selectedTab == tab
+                val enabled = tab in enabledTabs
                 Column(
                     modifier =
                         Modifier
                             .weight(1f)
                             .heightIn(min = 60.dp)
-                            .semantics { role = Role.Tab }
-                            .clickable { onTabSelected(tab) },
+                            .alpha(if (enabled) 1f else 0.45f)
+                            .semantics {
+                                role = Role.Tab
+                                if (!enabled) disabled()
+                            }.clickable(enabled = enabled) { onTabSelected(tab) },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                 ) {

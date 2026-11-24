@@ -14,6 +14,7 @@ import com.example.freshcook.domain.model.StockBatch
 import com.example.freshcook.domain.model.StockEntry
 import com.example.freshcook.domain.repository.StockRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.math.BigDecimal
 import javax.inject.Inject
@@ -26,6 +27,14 @@ class RoomStockRepository
         private val products: ProductDao,
     ) : StockRepository {
         override fun observeBatches(): Flow<List<StockBatch>> = dao.observeAll().map { rows -> rows.map { it.toDomain() } }
+
+        override fun observeEntries(): Flow<List<StockEntry>> =
+            combine(dao.observeAll(), products.observeAll()) { batches, productRows ->
+                val byId = productRows.associateBy { it.id }
+                batches.mapNotNull { batch ->
+                    byId[batch.productId]?.let { product -> StockEntry(product.toDomain(), batch.toDomain()) }
+                }
+            }
 
         override suspend fun getBatches(): List<StockBatch> = dao.getAll().map { it.toDomain() }
 

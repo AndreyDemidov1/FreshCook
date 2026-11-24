@@ -9,6 +9,9 @@ import kotlinx.coroutines.flow.Flow
 interface StockRepository {
     fun observeBatches(): Flow<List<StockBatch>>
 
+    /** Живой список партий вместе с данными продукта (без зависимости от Room). */
+    fun observeEntries(): Flow<List<StockEntry>>
+
     suspend fun getBatches(): List<StockBatch>
 
     suspend fun getEntries(): List<StockEntry>

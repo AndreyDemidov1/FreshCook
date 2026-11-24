@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -41,6 +42,8 @@ enum class FreshCookScreenState(
 fun FreshCookStatePanel(
     state: FreshCookScreenState,
     modifier: Modifier = Modifier,
+    title: String = state.title,
+    description: String = state.description,
 ) {
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -68,17 +71,24 @@ fun FreshCookStatePanel(
                         modifier = Modifier.size(58.dp),
                         tint = freshCookIconTintForTheme(state.iconRes),
                     )
+                    if (state == FreshCookScreenState.LOADING) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(92.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            strokeWidth = 3.dp,
+                        )
+                    }
                 }
             }
             Text(
-                text = state.title,
+                text = title,
                 modifier = Modifier.padding(top = 22.dp),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = state.description,
+                text = description,
                 modifier = Modifier.padding(top = 12.dp),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

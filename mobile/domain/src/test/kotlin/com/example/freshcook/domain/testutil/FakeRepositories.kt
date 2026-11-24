@@ -17,6 +17,7 @@ import com.example.freshcook.domain.repository.RecipeRepository
 import com.example.freshcook.domain.repository.ShoppingRepository
 import com.example.freshcook.domain.repository.StockRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 
 internal class FakeProductRepository : ProductRepository {
@@ -46,6 +47,10 @@ internal class FakeStockRepository : StockRepository {
     val products = mutableMapOf<String, Product>()
 
     override fun observeBatches(): Flow<List<StockBatch>> = flowOf(batches.values.toList())
+
+    val entriesStream = MutableStateFlow<List<StockEntry>>(emptyList())
+
+    override fun observeEntries(): Flow<List<StockEntry>> = entriesStream
 
     override suspend fun getBatches(): List<StockBatch> = batches.values.toList()
 

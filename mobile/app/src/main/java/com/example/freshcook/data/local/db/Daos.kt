@@ -19,6 +19,9 @@ interface ProductDao {
     @Query("SELECT * FROM products")
     suspend fun getAll(): List<ProductEntity>
 
+    @Query("SELECT * FROM products")
+    fun observeAll(): Flow<List<ProductEntity>>
+
     @Upsert
     suspend fun upsert(product: ProductEntity)
 }
