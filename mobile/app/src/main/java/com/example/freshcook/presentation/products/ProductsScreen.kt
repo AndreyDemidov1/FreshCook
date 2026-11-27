@@ -39,6 +39,7 @@ fun ProductsScreen(
     onRetry: () -> Unit,
     onAddProduct: () -> Unit,
     onProfileClick: () -> Unit,
+    onTabSelected: (FreshCookTab) -> Unit = {},
     modifier: Modifier = Modifier,
     snackbarHost: @Composable () -> Unit = {},
 ) {
@@ -65,8 +66,14 @@ fun ProductsScreen(
         bottomBar = {
             FreshCookBottomNavigation(
                 selectedTab = FreshCookTab.PRODUCTS,
-                enabledTabs = setOf(FreshCookTab.PRODUCTS),
-                onTabSelected = { if (showAll) onBack() },
+                enabledTabs = setOf(FreshCookTab.PRODUCTS, FreshCookTab.RECIPES, FreshCookTab.SHOPPING),
+                onTabSelected = { tab ->
+                    if (tab == FreshCookTab.PRODUCTS) {
+                        if (showAll) onBack()
+                    } else {
+                        onTabSelected(tab)
+                    }
+                },
             )
         },
     ) { padding ->

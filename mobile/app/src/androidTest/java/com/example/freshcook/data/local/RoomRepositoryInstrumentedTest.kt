@@ -118,4 +118,14 @@ class RoomRepositoryInstrumentedTest {
             assertEquals(BigDecimal("4"), stock.getBatch("a")?.quantity)
             assertEquals(BigDecimal("1"), stock.getBatch("b")?.quantity)
         }
+
+    @Test fun generatedShoppingCheckPersistsInRoom() =
+        runBlocking {
+            val shopping = RoomShoppingRepository(db, db.shopping())
+            val item = ShoppingItem("generated-salt", "Соль", BigDecimal("20"), MeasurementUnit.GRAM, ShoppingSource.GENERATED)
+            assertTrue(shopping.replaceGeneratedItems(listOf(item)) is DomainResult.Success)
+            assertTrue(shopping.setGeneratedChecked(item.id, true) is DomainResult.Success)
+            assertTrue(shopping.getItems().single().checked)
+            assertTrue(shopping.setGeneratedChecked("unknown", true) is DomainResult.Failure)
+        }
 }

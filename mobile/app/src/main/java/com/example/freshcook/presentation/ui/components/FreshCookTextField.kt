@@ -31,6 +31,8 @@ fun FreshCookTextField(
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailingIcon: @Composable (() -> Unit)? = null,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    onImeAction: (() -> Unit)? = null,
 ) {
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
@@ -42,12 +44,14 @@ fun FreshCookTextField(
         }
 
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            fontWeight = FontWeight.Normal,
-        )
+        if (label.isNotBlank()) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontWeight = FontWeight.Normal,
+            )
+        }
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -59,12 +63,21 @@ fun FreshCookTextField(
             singleLine = singleLine,
             keyboardOptions = resolvedKeyboardOptions,
             keyboardActions =
-                KeyboardActions(onDone = {
-                    focusManager.clearFocus()
-                    keyboardController?.hide()
-                }),
+                KeyboardActions(
+                    onDone = {
+                        onImeAction?.invoke()
+                        focusManager.clearFocus()
+                        keyboardController?.hide()
+                    },
+                    onSearch = {
+                        onImeAction?.invoke()
+                        focusManager.clearFocus()
+                        keyboardController?.hide()
+                    },
+                ),
             visualTransformation = visualTransformation,
             trailingIcon = trailingIcon,
+            leadingIcon = leadingIcon,
             shape = RoundedCornerShape(12.dp),
             textStyle = MaterialTheme.typography.bodyLarge,
         )

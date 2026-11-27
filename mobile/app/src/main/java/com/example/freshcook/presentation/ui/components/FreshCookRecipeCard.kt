@@ -41,6 +41,8 @@ fun FreshCookRecipeCard(
     val details =
         when {
             isLoading -> "Подбираем рецепт"
+            cookingMinutes <= 0 && totalIngredients > 0 -> "$servings порц. · $totalIngredients ингредиентов"
+            cookingMinutes <= 0 -> "Рецепт из каталога"
             totalIngredients > 0 && available >= totalIngredients -> "$cookingMinutes мин · всё есть"
             totalIngredients > 0 -> "$cookingMinutes мин · $available из $totalIngredients ингредиентов"
             else -> "$cookingMinutes мин · $servings порц."

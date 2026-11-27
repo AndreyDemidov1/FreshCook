@@ -1,5 +1,7 @@
 package com.example.freshcook.presentation.ui.components
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -29,12 +31,18 @@ fun FreshCookThemeToggle(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(
-                painter = painterResource(if (darkTheme) R.drawable.ic_sun else R.drawable.ic_moon),
-                contentDescription = if (darkTheme) "Включить светлую тему" else "Включить тёмную тему",
-                modifier = Modifier.size(22.dp),
-                tint = if (darkTheme) MaterialTheme.colorScheme.primary else Color.Unspecified,
-            )
+            Crossfade(
+                targetState = darkTheme,
+                animationSpec = tween(durationMillis = 220),
+                label = "theme-toggle-icon",
+            ) { isDark ->
+                Icon(
+                    painter = painterResource(if (isDark) R.drawable.ic_sun else R.drawable.ic_moon),
+                    contentDescription = if (isDark) "Включить светлую тему" else "Включить тёмную тему",
+                    modifier = Modifier.size(22.dp),
+                    tint = if (isDark) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                )
+            }
         }
     }
 }

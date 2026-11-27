@@ -179,4 +179,12 @@ internal class FakeShoppingRepository : ShoppingRepository {
         items.replaceAll { if (it.id == id && it.source == ShoppingSource.MANUAL) it.copy(checked = checked) else it }
         return DomainResult.Success(Unit)
     }
+
+    override suspend fun setGeneratedChecked(
+        id: String,
+        checked: Boolean,
+    ): DomainResult<Unit> {
+        items.replaceAll { if (it.id == id && it.source == ShoppingSource.GENERATED) it.copy(checked = checked) else it }
+        return DomainResult.Success(Unit)
+    }
 }

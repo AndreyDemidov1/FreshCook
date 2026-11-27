@@ -1,5 +1,11 @@
 package com.example.freshcook.presentation.ui.components
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -10,9 +16,12 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -44,10 +53,24 @@ fun FreshCookButton(
             }
         }
 
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (isPressed && enabled && !isLoading) 0.985f else 1f,
+        animationSpec = tween(durationMillis = 130, easing = FastOutSlowInEasing),
+        label = "freshcook-button-press",
+    )
+    val textAlpha by animateFloatAsState(
+        targetValue = if (isLoading) 0f else 1f,
+        animationSpec = tween(durationMillis = 160),
+        label = "freshcook-button-text",
+    )
+
     Button(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 48.dp),
+        modifier = modifier.heightIn(min = 48.dp).scale(pressScale),
         enabled = enabled && !isLoading,
+        interactionSource = interactionSource,
         shape = RoundedCornerShape(12.dp),
         colors = colors,
     ) {
@@ -57,14 +80,20 @@ fun FreshCookButton(
                 text = text,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.alpha(if (isLoading) 0f else 1f),
+                modifier = Modifier.alpha(textAlpha),
             )
-            if (isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(19.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            Crossfade(
+                targetState = isLoading,
+                animationSpec = tween(durationMillis = 160),
+                label = "freshcook-button-loading",
+            ) { loading ->
+                if (loading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(19.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

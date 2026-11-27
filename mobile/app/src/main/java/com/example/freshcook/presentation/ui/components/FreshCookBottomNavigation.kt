@@ -1,8 +1,16 @@
 package com.example.freshcook.presentation.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,9 +24,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
@@ -63,36 +74,60 @@ fun FreshCookBottomNavigation(
             FreshCookTab.entries.forEach { tab ->
                 val selected = selectedTab == tab
                 val enabled = tab in enabledTabs
+                val interactionSource = remember(tab) { MutableInteractionSource() }
+                val isPressed by interactionSource.collectIsPressedAsState()
+                val labelColor by animateColorAsState(
+                    targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    animationSpec = tween(durationMillis = 200),
+                    label = "tab-color-${tab.name}",
+                )
+                val pressScale by animateFloatAsState(
+                    targetValue = if (isPressed && enabled) 0.94f else 1f,
+                    animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
+                    label = "tab-press-${tab.name}",
+                )
                 Column(
                     modifier =
                         Modifier
                             .weight(1f)
                             .heightIn(min = 60.dp)
                             .alpha(if (enabled) 1f else 0.45f)
+                            .scale(pressScale)
                             .semantics {
                                 role = Role.Tab
                                 if (!enabled) disabled()
-                            }.clickable(enabled = enabled) { onTabSelected(tab) },
+                            }.clickable(
+                                interactionSource = interactionSource,
+                                indication = LocalIndication.current,
+                                enabled = enabled,
+                                onClick = { onTabSelected(tab) },
+                            ),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
                 ) {
-                    Icon(
-                        painter =
-                            painterResource(
-                                when {
-                                    !selected -> tab.iconRes
-                                    isDarkTheme -> tab.darkSelectedIconRes
-                                    else -> tab.selectedIconRes
-                                },
-                            ),
-                        contentDescription = null,
-                        modifier = Modifier.size(29.dp),
-                        tint = if (!selected && isDarkTheme) MaterialTheme.colorScheme.primary else Color.Unspecified,
-                    )
+                    Crossfade(
+                        targetState = selected,
+                        animationSpec = tween(durationMillis = 190),
+                        label = "tab-icon-${tab.name}",
+                    ) { active ->
+                        Icon(
+                            painter =
+                                painterResource(
+                                    when {
+                                        !active -> tab.iconRes
+                                        isDarkTheme -> tab.darkSelectedIconRes
+                                        else -> tab.selectedIconRes
+                                    },
+                                ),
+                            contentDescription = null,
+                            modifier = Modifier.size(29.dp),
+                            tint = if (!active && isDarkTheme) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                        )
+                    }
                     Text(
                         text = tab.label,
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = labelColor,
                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                     )
                 }

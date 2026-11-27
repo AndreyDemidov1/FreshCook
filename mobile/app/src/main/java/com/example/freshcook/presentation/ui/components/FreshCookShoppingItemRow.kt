@@ -9,6 +9,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,6 +24,8 @@ fun FreshCookShoppingItemRow(
     isManual: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    checkboxEnabled: Boolean = true,
+    onDelete: (() -> Unit)? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -30,7 +33,7 @@ fun FreshCookShoppingItemRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Checkbox(checked = checked, onCheckedChange = onCheckedChange)
+            Checkbox(checked = checked, onCheckedChange = onCheckedChange, enabled = checkboxEnabled)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = name,
@@ -44,6 +47,11 @@ fun FreshCookShoppingItemRow(
                 )
             }
             Text(text = quantityText, style = MaterialTheme.typography.bodyMedium)
+            if (onDelete != null) {
+                TextButton(onClick = onDelete) {
+                    Text("Удалить", color = MaterialTheme.colorScheme.primary)
+                }
+            }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
     }

@@ -112,6 +112,12 @@ interface ShoppingDao {
     @Query("DELETE FROM shopping_items WHERE id = :id AND source = 'MANUAL'")
     suspend fun deleteManual(id: String): Int
 
+    @Query("UPDATE shopping_items SET checked = :checked WHERE id = :id AND source = 'GENERATED'")
+    suspend fun setGeneratedChecked(
+        id: String,
+        checked: Boolean,
+    ): Int
+
     @Query("UPDATE shopping_items SET checked = :checked WHERE id = :id AND source = 'MANUAL'")
     suspend fun setManualChecked(
         id: String,

@@ -20,4 +20,10 @@ interface ShoppingRepository {
         id: String,
         checked: Boolean,
     ): DomainResult<Unit>
+
+    /** Покупки из плана можно отмечать выполненными, но нельзя редактировать вручную. */
+    suspend fun setGeneratedChecked(
+        id: String,
+        checked: Boolean,
+    ): DomainResult<Unit>
 }

@@ -81,4 +81,16 @@ class RoomShoppingRepository
                     DomainResult.Success(Unit)
                 }
             }
+
+        override suspend fun setGeneratedChecked(
+            id: String,
+            checked: Boolean,
+        ): DomainResult<Unit> =
+            writeSafely {
+                if (dao.setGeneratedChecked(id, checked) == 0) {
+                    DomainResult.Failure(DomainError.NotFound("ShoppingItem", id))
+                } else {
+                    DomainResult.Success(Unit)
+                }
+            }
     }

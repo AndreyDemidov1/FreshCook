@@ -89,7 +89,7 @@ fun FreshCookStatePanel(
             )
             Text(
                 text = description,
-                modifier = Modifier.padding(top = 12.dp),
+                modifier = Modifier.padding(top = 12.dp).heightIn(min = 40.dp),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

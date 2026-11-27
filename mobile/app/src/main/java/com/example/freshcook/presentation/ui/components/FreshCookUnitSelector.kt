@@ -1,5 +1,7 @@
 package com.example.freshcook.presentation.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,6 +53,11 @@ fun FreshCookUnitSelector(
     label: String = "Ед. измерения",
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (expanded) 90f else -90f,
+        animationSpec = tween(durationMillis = 180),
+        label = "unit-selector-arrow",
+    )
     var selectorWidthPx by remember { mutableIntStateOf(0) }
     val selectorWidth = with(LocalDensity.current) { selectorWidthPx.toDp() }
     val focusManager = LocalFocusManager.current
@@ -110,7 +117,7 @@ fun FreshCookUnitSelector(
                     Icon(
                         painter = painterResource(R.drawable.ic_chevron_left),
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp).rotate(-90f),
+                        modifier = Modifier.size(18.dp).rotate(arrowRotation),
                         tint = iconColor,
                     )
                 }
