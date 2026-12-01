@@ -1,5 +1,6 @@
 package com.example.freshcook.data.local.repository
 
+import com.example.freshcook.data.local.db.MealPlanDao
 import com.example.freshcook.data.local.db.RecipeDao
 import com.example.freshcook.data.local.mapper.toDomain
 import com.example.freshcook.data.local.mapper.toEntity
@@ -21,6 +22,7 @@ class RoomRecipeRepository
         private val dao: RecipeDao,
         private val remote: RemoteCatalogDataSource,
         private val json: Json,
+        private val plans: MealPlanDao,
     ) : RecipeRepository {
         override suspend fun searchRecipes(query: String): DomainResult<List<CatalogRecipeSummary>> {
             val key = query.trim().lowercase()
@@ -85,5 +87,24 @@ class RoomRecipeRepository
                 }
                 dao.upsert(recipe.toEntity(json))
                 DomainResult.Success(Unit)
+            }
+
+        override suspend fun deletePersonal(recipeId: String): DomainResult<Unit> =
+            writeSafely {
+                if (!recipeId.startsWith("personal:")) {
+                    return@writeSafely DomainResult.Failure(
+                        DomainError.InvalidInput("recipeId", "Можно удалить только свой рецепт"),
+                    )
+                }
+                if (plans.get(recipeId) != null) {
+                    return@writeSafely DomainResult.Failure(
+                        DomainError.Conflict("Сначала убери рецепт из плана приготовления"),
+                    )
+                }
+                if (dao.deletePersonal(recipeId) == 0) {
+                    DomainResult.Failure(DomainError.NotFound("Recipe", recipeId))
+                } else {
+                    DomainResult.Success(Unit)
+                }
             }
     }

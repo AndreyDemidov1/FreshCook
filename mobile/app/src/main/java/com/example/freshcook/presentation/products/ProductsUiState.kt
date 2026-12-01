@@ -30,6 +30,7 @@ data class StockProductUi(
     val expiryText: String,
     val imageUrl: String?,
     val status: FreshnessStatus,
+    val categoryId: String? = null,
 )
 
 /** Форматирование UI: нулевые остатки скрыты, просроченные не считаются пригодными. */
@@ -63,6 +64,7 @@ internal fun stockToUiState(
                     expiryText = expiry?.format(dateFormatter)?.let { "до $it" }.orEmpty(),
                     imageUrl = entry.product.customImageUri ?: entry.product.imageUrl,
                     status = status,
+                    categoryId = entry.product.categoryId,
                 )
             }
     val attentionIds =

@@ -20,3 +20,7 @@ verify_jwt = false
 verify_jwt = false
 [functions.recipe-categories]
 verify_jwt = false
+
+# Authenticated self-service account deletion; function validates the user JWT itself.
+[functions.delete-account]
+verify_jwt = false

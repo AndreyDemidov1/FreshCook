@@ -51,13 +51,14 @@ fun FreshCookProductCard(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             if (imageUrl.isNullOrBlank() && placeholderRes != R.drawable.ic_image_placeholder) {
-                FreshCookIconTile(iconRes = placeholderRes, iconSize = 40.dp)
+                FreshCookIconTile(iconRes = placeholderRes, size = 68.dp, iconSize = 40.dp)
             } else {
                 FreshCookCatalogImage(
                     imageUrl = imageUrl,
                     contentDescription = name,
                     placeholderRes = placeholderRes,
-                    modifier = Modifier.size(54.dp),
+                    modifier = Modifier.size(68.dp),
+                    placeholderTint = MaterialTheme.colorScheme.primary,
                 )
             }
             Column(

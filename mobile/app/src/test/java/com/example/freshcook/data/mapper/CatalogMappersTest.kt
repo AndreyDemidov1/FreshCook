@@ -51,6 +51,18 @@ class CatalogMappersTest {
         assertEquals("250 g", entry.originalMeasureText)
     }
 
+    @Test fun knownMetricMeasureTextIsRecoveredWhenServerOmitsNumericFields() {
+        val entry = RecipeIngredientDto("mozzarella balls", "200 g", null, null).toDomain()
+        assertEquals(MeasurementUnit.GRAM, entry.unit)
+        assertEquals(0, BigDecimal("200").compareTo(requireNotNull(entry.quantity)))
+    }
+
+    @Test fun bunchIsStillUnresolvedAndNeverPretendsToBePieces() {
+        val entry = RecipeIngredientDto("fresh basil", "1 bunch", null, null).toDomain()
+        assertEquals(MeasurementUnit.UNKNOWN, entry.unit)
+        assertNull(entry.quantity)
+    }
+
     @Test fun unknownUnitIsPreservedButNotConvertedIntoFakeQuantity() {
         val entry = RecipeIngredientDto("Milk", "one glass", null, null).toDomain()
         assertNull(entry.quantity)

@@ -6,6 +6,7 @@ import com.example.freshcook.domain.common.DomainResult
 import com.example.freshcook.domain.model.AppThemeMode
 import com.example.freshcook.domain.model.UserSettings
 import com.example.freshcook.domain.usecase.ObserveUserSettingsUseCase
+import com.example.freshcook.domain.usecase.SetExpiryNotificationsUseCase
 import com.example.freshcook.domain.usecase.SetThemeModeUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -22,12 +23,29 @@ class ThemeViewModel
     constructor(
         observeSettings: ObserveUserSettingsUseCase,
         private val setThemeMode: SetThemeModeUseCase,
+        private val setNotifications: SetExpiryNotificationsUseCase,
     ) : ViewModel() {
         val settings: StateFlow<UserSettings> =
             observeSettings().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserSettings())
 
         private val _errors = MutableSharedFlow<String>(extraBufferCapacity = 1)
         val errors = _errors.asSharedFlow()
+
+        fun setExpiryNotifications(enabled: Boolean) {
+            viewModelScope.launch {
+                if (setNotifications(enabled) is DomainResult.Failure) {
+                    _errors.emit("Не удалось сохранить настройку уведомлений")
+                }
+            }
+        }
+
+        fun setTheme(mode: AppThemeMode) {
+            viewModelScope.launch {
+                if (setThemeMode(mode) is DomainResult.Failure) {
+                    _errors.emit("Не удалось сохранить выбранную тему")
+                }
+            }
+        }
 
         fun setDarkTheme(enabled: Boolean) {
             viewModelScope.launch {

@@ -13,4 +13,7 @@ interface RecipeRepository {
 
     /** Should: сохраняет просмотренный рецепт для офлайн-режима. */
     suspend fun cacheViewed(recipe: Recipe): DomainResult<Unit>
+
+    /** Удаление разрешено только для пользовательского рецепта. */
+    suspend fun deletePersonal(recipeId: String): DomainResult<Unit>
 }

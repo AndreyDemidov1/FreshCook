@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -126,7 +127,7 @@ fun FreshCookUnitSelector(
             DropdownMenu(
                 expanded = expanded && interactive,
                 onDismissRequest = { expanded = false },
-                modifier = if (selectorWidthPx > 0) Modifier.width(selectorWidth) else Modifier,
+                modifier = (if (selectorWidthPx > 0) Modifier.width(selectorWidth) else Modifier).heightIn(max = 300.dp),
                 containerColor = MaterialTheme.colorScheme.surface,
             ) {
                 units.forEachIndexed { index, option ->

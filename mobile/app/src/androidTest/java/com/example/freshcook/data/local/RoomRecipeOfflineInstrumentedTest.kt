@@ -42,7 +42,7 @@ class RoomRecipeOfflineInstrumentedTest {
 
     @Test fun searchReturnsCachedResultsWhenNetworkDisappears() =
         runBlocking {
-            val repo = RoomRecipeRepository(db.recipes(), remote, Json)
+            val repo = RoomRecipeRepository(db.recipes(), remote, Json, db.mealPlan())
             val summaries = listOf(CatalogRecipeSummary("42", "Борщ"))
             coEvery { remote.searchRecipes("борщ") } returns DomainResult.Success(summaries)
             assertEquals(summaries, (repo.searchRecipes("борщ") as DomainResult.Success).value)
@@ -54,7 +54,7 @@ class RoomRecipeOfflineInstrumentedTest {
 
     @Test fun previouslyViewedRecipeOpensWithoutNetwork() =
         runBlocking {
-            val repo = RoomRecipeRepository(db.recipes(), remote, Json)
+            val repo = RoomRecipeRepository(db.recipes(), remote, Json, db.mealPlan())
             val recipe = Recipe("42", "Борщ", 1, emptyList(), listOf("Приготовить"))
             coEvery { remote.recipeDetails("42") } returns DomainResult.Success(recipe)
             assertEquals(recipe, (repo.getDetails("42") as DomainResult.Success).value)

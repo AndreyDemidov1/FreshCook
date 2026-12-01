@@ -59,6 +59,7 @@ private fun ExampleProductsScreen(
         onBack = {},
         onRetry = {},
         onAddProduct = {},
+        onProductClick = {},
         onProfileClick = {},
     )
 }

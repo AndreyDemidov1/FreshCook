@@ -1,22 +1,41 @@
 package com.example.freshcook.di
 
+import com.example.freshcook.domain.repository.AuthRepository
 import com.example.freshcook.domain.repository.MealPlanRepository
+import com.example.freshcook.domain.repository.ProductRepository
+import com.example.freshcook.domain.repository.ProductStockWriter
 import com.example.freshcook.domain.repository.RecipeRepository
 import com.example.freshcook.domain.repository.SettingsRepository
 import com.example.freshcook.domain.repository.ShoppingRepository
 import com.example.freshcook.domain.repository.StockRepository
 import com.example.freshcook.domain.usecase.CalculateMissingIngredientsUseCase
+import com.example.freshcook.domain.usecase.CreatePersonalRecipeUseCase
+import com.example.freshcook.domain.usecase.CreateProductWithStockUseCase
+import com.example.freshcook.domain.usecase.DeletePersonalRecipeUseCase
+import com.example.freshcook.domain.usecase.DeleteProductStockUseCase
+import com.example.freshcook.domain.usecase.EditProductStockUseCase
 import com.example.freshcook.domain.usecase.GenerateShoppingListUseCase
+import com.example.freshcook.domain.usecase.GetPlannedPortionsUseCase
 import com.example.freshcook.domain.usecase.GetRecipeDetailsUseCase
 import com.example.freshcook.domain.usecase.GetSavedRecipesUseCase
+import com.example.freshcook.domain.usecase.LookupProductUseCase
 import com.example.freshcook.domain.usecase.ManageManualShoppingItemUseCase
+import com.example.freshcook.domain.usecase.ObserveMealPlanUseCase
 import com.example.freshcook.domain.usecase.ObserveShoppingItemsUseCase
 import com.example.freshcook.domain.usecase.ObserveStockEntriesUseCase
 import com.example.freshcook.domain.usecase.ObserveUserSettingsUseCase
+import com.example.freshcook.domain.usecase.RegisterUseCase
+import com.example.freshcook.domain.usecase.RemoveFromMealPlanUseCase
+import com.example.freshcook.domain.usecase.ResetPasswordUseCase
 import com.example.freshcook.domain.usecase.SearchRecipesUseCase
 import com.example.freshcook.domain.usecase.SelectRecipeUseCase
+import com.example.freshcook.domain.usecase.SetExpiryNotificationsUseCase
 import com.example.freshcook.domain.usecase.SetShoppingItemCheckedUseCase
 import com.example.freshcook.domain.usecase.SetThemeModeUseCase
+import com.example.freshcook.domain.usecase.SignInUseCase
+import com.example.freshcook.domain.usecase.UpdateProfileNameUseCase
+import com.example.freshcook.domain.usecase.ValidateAuthUseCase
+import com.example.freshcook.domain.usecase.ValidateProductInputUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -25,6 +44,56 @@ import dagger.hilt.components.SingletonComponent
 @Module
 @InstallIn(SingletonComponent::class)
 object PresentationUseCasesModule {
+    @Provides fun provideLookupProduct(repository: ProductRepository) = LookupProductUseCase(repository)
+
+    @Provides fun provideCreatePersonalRecipe(repository: RecipeRepository) = CreatePersonalRecipeUseCase(repository)
+
+    @Provides fun provideDeletePersonalRecipe(repository: RecipeRepository) = DeletePersonalRecipeUseCase(repository)
+
+    @Provides fun provideEditProductStock(
+        writer: ProductStockWriter,
+        validator: ValidateProductInputUseCase,
+    ) = EditProductStockUseCase(writer, validator)
+
+    @Provides fun provideDeleteProductStock(writer: ProductStockWriter) = DeleteProductStockUseCase(writer)
+
+    @Provides fun provideAuthValidator() = ValidateAuthUseCase()
+
+    @Provides fun provideProductValidator() = ValidateProductInputUseCase()
+
+    @Provides fun provideSignIn(
+        repository: AuthRepository,
+        validator: ValidateAuthUseCase,
+    ) = SignInUseCase(repository, validator)
+
+    @Provides fun provideRegister(
+        repository: AuthRepository,
+        validator: ValidateAuthUseCase,
+    ) = RegisterUseCase(repository, validator)
+
+    @Provides fun provideResetPassword(
+        repository: AuthRepository,
+        validator: ValidateAuthUseCase,
+    ) = ResetPasswordUseCase(repository, validator)
+
+    @Provides fun provideProfileUpdate(
+        repository: AuthRepository,
+        validator: ValidateAuthUseCase,
+    ) = UpdateProfileNameUseCase(repository, validator)
+
+    @Provides fun provideCreateProduct(
+        writer: ProductStockWriter,
+        validator: ValidateProductInputUseCase,
+    ) = CreateProductWithStockUseCase(writer, validator)
+
+    @Provides fun provideObservePlan(repository: MealPlanRepository) = ObserveMealPlanUseCase(repository)
+
+    @Provides fun provideGetPlannedPortions(repository: MealPlanRepository) = GetPlannedPortionsUseCase(repository)
+
+    @Provides fun provideRemoveFromPlan(repository: MealPlanRepository) = RemoveFromMealPlanUseCase(repository)
+
+    @Provides fun provideNotifications(repository: SettingsRepository) = SetExpiryNotificationsUseCase(repository)
+
     @Provides
     fun provideObserveStockEntries(repository: StockRepository) = ObserveStockEntriesUseCase(repository)
 

@@ -70,7 +70,7 @@ fun ShoppingScreen(
         bottomBar = {
             FreshCookBottomNavigation(
                 selectedTab = FreshCookTab.SHOPPING,
-                enabledTabs = setOf(FreshCookTab.PRODUCTS, FreshCookTab.RECIPES, FreshCookTab.SHOPPING),
+                enabledTabs = FreshCookTab.entries.toSet(),
                 onTabSelected = onTabSelected,
             )
         },

@@ -9,9 +9,14 @@ class SupabaseAuthInterceptor(
     private val tokenProvider: AccessTokenProvider,
 ) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
+        val path = chain.request().url.encodedPath
         val request = chain.request().newBuilder()
         if (publishableKey.isNotBlank()) request.header("apikey", publishableKey)
-        tokenProvider.currentAccessToken()?.let { request.header("Authorization", "Bearer $it") }
+        // Refresh и вход не должны отправлять старый (возможно истёкший) пользовательский JWT.
+        val anonymousAuthCall = path == "/auth/v1/token" || path == "/auth/v1/signup" || path == "/auth/v1/recover"
+        if (!anonymousAuthCall) {
+            tokenProvider.currentAccessToken()?.let { request.header("Authorization", "Bearer $it") }
+        }
         return chain.proceed(request.build())
     }
 }

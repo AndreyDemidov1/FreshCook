@@ -1,0 +1,385 @@
+package com.example.freshcook.presentation.account
+
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import com.example.freshcook.R
+import com.example.freshcook.domain.model.AuthUser
+import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.ui.components.FreshCookButton
+import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
+import com.example.freshcook.presentation.ui.components.FreshCookDialog
+import com.example.freshcook.presentation.ui.components.FreshCookPasswordField
+import com.example.freshcook.presentation.ui.components.FreshCookProfileCard
+import com.example.freshcook.presentation.ui.components.FreshCookProfileMenuRow
+import com.example.freshcook.presentation.ui.components.FreshCookProfileState
+import com.example.freshcook.presentation.ui.components.FreshCookTextField
+
+@Composable
+private fun OutlineAction(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    FreshCookButton(
+        text = label,
+        onClick = onClick,
+        modifier = modifier,
+        style = FreshCookButtonStyle.SECONDARY,
+    )
+}
+
+@Composable
+fun LoginScreen(
+    darkTheme: Boolean,
+    onThemeChange: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    onLogin: (String, String) -> Unit,
+    onRegister: () -> Unit,
+    onRecover: () -> Unit,
+    busy: Boolean,
+    errors: Map<String, String>,
+    snackbarHost: @Composable () -> Unit,
+) {
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    Practice19Frame(
+        "Вход",
+        "Возвращай свои продукты и рецепты",
+        darkTheme,
+        onThemeChange,
+        onBack,
+        snackbarHost = snackbarHost,
+        content = {
+            item { Text("С возвращением!", style = MaterialTheme.typography.titleLarge) }
+            item {
+                FreshCookTextField(
+                    email,
+                    { email = it },
+                    "Электронная почта",
+                    error = errors["email"],
+                    placeholder = "name@example.com",
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                )
+            }
+            item { FreshCookPasswordField(password, { password = it }, "Пароль", error = errors["password"]) }
+            item { FreshCookButton("Войти", { onLogin(email, password) }, Modifier.fillMaxWidth(), isLoading = busy) }
+            item { TextButton(onClick = onRecover) { Text("Забыли пароль?") } }
+            item { OutlineAction("Создать аккаунт", onRegister) }
+            item { TextButton(onClick = onBack) { Text("Продолжить без входа") } }
+        },
+    )
+}
+
+@Composable
+fun RegisterScreen(
+    darkTheme: Boolean,
+    onThemeChange: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    onRegister: (String, String, String) -> Unit,
+    busy: Boolean,
+    errors: Map<String, String>,
+    snackbarHost: @Composable () -> Unit,
+) {
+    var name by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    Practice19Frame(
+        "Регистрация",
+        "Твои продукты останутся с тобой",
+        darkTheme,
+        onThemeChange,
+        onBack,
+        snackbarHost = snackbarHost,
+        content = {
+            item { FreshCookTextField(name, { name = it }, "Имя", placeholder = "Как тебя зовут?", error = errors["name"]) }
+            item {
+                FreshCookTextField(
+                    email,
+                    { email = it },
+                    "Электронная почта",
+                    placeholder = "name@example.com",
+                    error = errors["email"],
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                )
+            }
+            item {
+                FreshCookPasswordField(
+                    password,
+                    { password = it },
+                    "Пароль",
+                    placeholder = "Не менее 8 символов",
+                    error = errors["password"],
+                )
+            }
+            item {
+                Text(
+                    "Возможно, потребуется подтвердить адрес электронной почты.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            item {
+                FreshCookButton(
+                    "Зарегистрироваться",
+                    { onRegister(name, email, password) },
+                    Modifier.fillMaxWidth(),
+                    isLoading = busy,
+                )
+            }
+            item { OutlineAction("Уже есть аккаунт", onBack) }
+        },
+    )
+}
+
+@Composable
+fun RecoverScreen(
+    darkTheme: Boolean,
+    onThemeChange: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    onRecover: (String) -> Unit,
+    busy: Boolean,
+    errors: Map<String, String>,
+    snackbarHost: @Composable () -> Unit,
+) {
+    var email by rememberSaveable { mutableStateOf("") }
+    Practice19Frame(
+        "Восстановление",
+        "Вернём доступ к аккаунту",
+        darkTheme,
+        onThemeChange,
+        onBack,
+        snackbarHost = snackbarHost,
+        content = {
+            item { Text("Восстановить доступ", style = MaterialTheme.typography.titleLarge) }
+            item { Text("Укажи email. Отправим письмо для смены пароля.", style = MaterialTheme.typography.bodyMedium) }
+            item {
+                FreshCookTextField(
+                    email,
+                    { email = it },
+                    "Электронная почта",
+                    error = errors["email"],
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                )
+            }
+            item { FreshCookButton("Отправить ссылку", { onRecover(email) }, Modifier.fillMaxWidth(), isLoading = busy) }
+            item { OutlineAction("Вернуться ко входу", onBack) }
+        },
+    )
+}
+
+@Composable
+fun CheckEmailScreen(
+    darkTheme: Boolean,
+    onThemeChange: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    snackbarHost: @Composable () -> Unit,
+) {
+    Practice19Frame(
+        "Подтверждение",
+        "Проверь свою почту",
+        darkTheme,
+        onThemeChange,
+        onBack,
+        snackbarHost = snackbarHost,
+        content = {
+            item { Text("Подтверди электронную почту", style = MaterialTheme.typography.titleLarge) }
+            item {
+                Text(
+                    "Мы отправили письмо. Перейди по ссылке из письма, затем войди в аккаунт.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
+            item { FreshCookButton("Перейти ко входу", onBack, Modifier.fillMaxWidth()) }
+        },
+    )
+}
+
+@Composable
+fun ProfileScreen(
+    user: AuthUser?,
+    darkTheme: Boolean,
+    onThemeChange: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    onLogin: () -> Unit,
+    onEdit: () -> Unit,
+    onSettings: () -> Unit,
+    onSecurity: () -> Unit,
+    onSync: () -> Unit,
+    onLogout: () -> Unit,
+    busy: Boolean,
+    snackbarHost: @Composable () -> Unit,
+) {
+    Practice19Frame(
+        "Мой аккаунт",
+        "Данные, рецепты и настройки",
+        darkTheme,
+        onThemeChange,
+        onBack,
+        snackbarHost = snackbarHost,
+        content = {
+            item {
+                FreshCookProfileCard(
+                    user?.displayName,
+                    user?.email,
+                    if (user == null) FreshCookProfileState.GUEST else FreshCookProfileState.SIGNED_IN,
+                )
+            }
+            if (user == null) {
+                item { FreshCookButton("Войти в аккаунт", onLogin, Modifier.fillMaxWidth()) }
+                item {
+                    Text(
+                        "Без входа локальные продукты, покупки и план доступны на устройстве.",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            } else {
+                item {
+                    FreshCookProfileMenuRow("Личные данные", "Имя и адрес электронной почты", R.drawable.ic_pencil, onEdit)
+                }
+                item {
+                    FreshCookProfileMenuRow("Безопасность", "Восстановление пароля", R.drawable.ic_lock, onSecurity)
+                }
+            }
+            item { FreshCookProfileMenuRow("Синхронизация", "Данные на устройстве и облачная копия", R.drawable.ic_sync, onSync) }
+            item { FreshCookProfileMenuRow("Настройки", "Тема и напоминания", R.drawable.ic_bell, onSettings) }
+            if (user != null) {
+                item { OutlineAction("Выйти из аккаунта", onLogout, Modifier.fillMaxWidth()) }
+            }
+        },
+    )
+}
+
+@Composable
+fun EditProfileScreen(
+    user: AuthUser?,
+    darkTheme: Boolean,
+    onThemeChange: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    onSave: (String) -> Unit,
+    busy: Boolean,
+    errors: Map<String, String>,
+    snackbarHost: @Composable () -> Unit,
+) {
+    var name by rememberSaveable(user?.id) { mutableStateOf(user?.displayName.orEmpty()) }
+    Practice19Frame(
+        "Личные данные",
+        "Изменение профиля",
+        darkTheme,
+        onThemeChange,
+        onBack,
+        snackbarHost = snackbarHost,
+        content = {
+            item { FreshCookTextField(name, { name = it }, "Имя", error = errors["name"]) }
+            item {
+                FreshCookTextField(
+                    user?.email.orEmpty(),
+                    {},
+                    "Электронная почта",
+                    enabled = false,
+                )
+            }
+            item {
+                Text(
+                    "Адрес электронной почты связан с авторизацией и здесь не редактируется.",
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            item {
+                FreshCookButton(
+                    "Сохранить имя",
+                    { onSave(name) },
+                    Modifier.fillMaxWidth(),
+                    enabled = user != null,
+                    isLoading = busy,
+                )
+            }
+        },
+    )
+}
+
+@Composable
+fun SecurityScreen(
+    user: AuthUser?,
+    darkTheme: Boolean,
+    onThemeChange: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    onResetPassword: (String) -> Unit,
+    onDeleteAccount: () -> Unit,
+    busy: Boolean,
+    snackbarHost: @Composable () -> Unit,
+) {
+    var showDeleteConfirmation by rememberSaveable { mutableStateOf(false) }
+    if (showDeleteConfirmation) {
+        FreshCookDialog(
+            title = "Удалить аккаунт?",
+            confirmText = "Удалить",
+            onDismiss = { showDeleteConfirmation = false },
+            onConfirm = {
+                showDeleteConfirmation = false
+                onDeleteAccount()
+            },
+        ) {
+            Text(
+                "Аккаунт Supabase будет удалён без возможности восстановления. " +
+                    "Локальные продукты, рецепты и покупки останутся на этом устройстве.",
+            )
+        }
+    }
+    Practice19Frame(
+        "Безопасность",
+        "Защита аккаунта",
+        darkTheme,
+        onThemeChange,
+        onBack,
+        snackbarHost = snackbarHost,
+        content = {
+            item { Text("Смена пароля", style = MaterialTheme.typography.titleMedium) }
+            item {
+                Text(
+                    "На адрес ${user?.email.orEmpty()} будет отправлена ссылка для восстановления пароля.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            item {
+                FreshCookButton(
+                    "Отправить письмо",
+                    { user?.email?.let(onResetPassword) },
+                    Modifier.fillMaxWidth(),
+                    enabled = user != null,
+                    isLoading = busy,
+                    style = FreshCookButtonStyle.SECONDARY,
+                )
+            }
+            item { Text("Удаление аккаунта", style = MaterialTheme.typography.titleMedium) }
+            item {
+                Text(
+                    "Удаление безвозвратно. Операция требует развёрнутой функции delete-account на сервере.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            item {
+                FreshCookButton(
+                    "Удалить аккаунт",
+                    { showDeleteConfirmation = true },
+                    Modifier.fillMaxWidth(),
+                    enabled = user != null && !busy,
+                    style = FreshCookButtonStyle.SECONDARY,
+                )
+            }
+        },
+    )
+}

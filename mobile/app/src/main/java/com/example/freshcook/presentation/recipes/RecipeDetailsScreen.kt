@@ -3,25 +3,38 @@ package com.example.freshcook.presentation.recipes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.freshcook.R
 import com.example.freshcook.domain.model.RecipeIngredient
+import com.example.freshcook.presentation.common.russianPlural
 import com.example.freshcook.presentation.common.unitLabel
+import com.example.freshcook.presentation.ui.components.FreshCookBannerStyle
 import com.example.freshcook.presentation.ui.components.FreshCookBottomNavigation
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookCatalogImage
+import com.example.freshcook.presentation.ui.components.FreshCookDialog
+import com.example.freshcook.presentation.ui.components.FreshCookInfoBanner
 import com.example.freshcook.presentation.ui.components.FreshCookPortionStepper
 import com.example.freshcook.presentation.ui.components.FreshCookScreenState
 import com.example.freshcook.presentation.ui.components.FreshCookStatePanel
@@ -43,8 +56,27 @@ fun RecipeDetailsScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
     snackbarHost: @Composable () -> Unit = {},
+    onEdit: () -> Unit = {},
+    onDelete: () -> Unit = {},
+    deleting: Boolean = false,
 ) {
-    val recipe = (state as? RecipeDetailsUiState.Content)?.recipe
+    val content = state as? RecipeDetailsUiState.Content
+    val recipe = content?.recipe
+    val isPersonal = recipe?.id?.startsWith("personal:") == true
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    if (confirmDelete && isPersonal) {
+        FreshCookDialog(
+            title = "Удалить свой рецепт?",
+            confirmText = "Удалить",
+            onDismiss = { confirmDelete = false },
+            onConfirm = {
+                confirmDelete = false
+                onDelete()
+            },
+        ) {
+            Text("Рецепт будет удалён с устройства. Если он в плане, сначала убери его из плана.")
+        }
+    }
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
@@ -52,7 +84,14 @@ fun RecipeDetailsScreen(
         topBar = {
             FreshCookTopAppBar(
                 title = recipe?.title ?: "Детали рецепта",
-                subtitle = recipe?.let { "${it.baseServings} порц. · ${it.ingredients.size} ингредиентов" }.orEmpty(),
+                subtitle =
+                    content
+                        ?.let {
+                            val count = it.recipe.ingredients.size
+                            val portions = it.portions
+                            val planLabel = if (it.savedPortions != null) " · В плане" else ""
+                            "$portions порц. · $count ${russianPlural(count, "ингредиент", "ингредиента", "ингредиентов")}$planLabel"
+                        }.orEmpty(),
                 darkTheme = darkTheme,
                 onThemeChange = onThemeChange,
                 onBackClick = onBack,
@@ -62,7 +101,7 @@ fun RecipeDetailsScreen(
         bottomBar = {
             FreshCookBottomNavigation(
                 selectedTab = FreshCookTab.RECIPES,
-                enabledTabs = setOf(FreshCookTab.PRODUCTS, FreshCookTab.RECIPES, FreshCookTab.SHOPPING),
+                enabledTabs = FreshCookTab.entries.toSet(),
                 onTabSelected = onTabSelected,
             )
         },
@@ -88,18 +127,52 @@ fun RecipeDetailsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     item(key = "photo") {
-                        FreshCookCatalogImage(
-                            imageUrl = state.recipe.imageUrl,
-                            contentDescription = state.recipe.title,
-                            modifier = Modifier.fillMaxWidth().height(170.dp),
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (isPersonal) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End,
+                                ) {
+                                    IconButton(onClick = onEdit, enabled = !state.saving && !deleting) {
+                                        Icon(
+                                            painterResource(R.drawable.ic_pencil),
+                                            contentDescription = "Редактировать рецепт",
+                                            tint = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                    IconButton(onClick = { confirmDelete = true }, enabled = !deleting && !state.saving) {
+                                        Icon(
+                                            painterResource(R.drawable.ic_trash),
+                                            contentDescription = "Удалить рецепт",
+                                            tint = MaterialTheme.colorScheme.error,
+                                        )
+                                    }
+                                }
+                            }
+                            FreshCookCatalogImage(
+                                imageUrl = state.recipe.imageUrl,
+                                contentDescription = state.recipe.title,
+                                modifier = Modifier.fillMaxWidth().height(170.dp),
+                                placeholderTint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                     }
                     item(key = "portions") {
                         FreshCookPortionStepper(
                             portions = state.portions,
                             onPortionsChange = onPortionsChange,
+                            enabled = !state.saving && !deleting,
                             modifier = Modifier.fillMaxWidth(),
                         )
+                    }
+                    if (state.savedPortions != null && state.savedPortions != state.portions) {
+                        item(key = "unsaved-portions") {
+                            Text(
+                                "В плане: ${state.savedPortions}. Сохрани изменения, чтобы обновить план и покупки.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                     item(key = "ingredients-header") { DetailHeading("Ингредиенты") }
                     itemsIndexed(state.recipe.ingredients, key = { index, _ -> "ingredient-$index" }) { _, ingredient ->
@@ -122,9 +195,26 @@ fun RecipeDetailsScreen(
                             Text(step, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
+                    val unresolved =
+                        state.recipe.ingredients.filter {
+                            it.quantity == null ||
+                                it.unit.family == com.example.freshcook.domain.model.UnitFamily.UNRESOLVED
+                        }
+                    if (unresolved.isNotEmpty()) {
+                        item(key = "measure-warning") {
+                            FreshCookInfoBanner(
+                                title = "Покупки потребуют уточнения",
+                                description =
+                                    "Рецепт можно сохранить в план, но меры некоторых ингредиентов " +
+                                        "пока неоднозначны: ${unresolved.take(3).joinToString { it.name }}.",
+                                style = FreshCookBannerStyle.INFO,
+                            )
+                        }
+                    }
                     item(key = "add-to-plan") {
                         FreshCookButton(
-                            text = "Добавить в план приготовления",
+                            text = if (state.savedPortions == null) "Добавить в план приготовления" else "Сохранить изменения",
+                            enabled = !deleting,
                             onClick = onAddToPlan,
                             isLoading = state.saving,
                             modifier = Modifier.fillMaxWidth(),

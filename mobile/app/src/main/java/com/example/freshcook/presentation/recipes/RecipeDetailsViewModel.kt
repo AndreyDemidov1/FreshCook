@@ -4,15 +4,19 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.example.freshcook.domain.common.DomainError
 import com.example.freshcook.domain.common.DomainResult
 import com.example.freshcook.domain.model.Recipe
+import com.example.freshcook.domain.usecase.DeletePersonalRecipeUseCase
 import com.example.freshcook.domain.usecase.GenerateShoppingListUseCase
+import com.example.freshcook.domain.usecase.GetPlannedPortionsUseCase
 import com.example.freshcook.domain.usecase.GetRecipeDetailsUseCase
 import com.example.freshcook.domain.usecase.SelectRecipeUseCase
 import com.example.freshcook.presentation.common.userMessage
 import com.example.freshcook.presentation.navigation.RecipeDetailsRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,6 +32,7 @@ sealed interface RecipeDetailsUiState {
         val recipe: Recipe,
         val portions: Int,
         val saving: Boolean = false,
+        val savedPortions: Int? = null,
     ) : RecipeDetailsUiState
 
     data class Error(
@@ -41,43 +46,54 @@ class RecipeDetailsViewModel
     constructor(
         private val savedStateHandle: SavedStateHandle,
         private val details: GetRecipeDetailsUseCase,
+        private val getPlannedPortions: GetPlannedPortionsUseCase,
         private val selectRecipe: SelectRecipeUseCase,
         private val generateShopping: GenerateShoppingListUseCase,
+        private val deletePersonal: DeletePersonalRecipeUseCase,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow<RecipeDetailsUiState>(RecipeDetailsUiState.Loading)
         val uiState: StateFlow<RecipeDetailsUiState> = mutableState
         private val mutableMessages = MutableSharedFlow<String>(extraBufferCapacity = 1)
         val messages = mutableMessages.asSharedFlow()
+        private val removedFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+        val removed = removedFlow.asSharedFlow()
+        val deleting = MutableStateFlow(false)
 
         private val recipeId: String = savedStateHandle.toRoute<RecipeDetailsRoute>().recipeId
+
+        private var reloadJob: Job? = null
 
         init {
             reload()
         }
 
         fun reload() {
-            viewModelScope.launch {
-                mutableState.value = RecipeDetailsUiState.Loading
-                try {
-                    when (val result = details(recipeId)) {
-                        is DomainResult.Success -> {
-                            mutableState.value =
-                                RecipeDetailsUiState.Content(
-                                    recipe = result.value,
-                                    portions = result.value.baseServings.coerceIn(1, 99),
-                                )
-                        }
+            if (reloadJob?.isActive == true || (mutableState.value as? RecipeDetailsUiState.Content)?.saving == true) return
+            reloadJob =
+                viewModelScope.launch {
+                    mutableState.value = RecipeDetailsUiState.Loading
+                    try {
+                        when (val result = details(recipeId)) {
+                            is DomainResult.Success -> {
+                                val savedPortions = getPlannedPortions(recipeId)
+                                mutableState.value =
+                                    RecipeDetailsUiState.Content(
+                                        recipe = result.value,
+                                        portions = (savedPortions ?: result.value.baseServings).coerceIn(1, 99),
+                                        savedPortions = savedPortions,
+                                    )
+                            }
 
-                        is DomainResult.Failure -> {
-                            mutableState.value = RecipeDetailsUiState.Error(result.error.userMessage())
+                            is DomainResult.Failure -> {
+                                mutableState.value = RecipeDetailsUiState.Error(result.error.userMessage())
+                            }
                         }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        mutableState.value = RecipeDetailsUiState.Error("Не удалось загрузить рецепт")
                     }
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (error: Exception) {
-                    mutableState.value = RecipeDetailsUiState.Error("Не удалось загрузить рецепт")
                 }
-            }
         }
 
         fun changePortions(portions: Int) {
@@ -92,9 +108,10 @@ class RecipeDetailsViewModel
 
         fun addToPlan() {
             val current = mutableState.value as? RecipeDetailsUiState.Content ?: return
-            if (current.saving) return
+            if (current.saving || deleting.value) return
+            mutableState.value = current.copy(saving = true)
             viewModelScope.launch {
-                mutableState.value = current.copy(saving = true)
+                var planSaved = false
                 try {
                     when (val selected = selectRecipe(current.recipe.id, current.portions)) {
                         is DomainResult.Failure -> {
@@ -103,26 +120,73 @@ class RecipeDetailsViewModel
                         }
 
                         is DomainResult.Success -> {
+                            planSaved = true
+                            mutableState.value = current.copy(saving = true, savedPortions = current.portions)
                             // Обновление списка не удаляет ручные позиции и может запросить уточнение единиц.
                             val notice =
                                 when (val generated = generateShopping()) {
                                     is DomainResult.Success -> {
-                                        "Рецепт добавлен в план. Список покупок обновлён."
+                                        if (current.savedPortions == null) {
+                                            "Рецепт добавлен в план. Список покупок обновлён."
+                                        } else {
+                                            "Порции сохранены. Список покупок обновлён."
+                                        }
                                     }
 
                                     is DomainResult.Failure -> {
-                                        "Рецепт добавлен, но покупки ещё не рассчитаны: ${generated.error.userMessage()}"
+                                        when (val reason = generated.error) {
+                                            is DomainError.ClarificationRequired -> {
+                                                "Рецепт в плане. Уточни меру «${reason.ingredient}» для покупок."
+                                            }
+
+                                            else -> {
+                                                "Рецепт в плане. Список покупок пока не обновлён."
+                                            }
+                                        }
                                     }
                                 }
-                            mutableState.value = current.copy(saving = false)
+                            mutableState.value = current.copy(saving = false, savedPortions = current.portions)
                             mutableMessages.emit(notice)
                         }
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
-                    mutableState.value = current.copy(saving = false)
-                    mutableMessages.emit("Ошибка сохранения плана. Проверь данные и повтори.")
+                    mutableState.value =
+                        current.copy(
+                            saving = false,
+                            savedPortions = if (planSaved) current.portions else current.savedPortions,
+                        )
+                    mutableMessages.emit(
+                        if (planSaved) {
+                            "План сохранён, но список покупок не обновлён. Повтори сохранение."
+                        } else {
+                            "Ошибка сохранения плана. Проверь данные и повтори."
+                        },
+                    )
+                }
+            }
+        }
+
+        fun deletePersonalRecipe() {
+            if (!recipeId.startsWith("personal:") || deleting.value ||
+                (mutableState.value as? RecipeDetailsUiState.Content)?.saving == true
+            ) {
+                return
+            }
+            viewModelScope.launch {
+                deleting.value = true
+                try {
+                    when (val result = deletePersonal(recipeId)) {
+                        is DomainResult.Success -> removedFlow.emit(Unit)
+                        is DomainResult.Failure -> mutableMessages.emit(result.error.userMessage())
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    mutableMessages.emit("Не удалось удалить рецепт")
+                } finally {
+                    deleting.value = false
                 }
             }
         }

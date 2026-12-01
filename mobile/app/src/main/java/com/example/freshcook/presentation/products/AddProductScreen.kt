@@ -1,0 +1,161 @@
+package com.example.freshcook.presentation.products
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.example.freshcook.domain.model.BuiltInProductCategories
+import com.example.freshcook.domain.model.MeasurementUnit
+import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.ui.components.FreshCookButton
+import com.example.freshcook.presentation.ui.components.FreshCookTab
+import com.example.freshcook.presentation.ui.components.FreshCookTextField
+import com.example.freshcook.presentation.ui.components.FreshCookUnitSelector
+
+@Composable
+fun AddProductScreen(
+    darkTheme: Boolean,
+    onThemeChange: (Boolean) -> Unit,
+    onBack: () -> Unit,
+    onProfileClick: () -> Unit,
+    onTabSelected: (FreshCookTab) -> Unit,
+    onSave: (String, String, MeasurementUnit, String, String, String, Boolean, String?) -> Unit,
+    saving: Boolean,
+    errors: Map<String, String>,
+    snackbarHost: @Composable () -> Unit,
+    initialGtin: String = "",
+    initialName: String = "",
+    onScanClick: () -> Unit = {},
+) {
+    var name by rememberSaveable(initialName) { mutableStateOf(initialName) }
+    var quantity by rememberSaveable { mutableStateOf("1") }
+    var unitLabel by rememberSaveable { mutableStateOf("шт.") }
+    var storageLabel by rememberSaveable { mutableStateOf("Холодильник") }
+    var expiry by rememberSaveable { mutableStateOf("") }
+    var categoryLabel by rememberSaveable { mutableStateOf("Другое") }
+    var withoutExpiry by rememberSaveable { mutableStateOf(false) }
+    val units =
+        mapOf(
+            "шт." to MeasurementUnit.PIECE,
+            "г" to MeasurementUnit.GRAM,
+            "кг" to MeasurementUnit.KILOGRAM,
+            "мл" to MeasurementUnit.MILLILITER,
+            "л" to MeasurementUnit.LITER,
+        )
+    val storage = mapOf("Холодильник" to "fridge", "Морозилка" to "freezer", "Кладовая" to "pantry")
+    Practice19Frame(
+        "Добавить продукт",
+        "Сохрани продукт в локальные запасы",
+        darkTheme,
+        onThemeChange,
+        onBack,
+        selectedTab = FreshCookTab.PRODUCTS,
+        onTabSelected = onTabSelected,
+        onProfileClick = onProfileClick,
+        snackbarHost = snackbarHost,
+        content = {
+            item {
+                FreshCookTextField(
+                    name,
+                    { name = it },
+                    "Название продукта",
+                    placeholder = "Например, молоко",
+                    error = errors["name"],
+                )
+            }
+            item {
+                FreshCookTextField(
+                    quantity,
+                    { quantity = it },
+                    "Количество",
+                    error = errors["quantity"],
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                )
+            }
+            item {
+                FreshCookUnitSelector(
+                    unitLabel,
+                    { unitLabel = it },
+                    units = units.keys.toList(),
+                    label = "Единица измерения",
+                )
+            }
+            item {
+                FreshCookUnitSelector(
+                    categoryLabel,
+                    { categoryLabel = it },
+                    units = BuiltInProductCategories.entries.map { it.name },
+                    label = "Категория",
+                )
+            }
+            item {
+                FreshCookUnitSelector(
+                    storageLabel,
+                    { storageLabel = it },
+                    units = storage.keys.toList(),
+                    label = "Место хранения",
+                )
+            }
+            item {
+                FreshCookTextField(
+                    expiry,
+                    { expiry = it },
+                    "Срок годности (ДД.ММ.ГГГГ)",
+                    enabled = !withoutExpiry,
+                    placeholder = "31.12.2026",
+                    error = errors["expiry"],
+                )
+            }
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Checkbox(checked = withoutExpiry, onCheckedChange = { withoutExpiry = it })
+                    Text("Срок неизвестен — подтверждаю пригодность", style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+            if (initialGtin.isNotBlank()) {
+                item { Text("Штрихкод: $initialGtin", style = MaterialTheme.typography.bodyMedium) }
+            }
+            item {
+                FreshCookButton(
+                    "Ввести штрихкод",
+                    onScanClick,
+                    Modifier.fillMaxWidth(),
+                    style = com.example.freshcook.presentation.ui.components.FreshCookButtonStyle.SECONDARY,
+                )
+            }
+            item {
+                Text(
+                    "Продукт и партия сохраняются вместе, даже без интернета.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            item {
+                FreshCookButton("Сохранить продукт", {
+                    onSave(
+                        name,
+                        quantity,
+                        units.getValue(unitLabel),
+                        storage.getValue(storageLabel),
+                        expiry,
+                        initialGtin,
+                        withoutExpiry,
+                        BuiltInProductCategories.entries.firstOrNull { it.name == categoryLabel }?.id,
+                    )
+                }, Modifier.fillMaxWidth(), isLoading = saving)
+            }
+        },
+    )
+}

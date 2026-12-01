@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 import com.example.freshcook.presentation.common.dismissKeyboardOnTap
 import com.example.freshcook.presentation.ui.components.FreshCookBottomNavigation
+import com.example.freshcook.presentation.ui.components.FreshCookButton
+import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
 import com.example.freshcook.presentation.ui.components.FreshCookRecipeCard
 import com.example.freshcook.presentation.ui.components.FreshCookScreenState
 import com.example.freshcook.presentation.ui.components.FreshCookStatePanel
@@ -45,6 +48,7 @@ fun RecipesScreen(
     onOpenRecipe: (String) -> Unit,
     modifier: Modifier = Modifier,
     snackbarHost: @Composable () -> Unit = {},
+    onMyRecipes: () -> Unit = {},
 ) {
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -73,7 +77,7 @@ fun RecipesScreen(
         bottomBar = {
             FreshCookBottomNavigation(
                 selectedTab = FreshCookTab.RECIPES,
-                enabledTabs = setOf(FreshCookTab.PRODUCTS, FreshCookTab.RECIPES, FreshCookTab.SHOPPING),
+                enabledTabs = FreshCookTab.entries.toSet(),
                 onTabSelected = onTabSelected,
             )
         },
@@ -83,6 +87,14 @@ fun RecipesScreen(
             contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 14.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
+            item(key = "personal-actions") {
+                FreshCookButton(
+                    "Мои рецепты",
+                    onMyRecipes,
+                    Modifier.fillMaxWidth(),
+                    style = FreshCookButtonStyle.SECONDARY,
+                )
+            }
             item(key = "search") {
                 FreshCookTextField(
                     value = state.query,

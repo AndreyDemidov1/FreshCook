@@ -22,6 +22,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
+import com.example.freshcook.presentation.common.russianPlural
 
 @Composable
 fun FreshCookRecipeCard(
@@ -40,12 +41,30 @@ fun FreshCookRecipeCard(
     val available = availableIngredients.coerceAtLeast(0)
     val details =
         when {
-            isLoading -> "Подбираем рецепт"
-            cookingMinutes <= 0 && totalIngredients > 0 -> "$servings порц. · $totalIngredients ингредиентов"
-            cookingMinutes <= 0 -> "Рецепт из каталога"
-            totalIngredients > 0 && available >= totalIngredients -> "$cookingMinutes мин · всё есть"
-            totalIngredients > 0 -> "$cookingMinutes мин · $available из $totalIngredients ингредиентов"
-            else -> "$cookingMinutes мин · $servings порц."
+            isLoading -> {
+                "Подбираем рецепт"
+            }
+
+            cookingMinutes <= 0 && totalIngredients > 0 -> {
+                "$servings порц. · $totalIngredients " +
+                    russianPlural(totalIngredients, "ингредиент", "ингредиента", "ингредиентов")
+            }
+
+            cookingMinutes <= 0 -> {
+                "Рецепт из каталога"
+            }
+
+            totalIngredients > 0 && available >= totalIngredients -> {
+                "$cookingMinutes мин · всё есть"
+            }
+
+            totalIngredients > 0 -> {
+                "$cookingMinutes мин · $available из $totalIngredients ингредиентов"
+            }
+
+            else -> {
+                "$cookingMinutes мин · $servings порц."
+            }
         }
     val content: @Composable () -> Unit = {
         Row(

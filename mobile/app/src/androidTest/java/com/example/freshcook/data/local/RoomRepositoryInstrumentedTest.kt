@@ -5,18 +5,21 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.freshcook.data.local.db.FreshCookDatabase
+import com.example.freshcook.data.local.repository.RoomMealPlanRepository
 import com.example.freshcook.data.local.repository.RoomProductRepository
 import com.example.freshcook.data.local.repository.RoomShoppingRepository
 import com.example.freshcook.data.local.repository.RoomStockRepository
 import com.example.freshcook.data.remote.RemoteCatalogDataSource
 import com.example.freshcook.domain.common.DomainResult
 import com.example.freshcook.domain.model.BatchDeduction
+import com.example.freshcook.domain.model.MealPlanSelection
 import com.example.freshcook.domain.model.MeasurementUnit
 import com.example.freshcook.domain.model.Product
 import com.example.freshcook.domain.model.ShoppingItem
 import com.example.freshcook.domain.model.ShoppingSource
 import com.example.freshcook.domain.model.StockBatch
 import io.mockk.mockk
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -117,6 +120,16 @@ class RoomRepositoryInstrumentedTest {
             assertTrue(success is DomainResult.Success)
             assertEquals(BigDecimal("4"), stock.getBatch("a")?.quantity)
             assertEquals(BigDecimal("1"), stock.getBatch("b")?.quantity)
+        }
+
+    @Test fun mealPlanUpsertPersistsNewPortionsAndEmitsSingleSelection() =
+        runBlocking {
+            val plan = RoomMealPlanRepository(db.mealPlan())
+            assertTrue(plan.saveSelection(MealPlanSelection("recipe", 1)) is DomainResult.Success)
+            assertTrue(plan.saveSelection(MealPlanSelection("recipe", 5)) is DomainResult.Success)
+            val expected = listOf(MealPlanSelection("recipe", 5))
+            assertEquals(expected, plan.getSelections())
+            assertEquals(expected, plan.observeSelections().first())
         }
 
     @Test fun generatedShoppingCheckPersistsInRoom() =

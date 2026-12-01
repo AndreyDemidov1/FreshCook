@@ -24,6 +24,9 @@ interface ProductDao {
 
     @Upsert
     suspend fun upsert(product: ProductEntity)
+
+    @Query("DELETE FROM products WHERE id = :id")
+    suspend fun delete(id: String): Int
 }
 
 @Dao
@@ -36,6 +39,9 @@ interface StockDao {
 
     @Query("SELECT * FROM stock_batches WHERE id = :id LIMIT 1")
     suspend fun getById(id: String): StockBatchEntity?
+
+    @Query("SELECT COUNT(*) FROM stock_batches WHERE productId = :productId")
+    suspend fun countForProduct(productId: String): Int
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(batch: StockBatchEntity)
@@ -57,6 +63,9 @@ interface RecipeDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(recipe: RecipeEntity)
+
+    @Query("DELETE FROM recipes WHERE id = :id AND id LIKE 'personal:%'")
+    suspend fun deletePersonal(id: String): Int
 
     @Query("SELECT * FROM recipe_searches WHERE query = :query LIMIT 1")
     suspend fun searchCache(query: String): RecipeSearchEntity?

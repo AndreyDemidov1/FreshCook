@@ -28,6 +28,7 @@ fun FreshCookPortionStepper(
     modifier: Modifier = Modifier,
     minPortions: Int = 1,
     maxPortions: Int = 99,
+    enabled: Boolean = true,
 ) {
     Surface(
         modifier = modifier,
@@ -40,7 +41,11 @@ fun FreshCookPortionStepper(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text("Порции", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-            IconButton(onClick = { onPortionsChange((portions - 1).coerceAtLeast(minPortions)) }, enabled = portions > minPortions) {
+            IconButton(
+                onClick = { onPortionsChange((portions - 1).coerceAtLeast(minPortions)) },
+                enabled =
+                    enabled && portions > minPortions,
+            ) {
                 Icon(
                     painterResource(R.drawable.ic_minus),
                     contentDescription = "Уменьшить порции",
@@ -63,7 +68,10 @@ fun FreshCookPortionStepper(
                     fontWeight = FontWeight.SemiBold,
                 )
             }
-            IconButton(onClick = { onPortionsChange((portions + 1).coerceAtMost(maxPortions)) }, enabled = portions < maxPortions) {
+            IconButton(
+                onClick = { onPortionsChange((portions + 1).coerceAtMost(maxPortions)) },
+                enabled = enabled && portions < maxPortions,
+            ) {
                 Icon(
                     painterResource(R.drawable.ic_black_plus),
                     contentDescription = "Увеличить порции",

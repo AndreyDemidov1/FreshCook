@@ -171,6 +171,34 @@ class DomainUseCasesTest {
             assertTrue(error(useCase("pasta", 0)) is DomainError.InvalidInput)
         }
 
+    @Test fun savedPortionsAreReloadedAndPurchasesRecalculated() =
+        runBlocking {
+            val recipes =
+                FakeRecipeRepository().apply {
+                    this.recipes["salad"] = recipe("salad", 1, ingredient("Морковь", "1", MeasurementUnit.PIECE))
+                }
+            val plan = FakeMealPlanRepository()
+            val details = GetRecipeDetailsUseCase(recipes)
+            val select = SelectRecipeUseCase(plan, details)
+            val getPortions = GetPlannedPortionsUseCase(plan)
+            val shopping = FakeShoppingRepository()
+            val manual = ShoppingItem("manual", "Соль", num("1"), MeasurementUnit.PIECE, ShoppingSource.MANUAL)
+            success(shopping.saveManualItem(manual))
+            val generate = GenerateShoppingListUseCase(calculation(recipes, plan, FakeStockRepository()), shopping)
+
+            assertEquals(null, getPortions("salad"))
+            success(select("salad", 2))
+            assertEquals(2, getPortions("salad"))
+            assertEquals(0, success(generate()).single().quantity.compareTo(num("2")))
+            success(select("salad", 5))
+            assertEquals(5, GetPlannedPortionsUseCase(plan)("salad"))
+            assertEquals(listOf(MealPlanSelection("salad", 5)), plan.selections)
+            assertEquals(0, success(generate()).single().quantity.compareTo(num("5")))
+            assertTrue(manual in shopping.items)
+            success(RemoveFromMealPlanUseCase(plan)("salad"))
+            assertEquals(null, getPortions("salad"))
+        }
+
     @Test fun calculateMissingAggregatesRecipesWithoutDoubleSubtractingStock() =
         runBlocking {
             val products = FakeStockRepository()

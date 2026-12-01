@@ -8,6 +8,7 @@ import com.example.freshcook.data.remote.NetworkStatus
 import com.example.freshcook.data.remote.RemoteCallExecutor
 import com.example.freshcook.data.remote.auth.AccessTokenProvider
 import com.example.freshcook.data.remote.auth.InMemoryAccessTokenProvider
+import com.example.freshcook.data.remote.auth.SupabaseAuthApi
 import com.example.freshcook.data.remote.auth.SupabaseAuthInterceptor
 import com.example.freshcook.data.remote.error.NetworkErrorHandler
 import dagger.Module
@@ -88,6 +89,9 @@ object NetworkModule {
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
     }
+
+    @Provides @Singleton
+    fun provideAuthApi(retrofit: Retrofit): SupabaseAuthApi = retrofit.create(SupabaseAuthApi::class.java)
 
     @Provides @Singleton
     fun provideApi(retrofit: Retrofit): CatalogApi = retrofit.create(CatalogApi::class.java)

@@ -30,10 +30,33 @@ fun RecipeSummaryDto.toDomain(): CatalogRecipeSummary {
     return CatalogRecipeSummary(id, name.trim(), imageUrl?.takeIf { it.startsWith("https://") })
 }
 
-/** Неразрешённые меры не преобразуются в граммы/штуки по догадке. */
+/**
+ * TheMealDB часто отдаёт quantity=null даже при точном значении в measureText.
+ * Восстанавливаем только однозначные метрические меры и количество штук.
+ * "1 bunch" и "3 tablespoons" остаются исходным текстом до уточнения.
+ */
+private fun parseExactMeasure(text: String): Pair<BigDecimal, MeasurementUnit>? {
+    val match =
+        Regex("""^\s*(\d+(?:[.,]\d+)?)\s*([\p{L}.]+)\s*$""")
+            .matchEntire(text.lowercase()) ?: return null
+    val number = match.groupValues[1].replace(',', '.').toBigDecimalOrNull() ?: return null
+    if (number.signum() <= 0) return null
+    val unit =
+        when (match.groupValues[2].trimEnd('.')) {
+            "g", "gram", "grams", "г" -> MeasurementUnit.GRAM
+            "kg", "kilogram", "kilograms", "кг" -> MeasurementUnit.KILOGRAM
+            "ml", "milliliter", "milliliters", "мл" -> MeasurementUnit.MILLILITER
+            "l", "liter", "liters", "л" -> MeasurementUnit.LITER
+            "piece", "pieces", "pc", "pcs", "шт" -> MeasurementUnit.PIECE
+            else -> return null
+        }
+    return number to unit
+}
+
+/** Неоднозначные единицы не преобразуются в граммы/штуки по догадке. */
 fun RecipeIngredientDto.toDomain(): RecipeIngredient {
     require(name.isNotBlank()) { "Ingredient without name" }
-    val knownUnit =
+    val explicitUnit =
         when (unit?.trim()?.lowercase()) {
             "g", "gram", "grams", "г" -> MeasurementUnit.GRAM
             "kg", "kilogram", "kilograms", "кг" -> MeasurementUnit.KILOGRAM
@@ -42,17 +65,20 @@ fun RecipeIngredientDto.toDomain(): RecipeIngredient {
             "piece", "pieces", "pcs", "шт", "шт." -> MeasurementUnit.PIECE
             else -> MeasurementUnit.UNKNOWN
         }
-    // Если единица неизвестна, количество намеренно не используется в расчётах.
-    val safeQuantity =
-        if (knownUnit != MeasurementUnit.UNKNOWN && quantity != null && quantity > 0) {
-            BigDecimal(quantity.toString())
-        } else {
-            null
+    val parsed = parseExactMeasure(measureText)
+    val resolvedUnit = if (explicitUnit == MeasurementUnit.UNKNOWN) parsed?.second ?: explicitUnit else explicitUnit
+    val explicitQuantity = quantity?.takeIf { it > 0 }?.let { BigDecimal(it.toString()) }
+    val resolvedQuantity =
+        when {
+            resolvedUnit == MeasurementUnit.UNKNOWN -> null
+            explicitQuantity != null -> explicitQuantity
+            parsed?.second == resolvedUnit -> parsed.first
+            else -> null
         }
     return RecipeIngredient(
         name = name.trim(),
-        quantity = safeQuantity,
-        unit = knownUnit,
+        quantity = resolvedQuantity,
+        unit = resolvedUnit,
         originalMeasureText = measureText.ifBlank { null },
     )
 }

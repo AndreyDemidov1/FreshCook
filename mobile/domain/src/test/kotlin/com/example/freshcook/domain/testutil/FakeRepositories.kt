@@ -115,6 +115,13 @@ internal class FakeRecipeRepository : RecipeRepository {
         cache[recipe.id] = recipe
         return DomainResult.Success(Unit)
     }
+
+    override suspend fun deletePersonal(recipeId: String): DomainResult<Unit> {
+        if (recipes.remove(recipeId) == null && cache.remove(recipeId) == null) {
+            return DomainResult.Failure(DomainError.NotFound("Recipe", recipeId))
+        }
+        return DomainResult.Success(Unit)
+    }
 }
 
 internal class FakeMealPlanRepository : MealPlanRepository {

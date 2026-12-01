@@ -17,17 +17,49 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.example.freshcook.domain.model.AppThemeMode
+import com.example.freshcook.presentation.account.AccountEvent
+import com.example.freshcook.presentation.account.AccountViewModel
+import com.example.freshcook.presentation.account.CheckEmailScreen
+import com.example.freshcook.presentation.account.EditProfileScreen
+import com.example.freshcook.presentation.account.LoginScreen
+import com.example.freshcook.presentation.account.ProfileScreen
+import com.example.freshcook.presentation.account.RecoverScreen
+import com.example.freshcook.presentation.account.RegisterScreen
+import com.example.freshcook.presentation.account.SecurityScreen
+import com.example.freshcook.presentation.account.SettingsScreen
+import com.example.freshcook.presentation.account.SyncOverviewScreen
+import com.example.freshcook.presentation.account.SyncOverviewViewModel
+import com.example.freshcook.presentation.calendar.CalendarScreen
+import com.example.freshcook.presentation.calendar.CalendarViewModel
+import com.example.freshcook.presentation.calendar.MealPlanScreen
+import com.example.freshcook.presentation.calendar.MealPlanViewModel
+import com.example.freshcook.presentation.products.AddProductScreen
+import com.example.freshcook.presentation.products.AddProductViewModel
+import com.example.freshcook.presentation.products.EditProductScreen
+import com.example.freshcook.presentation.products.EditProductViewModel
+import com.example.freshcook.presentation.products.ProductCategoriesScreen
+import com.example.freshcook.presentation.products.ProductDetailsScreen
+import com.example.freshcook.presentation.products.ProductDetailsViewModel
 import com.example.freshcook.presentation.products.ProductsScreen
 import com.example.freshcook.presentation.products.ProductsViewModel
+import com.example.freshcook.presentation.recipes.AddPersonalRecipeScreen
+import com.example.freshcook.presentation.recipes.MyRecipesScreen
+import com.example.freshcook.presentation.recipes.PersonalRecipesViewModel
 import com.example.freshcook.presentation.recipes.RecipeDetailsScreen
 import com.example.freshcook.presentation.recipes.RecipeDetailsViewModel
 import com.example.freshcook.presentation.recipes.RecipesScreen
 import com.example.freshcook.presentation.recipes.RecipesViewModel
+import com.example.freshcook.presentation.scanner.BarcodeResultScreen
+import com.example.freshcook.presentation.scanner.BarcodeResultViewModel
+import com.example.freshcook.presentation.scanner.BarcodeScannerScreen
 import com.example.freshcook.presentation.shopping.ShoppingScreen
 import com.example.freshcook.presentation.shopping.ShoppingViewModel
 import com.example.freshcook.presentation.theme.ThemeViewModel
@@ -36,19 +68,25 @@ import com.example.freshcook.presentation.ui.theme.FreshCookTheme
 import kotlinx.coroutines.launch
 
 @Composable
-fun FreshCookApp(themeViewModel: ThemeViewModel = hiltViewModel()) {
-    val navController = rememberNavController()
+fun FreshCookApp(
+    themeViewModel: ThemeViewModel = hiltViewModel(),
+    accountViewModel: AccountViewModel = hiltViewModel(),
+) {
+    val controller = rememberNavController()
     val settings by themeViewModel.settings.collectAsStateWithLifecycle()
+    val user by accountViewModel.user.collectAsStateWithLifecycle()
+    val accountBusy by accountViewModel.busy.collectAsStateWithLifecycle()
+    val accountErrors by accountViewModel.fieldErrors.collectAsStateWithLifecycle()
     val darkTheme =
         when (settings.themeMode) {
             AppThemeMode.SYSTEM -> isSystemInDarkTheme()
             AppThemeMode.LIGHT -> false
             AppThemeMode.DARK -> true
         }
-    val snackbarHostState = remember { SnackbarHostState() }
-    val snackbarScope = rememberCoroutineScope()
+    val snackbarState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     val snackbarHost: @Composable () -> Unit = {
-        SnackbarHost(snackbarHostState) { data ->
+        SnackbarHost(snackbarState) { data ->
             Snackbar(
                 data,
                 shape = RoundedCornerShape(12.dp),
@@ -58,151 +96,609 @@ fun FreshCookApp(themeViewModel: ThemeViewModel = hiltViewModel()) {
             )
         }
     }
-    val unavailableProfile = {
-        snackbarScope.launch {
-            snackbarHostState.showSnackbar("Профиль будет доступен в практике №19", duration = SnackbarDuration.Short)
-        }
-        Unit
-    }
-    val unavailableProductForm = {
-        snackbarScope.launch {
-            snackbarHostState.showSnackbar(
-                "Форму добавления продукта подключим в практике №19",
-                duration = SnackbarDuration.Short,
-            )
-        }
-        Unit
-    }
     val navigateTab: (FreshCookTab) -> Unit = { tab ->
-        val route: Any? =
+        val route: Any =
             when (tab) {
                 FreshCookTab.PRODUCTS -> ProductsRoute
                 FreshCookTab.RECIPES -> RecipesRoute
                 FreshCookTab.SHOPPING -> ShoppingRoute
-                FreshCookTab.CALENDAR -> null
+                FreshCookTab.CALENDAR -> CalendarRoute
             }
-        if (route != null) {
-            navController.navigate(route) {
-                popUpTo<ProductsRoute> { saveState = true }
-                launchSingleTop = true
-                restoreState = true
-            }
+        controller.navigate(route) {
+            // Нельзя сохранять стек вкладок как один стек стартового экрана:
+            // после входа это восстанавливало Login/Shopping вместо выбранной вкладки.
+            popUpTo<ProductsRoute> { inclusive = false }
+            launchSingleTop = true
+            restoreState = false
         }
     }
+    val goProfile = { controller.navigate(ProfileRoute) }
+    val goAddProduct = { controller.navigate(AddProductRoute) }
+    val back = {
+        controller.popBackStack()
+        Unit
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_START) { accountViewModel.restoreSession() }
+
     LaunchedEffect(themeViewModel) {
-        themeViewModel.errors.collect { error ->
-            snackbarHostState.showSnackbar(error, duration = SnackbarDuration.Short)
+        themeViewModel.errors.collect { snackbarState.showSnackbar(it, duration = SnackbarDuration.Short) }
+    }
+    LaunchedEffect(accountViewModel) {
+        accountViewModel.messages.collect { snackbarState.showSnackbar(it, duration = SnackbarDuration.Short) }
+    }
+    LaunchedEffect(accountViewModel) {
+        accountViewModel.events.collect { event ->
+            when (event) {
+                AccountEvent.SIGNED_IN -> {
+                    controller.navigate(ProfileRoute) {
+                        popUpTo<ProductsRoute> { inclusive = false }
+                        launchSingleTop = true
+                    }
+                    snackbarState.showSnackbar("Вход выполнен", duration = SnackbarDuration.Short)
+                }
+
+                AccountEvent.NEEDS_CONFIRMATION -> {
+                    controller.navigate(CheckEmailRoute)
+                }
+
+                AccountEvent.RECOVERY_SENT -> {
+                    snackbarState.showSnackbar("Проверь почту: письмо для восстановления отправлено", duration = SnackbarDuration.Short)
+                    // Не разлогиниваем пользователя при запросе смены пароля из профиля.
+                }
+
+                AccountEvent.PROFILE_UPDATED -> {
+                    controller.popBackStack()
+                    snackbarState.showSnackbar("Имя сохранено", duration = SnackbarDuration.Short)
+                }
+
+                AccountEvent.SIGNED_OUT -> {
+                    snackbarState.showSnackbar("Вы вышли из аккаунта", duration = SnackbarDuration.Short)
+                }
+
+                AccountEvent.ACCOUNT_DELETED -> {
+                    controller.navigate(ProductsRoute) { popUpTo<ProductsRoute> { inclusive = false } }
+                    snackbarState.showSnackbar("Аккаунт удалён. Локальные данные остались на устройстве")
+                }
+            }
         }
     }
-    LaunchedEffect(navController) {
-        navController.currentBackStackEntryFlow.collect {
-            snackbarHostState.currentSnackbarData?.dismiss()
-        }
+    LaunchedEffect(controller) {
+        controller.currentBackStackEntryFlow.collect { snackbarState.currentSnackbarData?.dismiss() }
     }
     FreshCookTheme(darkTheme = darkTheme) {
-        // Сохраняем фон текущей темы, пока NavHost плавно переключает экраны.
-        // Стандартные fade-переходы NavHost (как в старой светлой теме) не показывают белое окно.
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-            NavHost(
-                navController = navController,
-                startDestination = ProductsRoute,
-                modifier = Modifier.fillMaxSize(),
-            ) {
+            NavHost(controller, startDestination = ProductsRoute, modifier = Modifier.fillMaxSize()) {
                 composable<ProductsRoute> {
-                    val viewModel: ProductsViewModel = hiltViewModel()
-                    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                    val vm: ProductsViewModel = hiltViewModel()
+                    val state by vm.uiState.collectAsStateWithLifecycle()
                     ProductsScreen(
-                        uiState = uiState,
-                        darkTheme = darkTheme,
-                        showAll = false,
-                        onThemeChange = themeViewModel::setDarkTheme,
-                        onShowAll = { navController.navigate(AllProductsRoute) },
-                        onBack = {},
-                        onRetry = viewModel::retry,
-                        onAddProduct = unavailableProductForm,
-                        onProfileClick = unavailableProfile,
-                        onTabSelected = navigateTab,
+                        state,
+                        darkTheme,
+                        false,
+                        themeViewModel::setDarkTheme,
+                        { controller.navigate(AllProductsRoute) },
+                        {},
+                        vm::retry,
+                        goAddProduct,
+                        { id -> controller.navigate(ProductDetailsRoute(id)) },
+                        goProfile,
+                        navigateTab,
                         snackbarHost = snackbarHost,
                     )
                 }
                 composable<AllProductsRoute> {
-                    val viewModel: ProductsViewModel = hiltViewModel()
-                    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+                    val vm: ProductsViewModel = hiltViewModel()
+                    val state by vm.uiState.collectAsStateWithLifecycle()
                     ProductsScreen(
-                        uiState = uiState,
-                        darkTheme = darkTheme,
-                        showAll = true,
-                        onThemeChange = themeViewModel::setDarkTheme,
-                        onShowAll = {},
-                        onBack = { navController.popBackStack() },
-                        onRetry = viewModel::retry,
-                        onAddProduct = unavailableProductForm,
-                        onProfileClick = unavailableProfile,
-                        onTabSelected = navigateTab,
+                        state,
+                        darkTheme,
+                        true,
+                        themeViewModel::setDarkTheme,
+                        {},
+                        back,
+                        vm::retry,
+                        goAddProduct,
+                        { id -> controller.navigate(ProductDetailsRoute(id)) },
+                        goProfile,
+                        navigateTab,
                         snackbarHost = snackbarHost,
+                        onShowCategories = { controller.navigate(ProductCategoriesRoute) },
+                        onCategoryClick = { controller.navigate(ProductCategoryRoute(it)) },
+                    )
+                }
+                composable<ProductDetailsRoute> { entry ->
+                    val id = entry.toRoute<ProductDetailsRoute>().batchId
+                    val vm: ProductDetailsViewModel = hiltViewModel()
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    val deleting by vm.deleting.collectAsStateWithLifecycle()
+                    LaunchedEffect(vm) {
+                        vm.messages.collect { snackbarState.showSnackbar(it, duration = SnackbarDuration.Short) }
+                    }
+                    LaunchedEffect(vm) {
+                        vm.deleted.collect {
+                            controller.popBackStack()
+                            snackbarState.showSnackbar("Продукт удалён", duration = SnackbarDuration.Short)
+                        }
+                    }
+                    ProductDetailsScreen(
+                        state,
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        goProfile,
+                        navigateTab,
+                        snackbarHost,
+                        onEdit = { controller.navigate(EditProductRoute(id)) },
+                        onDelete = vm::delete,
+                        deleting = deleting,
+                    )
+                }
+                composable<EditProductRoute> {
+                    val vm: EditProductViewModel = hiltViewModel()
+                    val entry by vm.entry.collectAsStateWithLifecycle()
+                    val saving by vm.saving.collectAsStateWithLifecycle()
+                    val errors by vm.errors.collectAsStateWithLifecycle()
+                    LaunchedEffect(vm) {
+                        vm.messages.collect { snackbarState.showSnackbar(it, duration = SnackbarDuration.Short) }
+                    }
+                    LaunchedEffect(vm) {
+                        vm.saved.collect {
+                            controller.popBackStack()
+                            snackbarState.showSnackbar("Изменения сохранены", duration = SnackbarDuration.Short)
+                        }
+                    }
+                    if (entry == null) {
+                        com.example.freshcook.presentation.common.Practice19Frame(
+                            "Изменить продукт",
+                            "Загрузка данных",
+                            darkTheme,
+                            themeViewModel::setDarkTheme,
+                            back,
+                            snackbarHost = snackbarHost,
+                        ) {
+                            item {
+                                com.example.freshcook.presentation.ui.components.FreshCookStatePanel(
+                                    com.example.freshcook.presentation.ui.components.FreshCookScreenState.LOADING,
+                                )
+                            }
+                        }
+                    } else {
+                        EditProductScreen(
+                            requireNotNull(entry),
+                            darkTheme,
+                            themeViewModel::setDarkTheme,
+                            back,
+                            vm::save,
+                            saving,
+                            errors,
+                            snackbarHost,
+                        )
+                    }
+                }
+                composable<AddProductRoute> {
+                    val vm: AddProductViewModel = hiltViewModel()
+                    val saving by vm.saving.collectAsStateWithLifecycle()
+                    val errors by vm.errors.collectAsStateWithLifecycle()
+                    LaunchedEffect(vm) {
+                        vm.messages.collect { snackbarState.showSnackbar(it, duration = SnackbarDuration.Short) }
+                    }
+                    LaunchedEffect(vm) {
+                        vm.saved.collect {
+                            controller.popBackStack()
+                            snackbarState.showSnackbar("Продукт сохранён")
+                        }
+                    }
+                    AddProductScreen(
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        goProfile,
+                        navigateTab,
+                        vm::save,
+                        saving,
+                        errors,
+                        snackbarHost,
+                        onScanClick = { controller.navigate(BarcodeScannerRoute) },
                     )
                 }
                 composable<RecipesRoute> {
-                    val viewModel: RecipesViewModel = hiltViewModel()
-                    val state by viewModel.uiState.collectAsStateWithLifecycle()
-                    LaunchedEffect(viewModel) { viewModel.reloadSaved() }
-                    LaunchedEffect(viewModel) {
-                        viewModel.messages.collect { message ->
-                            snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short)
-                        }
-                    }
+                    val vm: RecipesViewModel = hiltViewModel()
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.reloadSaved() }
+                    LaunchedEffect(vm) { vm.messages.collect { snackbarState.showSnackbar(it, duration = SnackbarDuration.Short) } }
                     RecipesScreen(
-                        state = state,
-                        darkTheme = darkTheme,
-                        onThemeChange = themeViewModel::setDarkTheme,
-                        onProfileClick = unavailableProfile,
-                        onTabSelected = navigateTab,
-                        onQueryChange = viewModel::onQueryChange,
-                        onSearch = viewModel::search,
-                        onOpenRecipe = { id -> navController.navigate(RecipeDetailsRoute(id)) },
+                        state,
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        goProfile,
+                        navigateTab,
+                        vm::onQueryChange,
+                        vm::search,
+                        { id -> controller.navigate(RecipeDetailsRoute(id)) },
                         snackbarHost = snackbarHost,
+                        onMyRecipes = { controller.navigate(MyRecipesRoute) },
                     )
                 }
-                composable<RecipeDetailsRoute> {
-                    val viewModel: RecipeDetailsViewModel = hiltViewModel()
-                    val state by viewModel.uiState.collectAsStateWithLifecycle()
-                    LaunchedEffect(viewModel) {
-                        viewModel.messages.collect { message ->
-                            snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short)
+                composable<RecipeDetailsRoute> { entry ->
+                    val id = entry.toRoute<RecipeDetailsRoute>().recipeId
+                    val vm: RecipeDetailsViewModel = hiltViewModel()
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    val deleting by vm.deleting.collectAsStateWithLifecycle()
+                    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.reload() }
+                    LaunchedEffect(vm) { vm.messages.collect { snackbarState.showSnackbar(it, duration = SnackbarDuration.Short) } }
+                    LaunchedEffect(vm) {
+                        vm.removed.collect {
+                            controller.navigate(MyRecipesRoute) {
+                                popUpTo<RecipesRoute> { inclusive = false }
+                                launchSingleTop = true
+                            }
+                            snackbarState.showSnackbar("Рецепт удалён", duration = SnackbarDuration.Short)
                         }
                     }
                     RecipeDetailsScreen(
-                        state = state,
-                        darkTheme = darkTheme,
-                        onThemeChange = themeViewModel::setDarkTheme,
-                        onProfileClick = unavailableProfile,
-                        onBack = { navController.popBackStack() },
-                        onTabSelected = navigateTab,
-                        onPortionsChange = viewModel::changePortions,
-                        onAddToPlan = viewModel::addToPlan,
-                        onRetry = viewModel::reload,
+                        state,
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        goProfile,
+                        back,
+                        navigateTab,
+                        vm::changePortions,
+                        vm::addToPlan,
+                        vm::reload,
                         snackbarHost = snackbarHost,
+                        onEdit = { controller.navigate(EditPersonalRecipeRoute(id)) },
+                        onDelete = vm::deletePersonalRecipe,
+                        deleting = deleting,
+                    )
+                }
+                composable<ProductCategoriesRoute> {
+                    val vm: ProductsViewModel = hiltViewModel()
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    ProductCategoriesScreen(
+                        state,
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        { categoryId ->
+                            controller.navigate(ProductCategoryRoute(categoryId)) {
+                                popUpTo<ProductCategoriesRoute> { inclusive = true }
+                            }
+                        },
+                        snackbarHost,
+                    )
+                }
+                composable<ProductCategoryRoute> { entry ->
+                    val categoryId = entry.toRoute<ProductCategoryRoute>().categoryId
+                    val vm: ProductsViewModel = hiltViewModel()
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    ProductsScreen(
+                        state,
+                        darkTheme,
+                        true,
+                        themeViewModel::setDarkTheme,
+                        {},
+                        back,
+                        vm::retry,
+                        goAddProduct,
+                        { id -> controller.navigate(ProductDetailsRoute(id)) },
+                        goProfile,
+                        navigateTab,
+                        snackbarHost = snackbarHost,
+                        selectedCategoryId = categoryId,
+                        onShowCategories = {
+                            controller.navigate(ProductCategoriesRoute) {
+                                popUpTo<AllProductsRoute> { inclusive = false }
+                            }
+                        },
+                        onCategoryClick = {},
+                    )
+                }
+                composable<MyRecipesRoute> {
+                    val vm: PersonalRecipesViewModel = hiltViewModel()
+                    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refresh() }
+                    val recipes by vm.recipes.collectAsStateWithLifecycle()
+                    val loading by vm.loading.collectAsStateWithLifecycle()
+                    val error by vm.error.collectAsStateWithLifecycle()
+                    MyRecipesScreen(
+                        recipes,
+                        loading,
+                        error,
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        { controller.navigate(RecipeDetailsRoute(it)) },
+                        { controller.navigate(AddPersonalRecipeRoute) },
+                        vm::refresh,
+                        snackbarHost,
+                    )
+                }
+                composable<AddPersonalRecipeRoute> {
+                    val vm: PersonalRecipesViewModel = hiltViewModel()
+                    val saving by vm.saving.collectAsStateWithLifecycle()
+                    val error by vm.error.collectAsStateWithLifecycle()
+                    LaunchedEffect(vm) {
+                        vm.saved.collect { recipe ->
+                            controller.navigate(RecipeDetailsRoute(recipe.id)) {
+                                popUpTo<AddPersonalRecipeRoute> { inclusive = true }
+                            }
+                            snackbarState.showSnackbar("Рецепт сохранён", duration = SnackbarDuration.Short)
+                        }
+                    }
+                    AddPersonalRecipeScreen(
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        vm::save,
+                        saving,
+                        error,
+                        snackbarHost,
+                    )
+                }
+                composable<EditPersonalRecipeRoute> { entry ->
+                    val id = entry.toRoute<EditPersonalRecipeRoute>().recipeId
+                    val vm: PersonalRecipesViewModel = hiltViewModel()
+                    val recipes by vm.recipes.collectAsStateWithLifecycle()
+                    val loading by vm.loading.collectAsStateWithLifecycle()
+                    val error by vm.error.collectAsStateWithLifecycle()
+                    val saving by vm.saving.collectAsStateWithLifecycle()
+                    LaunchedEffect(vm) {
+                        vm.saved.collect {
+                            controller.popBackStack()
+                            snackbarState.showSnackbar("Рецепт изменён", duration = SnackbarDuration.Short)
+                        }
+                    }
+                    val recipe = recipes.firstOrNull { it.id == id }
+                    if (recipe != null) {
+                        AddPersonalRecipeScreen(
+                            darkTheme,
+                            themeViewModel::setDarkTheme,
+                            back,
+                            vm::save,
+                            saving,
+                            error,
+                            snackbarHost,
+                            initialRecipe = recipe,
+                        )
+                    } else {
+                        com.example.freshcook.presentation.common.Practice19Frame(
+                            "Изменить рецепт",
+                            "Локальные данные",
+                            darkTheme,
+                            themeViewModel::setDarkTheme,
+                            back,
+                            snackbarHost = snackbarHost,
+                        ) {
+                            item {
+                                com.example.freshcook.presentation.ui.components.FreshCookStatePanel(
+                                    if (loading) {
+                                        com.example.freshcook.presentation.ui.components.FreshCookScreenState.LOADING
+                                    } else {
+                                        com.example.freshcook.presentation.ui.components.FreshCookScreenState.EMPTY
+                                    },
+                                    description = if (loading) "Загружаем рецепт" else "Рецепт не найден",
+                                )
+                            }
+                        }
+                    }
+                }
+                composable<BarcodeScannerRoute> {
+                    BarcodeScannerScreen(
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        { controller.navigate(BarcodeResultRoute(it)) },
+                        snackbarHost,
+                    )
+                }
+                composable<BarcodeResultRoute> {
+                    val vm: BarcodeResultViewModel = hiltViewModel()
+                    val state by vm.state.collectAsStateWithLifecycle()
+                    BarcodeResultScreen(
+                        vm.code,
+                        state,
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        vm::retry,
+                        { code, name -> controller.navigate(AddScannedProductRoute(code, name)) },
+                        snackbarHost,
+                    )
+                }
+                composable<AddScannedProductRoute> { entry ->
+                    val args = entry.toRoute<AddScannedProductRoute>()
+                    val vm: AddProductViewModel = hiltViewModel()
+                    val saving by vm.saving.collectAsStateWithLifecycle()
+                    val errors by vm.errors.collectAsStateWithLifecycle()
+                    LaunchedEffect(vm) {
+                        vm.messages.collect { snackbarState.showSnackbar(it, duration = SnackbarDuration.Short) }
+                    }
+                    LaunchedEffect(vm) {
+                        vm.saved.collect {
+                            controller.navigate(ProductsRoute) { popUpTo<ProductsRoute> { inclusive = false } }
+                            snackbarState.showSnackbar("Продукт сохранён", duration = SnackbarDuration.Short)
+                        }
+                    }
+                    AddProductScreen(
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        goProfile,
+                        navigateTab,
+                        vm::save,
+                        saving,
+                        errors,
+                        snackbarHost,
+                        initialGtin = args.gtin,
+                        initialName = args.productName,
+                        onScanClick = { controller.navigate(BarcodeScannerRoute) },
                     )
                 }
                 composable<ShoppingRoute> {
-                    val viewModel: ShoppingViewModel = hiltViewModel()
-                    val state by viewModel.uiState.collectAsStateWithLifecycle()
-                    LaunchedEffect(viewModel) {
-                        viewModel.messages.collect { message ->
-                            snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short)
-                        }
-                    }
+                    val vm: ShoppingViewModel = hiltViewModel()
+                    val state by vm.uiState.collectAsStateWithLifecycle()
+                    LaunchedEffect(vm) { vm.messages.collect { snackbarState.showSnackbar(it, duration = SnackbarDuration.Short) } }
                     ShoppingScreen(
-                        state = state,
-                        darkTheme = darkTheme,
-                        onThemeChange = themeViewModel::setDarkTheme,
-                        onProfileClick = unavailableProfile,
-                        onTabSelected = navigateTab,
-                        onAddManual = viewModel::addManual,
-                        onCheckedChange = viewModel::setChecked,
-                        onDelete = viewModel::delete,
-                        onRefreshGenerated = viewModel::refreshGenerated,
+                        state,
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        goProfile,
+                        navigateTab,
+                        vm::addManual,
+                        vm::setChecked,
+                        vm::delete,
+                        vm::refreshGenerated,
                         snackbarHost = snackbarHost,
+                    )
+                }
+                composable<CalendarRoute> {
+                    val vm: CalendarViewModel = hiltViewModel()
+                    val entries by vm.entries.collectAsStateWithLifecycle()
+                    CalendarScreen(
+                        entries,
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        goProfile,
+                        navigateTab,
+                        onPlanClick = { controller.navigate(MealPlanRoute) },
+                        snackbarHost = snackbarHost,
+                    )
+                }
+                composable<MealPlanRoute> {
+                    val vm: MealPlanViewModel = hiltViewModel()
+                    val items by vm.items.collectAsStateWithLifecycle()
+                    LaunchedEffect(vm) { vm.messages.collect { snackbarState.showSnackbar(it, duration = SnackbarDuration.Short) } }
+                    MealPlanScreen(
+                        items,
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        goProfile,
+                        navigateTab,
+                        { id -> controller.navigate(RecipeDetailsRoute(id)) },
+                        vm::removeRecipe,
+                        { controller.navigate(ShoppingRoute) },
+                        snackbarHost,
+                    )
+                }
+                composable<ProfileRoute> {
+                    ProfileScreen(
+                        user,
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        {
+                            accountViewModel.clearErrors()
+                            controller.navigate(LoginRoute)
+                        },
+                        {
+                            accountViewModel.clearErrors()
+                            controller.navigate(EditProfileRoute)
+                        },
+                        { controller.navigate(SettingsRoute) },
+                        { controller.navigate(SecurityRoute) },
+                        { controller.navigate(SyncOverviewRoute) },
+                        accountViewModel::logout,
+                        accountBusy,
+                        snackbarHost,
+                    )
+                }
+                composable<SyncOverviewRoute> {
+                    val vm: SyncOverviewViewModel = hiltViewModel()
+                    val stocks by vm.stocks.collectAsStateWithLifecycle()
+                    val recipes by vm.recipeCount.collectAsStateWithLifecycle()
+                    SyncOverviewScreen(
+                        stocks,
+                        recipes,
+                        user != null,
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        snackbarHost,
+                    )
+                }
+                composable<LoginRoute> {
+                    LoginScreen(
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        accountViewModel::login,
+                        {
+                            accountViewModel.clearErrors()
+                            controller.navigate(RegisterRoute)
+                        },
+                        {
+                            accountViewModel.clearErrors()
+                            controller.navigate(RecoverRoute)
+                        },
+                        accountBusy,
+                        accountErrors,
+                        snackbarHost,
+                    )
+                }
+                composable<RegisterRoute> {
+                    RegisterScreen(
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        accountViewModel::register,
+                        accountBusy,
+                        accountErrors,
+                        snackbarHost,
+                    )
+                }
+                composable<RecoverRoute> {
+                    RecoverScreen(
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        accountViewModel::recover,
+                        accountBusy,
+                        accountErrors,
+                        snackbarHost,
+                    )
+                }
+                composable<CheckEmailRoute> {
+                    CheckEmailScreen(
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        { controller.navigate(LoginRoute) },
+                        snackbarHost,
+                    )
+                }
+                composable<EditProfileRoute> {
+                    EditProfileScreen(
+                        user,
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        accountViewModel::updateName,
+                        accountBusy,
+                        accountErrors,
+                        snackbarHost,
+                    )
+                }
+                composable<SecurityRoute> {
+                    SecurityScreen(
+                        user,
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        accountViewModel::recover,
+                        accountViewModel::deleteAccount,
+                        accountBusy,
+                        snackbarHost,
+                    )
+                }
+                composable<SettingsRoute> {
+                    SettingsScreen(
+                        settings,
+                        darkTheme,
+                        themeViewModel::setDarkTheme,
+                        back,
+                        themeViewModel::setTheme,
+                        themeViewModel::setExpiryNotifications,
+                        snackbarHost,
                     )
                 }
             }
