@@ -19,6 +19,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 import javax.inject.Inject
 
@@ -31,6 +33,7 @@ class ShoppingViewModel
         private val generate: GenerateShoppingListUseCase,
         private val setChecked: SetShoppingItemCheckedUseCase,
     ) : ViewModel() {
+        private val mutations = Mutex()
         private val mutableState = MutableStateFlow(ShoppingUiState())
         val uiState: StateFlow<ShoppingUiState> = mutableState
         private val mutableMessages = MutableSharedFlow<String>(extraBufferCapacity = 1)
@@ -75,25 +78,20 @@ class ShoppingViewModel
             id: String,
             checked: Boolean,
         ) {
-            if (mutableState.value.busy) return
+            if (mutableState.value.busy || id in mutableState.value.pendingChecks) return
+            mutableState.update { it.copy(pendingChecks = it.pendingChecks + id) }
             viewModelScope.launch {
-                mutableState.update { it.copy(busy = true) }
                 try {
-                    when (val result = setChecked.invoke(id, checked)) {
-                        is DomainResult.Success -> {
-                            mutableState.update { it.copy(busy = false) }
-                        }
-
-                        is DomainResult.Failure -> {
-                            mutableState.update { it.copy(busy = false) }
-                            mutableMessages.emit(result.error.userMessage())
-                        }
+                    when (val result = mutations.withLock { setChecked.invoke(id, checked) }) {
+                        is DomainResult.Success -> Unit
+                        is DomainResult.Failure -> mutableMessages.emit(result.error.userMessage())
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
-                    mutableState.update { it.copy(busy = false) }
                     mutableMessages.emit("Не удалось отметить покупку")
+                } finally {
+                    mutableState.update { it.copy(pendingChecks = it.pendingChecks - id) }
                 }
             }
         }
@@ -104,10 +102,10 @@ class ShoppingViewModel
 
         private fun runAction(action: ManualShoppingAction) {
             if (mutableState.value.busy) return
+            mutableState.update { it.copy(busy = true) }
             viewModelScope.launch {
-                mutableState.update { it.copy(busy = true) }
                 try {
-                    when (val result = manage(action)) {
+                    when (val result = mutations.withLock { manage(action) }) {
                         is DomainResult.Success -> {
                             mutableState.update { it.copy(busy = false) }
                         }
@@ -128,10 +126,10 @@ class ShoppingViewModel
 
         fun refreshGenerated() {
             if (mutableState.value.busy) return
+            mutableState.update { it.copy(busy = true) }
             viewModelScope.launch {
-                mutableState.update { it.copy(busy = true) }
                 try {
-                    when (val result = generate()) {
+                    when (val result = mutations.withLock { generate() }) {
                         is DomainResult.Success -> {
                             mutableState.update { it.copy(busy = false) }
                             mutableMessages.emit("Список покупок обновлён из плана")

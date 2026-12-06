@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.dp
 import com.example.freshcook.domain.model.MeasurementUnit
 import com.example.freshcook.domain.model.ShoppingSource
 import com.example.freshcook.presentation.common.dismissKeyboardOnTap
-import com.example.freshcook.presentation.common.unitLabel
 import com.example.freshcook.presentation.ui.components.FreshCookBottomNavigation
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookDialog
@@ -104,11 +103,11 @@ fun ShoppingScreen(
                 items(generated, key = { "generated-${it.id}" }) { item ->
                     FreshCookShoppingItemRow(
                         name = item.name,
-                        quantityText = "${item.quantity.stripTrailingZeros().toPlainString()} ${item.unit.unitLabel()}",
+                        quantityText = formatShoppingQuantity(item),
                         checked = item.checked,
                         isManual = false,
                         onCheckedChange = { checked -> onCheckedChange(item.id, checked) },
-                        checkboxEnabled = !state.busy,
+                        checkboxEnabled = !state.busy && item.id !in state.pendingChecks,
                     )
                 }
                 item(key = "generated-caption") {
@@ -124,10 +123,10 @@ fun ShoppingScreen(
                 items(manual, key = { "manual-${it.id}" }) { item ->
                     FreshCookShoppingItemRow(
                         name = item.name,
-                        quantityText = "${item.quantity.stripTrailingZeros().toPlainString()} ${item.unit.unitLabel()}",
+                        quantityText = formatShoppingQuantity(item),
                         checked = item.checked,
                         isManual = true,
-                        checkboxEnabled = !state.busy,
+                        checkboxEnabled = !state.busy && item.id !in state.pendingChecks,
                         onCheckedChange = { checked -> onCheckedChange(item.id, checked) },
                         onDelete = { pendingDelete = item.id to item.name },
                     )

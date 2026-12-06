@@ -7,4 +7,5 @@ data class ShoppingUiState(
     val items: List<ShoppingItem> = emptyList(),
     val busy: Boolean = false,
     val error: String? = null,
+    val pendingChecks: Set<String> = emptySet(),
 )
