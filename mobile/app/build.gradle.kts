@@ -121,8 +121,14 @@ dependencies {
     implementation("io.coil-kt.coil3:coil-compose:3.3.0")
     implementation("io.coil-kt.coil3:coil-network-okhttp:3.3.0")
 
-    // Библиотека для работы с CameraX
-    implementation("androidx.camera:camera-core:1.4.0")
+    // Библиотеки для работы с CameraX
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    implementation(libs.mlkit)
+    implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.exifinterface)
 
     // Core Library Desugaring to support java.time on older Android versions
     coreLibraryDesugaring(libs.desugar.jdk.libs)

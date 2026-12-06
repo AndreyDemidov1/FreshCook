@@ -88,8 +88,14 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 # Coil
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 
-# CameraX / ML Kit
-mlkit = { group = "com.google.mlkit", name = "barcode-scanning", version = "17.2.0" }
+# Hardware / background work
+androidx-camera-core = { group = "androidx.camera", name = "camera-core", version = "1.4.0" }
+androidx-camera-camera2 = { group = "androidx.camera", name = "camera-camera2", version = "1.4.0" }
+androidx-camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version = "1.4.0" }
+androidx-camera-view = { group = "androidx.camera", name = "camera-view", version = "1.4.0" }
+mlkit = { group = "com.google.mlkit", name = "barcode-scanning", version = "17.3.0" }
+androidx-work-runtime = { group = "androidx.work", name = "work-runtime-ktx", version = "2.10.1" }
+androidx-exifinterface = { group = "androidx.exifinterface", name = "exifinterface", version = "1.3.7" }
 
 # Core Library Desugaring
 desugar-jdk-libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugarJdkLibs" }
