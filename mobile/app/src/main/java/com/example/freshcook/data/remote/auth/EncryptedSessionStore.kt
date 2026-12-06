@@ -26,6 +26,14 @@ data class StoredSession(
     val displayName: String,
 )
 
+interface SessionStore {
+    fun read(): StoredSession?
+
+    fun write(session: StoredSession)
+
+    fun clear()
+}
+
 /** Android Keystore (AES/GCM); в SharedPreferences записываются только IV и шифртекст. */
 @Singleton
 class EncryptedSessionStore
@@ -33,7 +41,7 @@ class EncryptedSessionStore
     constructor(
         @ApplicationContext context: Context,
         private val json: Json,
-    ) {
+    ) : SessionStore {
         private val prefs = context.getSharedPreferences("freshcook_secure_session", Context.MODE_PRIVATE)
         private val alias = "freshcook_session_aes_v1"
 
@@ -53,7 +61,7 @@ class EncryptedSessionStore
             return generator.generateKey()
         }
 
-        fun read(): StoredSession? {
+        override fun read(): StoredSession? {
             val encoded = prefs.getString("session", null) ?: return null
             return try {
                 val bytes = Base64.decode(encoded, Base64.NO_WRAP)
@@ -70,7 +78,7 @@ class EncryptedSessionStore
             }
         }
 
-        fun write(session: StoredSession) {
+        override fun write(session: StoredSession) {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.ENCRYPT_MODE, key())
             val payload = cipher.iv + cipher.doFinal(json.encodeToString(session).toByteArray(Charsets.UTF_8))
@@ -79,7 +87,7 @@ class EncryptedSessionStore
             }
         }
 
-        fun clear() {
+        override fun clear() {
             prefs.edit().remove("session").apply()
         }
     }

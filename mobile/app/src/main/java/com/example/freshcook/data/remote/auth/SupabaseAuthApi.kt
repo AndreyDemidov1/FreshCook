@@ -109,5 +109,7 @@ interface SupabaseAuthApi {
     suspend fun deleteAccount()
 
     @POST("auth/v1/logout")
-    suspend fun signOut()
+    suspend fun signOut(
+        @Query("scope") scope: String = "local",
+    )
 }

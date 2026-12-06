@@ -7,6 +7,8 @@ import com.example.freshcook.data.local.repository.RoomProductStockWriter
 import com.example.freshcook.data.local.repository.RoomRecipeRepository
 import com.example.freshcook.data.local.repository.RoomShoppingRepository
 import com.example.freshcook.data.local.repository.RoomStockRepository
+import com.example.freshcook.data.remote.auth.EncryptedSessionStore
+import com.example.freshcook.data.remote.auth.SessionStore
 import com.example.freshcook.data.remote.auth.SupabaseAuthRepository
 import com.example.freshcook.domain.repository.AuthRepository
 import com.example.freshcook.domain.repository.MealPlanRepository
@@ -25,6 +27,9 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryBindings {
+    @Binds @Singleton
+    abstract fun bindSessionStore(impl: EncryptedSessionStore): SessionStore
+
     @Binds @Singleton
     abstract fun bindAuthentication(impl: SupabaseAuthRepository): AuthRepository
 

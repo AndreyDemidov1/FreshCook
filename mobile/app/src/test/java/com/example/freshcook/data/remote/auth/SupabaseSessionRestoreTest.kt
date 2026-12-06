@@ -1,0 +1,123 @@
+package com.example.freshcook.data.remote.auth
+
+import com.example.freshcook.domain.common.DomainResult
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
+
+class SupabaseSessionRestoreTest {
+    private lateinit var server: MockWebServer
+    private lateinit var repository: SupabaseAuthRepository
+    private lateinit var store: FakeStore
+    private val token = InMemoryAccessTokenProvider()
+
+    @Before fun init() {
+        server = MockWebServer()
+        server.start()
+        store = FakeStore(StoredSession("old-jwt", "old-refresh", 1, "u1", "a@example.org", "Анна"))
+        val json = Json { ignoreUnknownKeys = true }
+        val client =
+            OkHttpClient
+                .Builder()
+                .addInterceptor(SupabaseAuthInterceptor("sb_publishable_test", token))
+                .build()
+        val api =
+            Retrofit
+                .Builder()
+                .baseUrl(server.url("/"))
+                .client(client)
+                .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+                .build()
+                .create(SupabaseAuthApi::class.java)
+        repository = SupabaseAuthRepository(api, store, token, json)
+    }
+
+    @After fun close() {
+        server.close()
+    }
+
+    @Test fun expiredSessionPersistsRotatedTokens() {
+        runBlocking {
+            enqueue(200, """{"access_token":"new-jwt","refresh_token":"new-refresh","expires_in":3600}""")
+            assertTrue(repository.restoreSession() is DomainResult.Success)
+            assertEquals("new-refresh", store.session?.refreshToken)
+            assertEquals("new-jwt", token.currentAccessToken())
+            assertEquals("u1", repository.currentUser.value?.id)
+            assertTrue(repository.restoreSession() is DomainResult.Success)
+            assertEquals(1, server.requestCount)
+        }
+    }
+
+    @Test fun temporaryFailurePreservesSessionAndAllowsRetry() {
+        runBlocking {
+            enqueue(503, "{}")
+            assertTrue(repository.restoreSession() is DomainResult.Failure)
+            assertEquals("old-refresh", store.session?.refreshToken)
+            assertNotNull(repository.currentUser.value)
+            assertNull(token.currentAccessToken())
+            enqueue(200, """{"access_token":"new-jwt","refresh_token":"new-refresh","expires_in":3600}""")
+            assertTrue(repository.restoreSession() is DomainResult.Success)
+            assertEquals("new-refresh", store.session?.refreshToken)
+        }
+    }
+
+    @Test fun revokedSessionRequiresNewLogin() {
+        runBlocking {
+            enqueue(400, """{"code":"refresh_token_not_found","message":"Invalid Refresh Token"}""")
+            assertTrue(repository.restoreSession() is DomainResult.Failure)
+            assertNull(store.session)
+            assertNull(repository.currentUser.value)
+            assertNull(token.currentAccessToken())
+        }
+    }
+
+    @Test fun logoutOnlyRevokesCurrentSession() {
+        runBlocking {
+            store.session = store.session?.copy(expiresAt = System.currentTimeMillis() / 1000 + 3600)
+            assertTrue(repository.restoreSession() is DomainResult.Success)
+            enqueue(204, "")
+            assertTrue(repository.signOut() is DomainResult.Success)
+            assertEquals("local", server.takeRequest().url.queryParameter("scope"))
+            assertNull(store.session)
+        }
+    }
+
+    private fun enqueue(
+        status: Int,
+        body: String,
+    ) {
+        server.enqueue(
+            MockResponse
+                .Builder()
+                .code(status)
+                .body(body)
+                .build(),
+        )
+    }
+
+    private class FakeStore(
+        var session: StoredSession?,
+    ) : SessionStore {
+        override fun read(): StoredSession? = session
+
+        override fun write(session: StoredSession) {
+            this.session = session
+        }
+
+        override fun clear() {
+            session = null
+        }
+    }
+}

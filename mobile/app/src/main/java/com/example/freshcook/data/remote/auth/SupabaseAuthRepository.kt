@@ -6,6 +6,7 @@ import com.example.freshcook.domain.model.AuthUser
 import com.example.freshcook.domain.repository.AuthRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
@@ -13,9 +14,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import retrofit2.HttpException
 import java.io.IOException
+import java.net.SocketTimeoutException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -24,7 +27,7 @@ class SupabaseAuthRepository
     @Inject
     constructor(
         private val api: SupabaseAuthApi,
-        private val storage: EncryptedSessionStore,
+        private val storage: SessionStore,
         private val tokenProvider: InMemoryAccessTokenProvider,
         private val json: Json,
     ) : AuthRepository {
@@ -34,18 +37,17 @@ class SupabaseAuthRepository
 
         override suspend fun restoreSession(): DomainResult<Unit> =
             mutex.withLock {
-                val session = withContext(Dispatchers.IO) { storage.read() } ?: return@withLock DomainResult.Success(Unit)
-                if (session.expiresAt > System.currentTimeMillis() / 1000 + 60) {
-                    tokenProvider.updateAccessToken(session.accessToken)
-                    mutableUser.value = session.user()
+                val session = withContext(Dispatchers.IO) { storage.read() }
+                if (session == null) {
+                    tokenProvider.updateAccessToken(null)
+                    mutableUser.value = null
                     return@withLock DomainResult.Success(Unit)
                 }
-                return@withLock call {
-                    val response = api.refresh(refresh = RefreshDto(session.refreshToken))
-                    val updated = sessionFromResponse(response, session.user())
-                    remember(updated)
-                    Unit
+                if (session.expiresAt > nowSeconds() + 60) {
+                    publish(session)
+                    return@withLock DomainResult.Success(Unit)
                 }
+                refreshStored(session)
             }
 
         override suspend fun refreshSession(): DomainResult<Unit> =
@@ -53,10 +55,37 @@ class SupabaseAuthRepository
                 val session =
                     withContext(Dispatchers.IO) { storage.read() }
                         ?: return@withLock DomainResult.Failure(DomainError.AuthenticationRequired)
-                call {
+                refreshStored(session)
+            }
+
+        // The server rotates refresh tokens. Finish saving the response even if the caller's
+        // screen is closed. The HTTP client already has a bounded call timeout.
+        private suspend fun refreshStored(session: StoredSession): DomainResult<Unit> =
+            withContext(NonCancellable) {
+                try {
                     val response = api.refresh(refresh = RefreshDto(session.refreshToken))
                     remember(sessionFromResponse(response, session.user()))
-                    Unit
+                    DomainResult.Success(Unit)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: HttpException) {
+                    val code = authErrorCode(error)
+                    if (code in revokedSessionCodes) {
+                        clearSession()
+                        DomainResult.Failure(DomainError.ExternalFailure("Сессия завершена. Войди в аккаунт снова"))
+                    } else {
+                        publish(session)
+                        DomainResult.Failure(httpFailure(error.code(), code, refreshing = true))
+                    }
+                } catch (_: SocketTimeoutException) {
+                    publish(session)
+                    DomainResult.Failure(DomainError.RequestTimeout)
+                } catch (_: IOException) {
+                    publish(session)
+                    DomainResult.Failure(DomainError.Offline)
+                } catch (_: Exception) {
+                    publish(session)
+                    DomainResult.Failure(DomainError.ExternalFailure("Не удалось обновить сессию. Повтори попытку"))
                 }
             }
 
@@ -103,11 +132,18 @@ class SupabaseAuthRepository
                 val current =
                     withContext(Dispatchers.IO) { storage.read() }
                         ?: return@withLock DomainResult.Failure(DomainError.AuthenticationRequired)
+                if (current.expiresAt <= nowSeconds() + 60) {
+                    val refreshed = refreshStored(current)
+                    if (refreshed is DomainResult.Failure) return@withLock refreshed
+                }
+                val active =
+                    withContext(Dispatchers.IO) { storage.read() }
+                        ?: return@withLock DomainResult.Failure(DomainError.AuthenticationRequired)
                 call {
                     val remote = api.updateUser(UpdateAccountDto(mapOf("display_name" to name)))
                     // Поддерживаем профиль PostgreSQL в согласованном состоянии с auth.users.
-                    api.updateProfileName("eq.${current.userId}", mapOf("display_name" to name))
-                    val updated = current.copy(displayName = remote.metadata["display_name"]?.jsonPrimitive?.contentOrNull ?: name)
+                    api.updateProfileName("eq.${active.userId}", mapOf("display_name" to name))
+                    val updated = active.copy(displayName = remote.metadata["display_name"]?.jsonPrimitive?.contentOrNull ?: name)
                     remember(updated)
                     updated.user()
                 }
@@ -115,7 +151,13 @@ class SupabaseAuthRepository
 
         override suspend fun deleteAccount(): DomainResult<Unit> =
             mutex.withLock {
-                if (mutableUser.value == null) return@withLock DomainResult.Failure(DomainError.AuthenticationRequired)
+                val session =
+                    withContext(Dispatchers.IO) { storage.read() }
+                        ?: return@withLock DomainResult.Failure(DomainError.AuthenticationRequired)
+                if (session.expiresAt <= nowSeconds() + 60) {
+                    val refreshed = refreshStored(session)
+                    if (refreshed is DomainResult.Failure) return@withLock refreshed
+                }
                 when (
                     val result =
                         call {
@@ -128,9 +170,7 @@ class SupabaseAuthRepository
                     }
 
                     is DomainResult.Success -> {
-                        withContext(Dispatchers.IO) { storage.clear() }
-                        tokenProvider.updateAccessToken(null)
-                        mutableUser.value = null
+                        clearSession()
                         DomainResult.Success(Unit)
                     }
                 }
@@ -146,9 +186,7 @@ class SupabaseAuthRepository
                 } catch (_: Exception) {
                     Unit
                 }
-                withContext(Dispatchers.IO) { storage.clear() }
-                tokenProvider.updateAccessToken(null)
-                mutableUser.value = null
+                clearSession()
                 DomainResult.Success(Unit)
             }
 
@@ -156,8 +194,65 @@ class SupabaseAuthRepository
 
         private suspend fun remember(session: StoredSession) {
             withContext(Dispatchers.IO) { storage.write(session) }
-            tokenProvider.updateAccessToken(session.accessToken)
+            publish(session)
+        }
+
+        // Keep the cached profile offline, but do not publish an already expired JWT.
+        private fun publish(session: StoredSession) {
+            tokenProvider.updateAccessToken(session.accessToken.takeIf { session.expiresAt > nowSeconds() })
             mutableUser.value = session.user()
+        }
+
+        private suspend fun clearSession() {
+            withContext(Dispatchers.IO) { storage.clear() }
+            tokenProvider.updateAccessToken(null)
+            mutableUser.value = null
+        }
+
+        private fun nowSeconds(): Long = System.currentTimeMillis() / 1000
+
+        private val revokedSessionCodes =
+            setOf(
+                "refresh_token_not_found",
+                "refresh_token_already_used",
+                "session_not_found",
+                "session_expired",
+                "user_not_found",
+                "user_banned",
+            )
+
+        private fun authErrorCode(error: HttpException): String? =
+            runCatching {
+                val body =
+                    error
+                        .response()
+                        ?.errorBody()
+                        ?.use { it.string() }
+                        .orEmpty()
+                val parsed = json.parseToJsonElement(body).jsonObject
+                (parsed["error_code"] ?: parsed["code"])
+                    ?.jsonPrimitive
+                    ?.contentOrNull
+                    ?.takeIf { it.matches(Regex("[a-z][a-z0-9_]{0,63}")) }
+            }.getOrNull()
+
+        private fun httpFailure(
+            status: Int,
+            code: String?,
+            refreshing: Boolean = false,
+        ): DomainError {
+            if (status == 429) return DomainError.RateLimited
+            val message =
+                when {
+                    code == "invalid_credentials" && !refreshing -> "Неверная почта или пароль"
+                    code == "email_not_confirmed" -> "Подтверди электронную почту перед входом"
+                    refreshing -> "Не удалось обновить сессию. Повтори попытку"
+                    status == 403 -> "Доступ запрещён"
+                    status == 422 -> "Данные не приняты сервером. Проверь поля"
+                    else -> "Ошибка авторизации"
+                }
+            val details = if (code == null) "$status" else "$status, $code"
+            return DomainError.ExternalFailure("$message ($details)")
         }
 
         private fun sessionFromResponse(
@@ -173,7 +268,7 @@ class SupabaseAuthRepository
             return StoredSession(
                 access,
                 refresh,
-                System.currentTimeMillis() / 1000 + response.expiresIn.coerceAtLeast(30),
+                nowSeconds() + response.expiresIn,
                 id,
                 email,
                 remote
@@ -191,29 +286,12 @@ class SupabaseAuthRepository
                 DomainResult.Success(block())
             } catch (cancelled: CancellationException) {
                 throw cancelled
+            } catch (_: SocketTimeoutException) {
+                DomainResult.Failure(DomainError.RequestTimeout)
             } catch (_: IOException) {
                 DomainResult.Failure(DomainError.Offline)
             } catch (error: HttpException) {
-                val status = error.code()
-                val reason =
-                    try {
-                        error
-                            .response()
-                            ?.errorBody()
-                            ?.string()
-                            ?.let { json.decodeFromString<AuthApiErrorDto>(it) }
-                    } catch (_: Exception) {
-                        null
-                    }
-                val message =
-                    when (status) {
-                        400, 401 -> "Неверные данные или истёк срок действия сессии"
-                        403 -> "Доступ запрещён. Проверь подтверждение электронной почты"
-                        422 -> "Данные не приняты сервером: ${reason?.message ?: reason?.msg ?: "проверь поля"}"
-                        429 -> "Слишком много попыток. Попробуй позже"
-                        else -> "Ошибка сервера авторизации ($status)"
-                    }
-                DomainResult.Failure(DomainError.ExternalFailure(message))
+                DomainResult.Failure(httpFailure(error.code(), authErrorCode(error)))
             } catch (_: Exception) {
                 DomainResult.Failure(DomainError.ExternalFailure("Не удалось обработать запрос авторизации"))
             }
