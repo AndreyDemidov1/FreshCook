@@ -22,6 +22,7 @@ class EditProductStockUseCase(
         withoutExpiry: Boolean,
         categoryId: String?,
         gtin: String = entry.product.gtin.orEmpty(),
+        customImageUri: String? = entry.product.customImageUri,
     ): DomainResult<Unit> {
         if (categoryId != null && BuiltInProductCategories.entries.none { it.id == categoryId }) {
             return DomainResult.Failure(DomainError.InvalidInput("category", "Выбери категорию"))
@@ -43,7 +44,7 @@ class EditProductStockUseCase(
                 is DomainResult.Failure -> return result
             }
         return writer.update(
-            entry.product.copy(name = valid.name, categoryId = categoryId, gtin = valid.gtin),
+            entry.product.copy(name = valid.name, categoryId = categoryId, gtin = valid.gtin, customImageUri = customImageUri),
             entry.batch.copy(
                 quantity = valid.quantity,
                 unit = valid.unit,

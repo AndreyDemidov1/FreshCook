@@ -38,7 +38,7 @@ class RoomProductStockWriter
                         } else {
                             product.copy(
                                 id = existing.id,
-                                customImageUri = existing.customImageUri ?: product.customImageUri,
+                                customImageUri = product.customImageUri ?: existing.customImageUri,
                                 imageUrl = product.imageUrl ?: existing.imageUrl,
                             )
                         }

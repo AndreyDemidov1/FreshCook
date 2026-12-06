@@ -32,6 +32,7 @@ fun FreshCookTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailingIcon: @Composable (() -> Unit)? = null,
     leadingIcon: @Composable (() -> Unit)? = null,
+    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,
     onImeAction: (() -> Unit)? = null,
 ) {
     val focusManager = LocalFocusManager.current
@@ -61,6 +62,7 @@ fun FreshCookTextField(
             isError = !error.isNullOrBlank(),
             enabled = enabled,
             singleLine = singleLine,
+            maxLines = maxLines,
             keyboardOptions = resolvedKeyboardOptions,
             keyboardActions =
                 KeyboardActions(

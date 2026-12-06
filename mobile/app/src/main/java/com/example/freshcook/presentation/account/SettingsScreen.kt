@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import com.example.freshcook.domain.model.AppThemeMode
 import com.example.freshcook.domain.model.UserSettings
 import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.ui.components.FreshCookButton
+import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
 
 @Composable
 fun SettingsScreen(
@@ -31,6 +33,7 @@ fun SettingsScreen(
     onExpiryNotifications: (Boolean) -> Unit,
     snackbarHost: @Composable () -> Unit,
 ) {
+    val notifications = rememberExpiryNotificationControls(settings.expiryNotificationsEnabled, onExpiryNotifications)
     Practice19Frame(
         title = "Настройки",
         subtitle = "Приложение под тебя",
@@ -71,21 +74,52 @@ fun SettingsScreen(
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text("Напоминания о сроках", style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                "Настройка сохраняется на устройстве",
+                                "Проверка сроков примерно раз в сутки",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Switch(checked = settings.expiryNotificationsEnabled, onCheckedChange = onExpiryNotifications)
+                        Switch(checked = notifications.checked, onCheckedChange = notifications.toggle)
                     }
                 }
             }
             item {
                 Text(
-                    "Фоновые уведомления появятся после подключения планировщика задач.",
+                    if (notifications.blocked) {
+                        "Разреши уведомления в системных настройках или включи переключатель."
+                    } else {
+                        "Напоминания за 3 дня до срока и о просроченных продуктах. " +
+                            "Android может отложить фоновую проверку."
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            if (notifications.blocked) {
+                item {
+                    FreshCookButton(
+                        "Настройки уведомлений",
+                        notifications.openSettings,
+                        Modifier.fillMaxWidth(),
+                        style = FreshCookButtonStyle.SECONDARY,
+                    )
+                }
+            }
+            if (notifications.checked) {
+                item {
+                    FreshCookButton(
+                        "Проверить сроки сейчас",
+                        notifications.checkNow,
+                        Modifier.fillMaxWidth(),
+                        isLoading = notifications.checking,
+                        style = FreshCookButtonStyle.SECONDARY,
+                    )
+                }
+                notifications.message?.let { message ->
+                    item {
+                        Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
             item { SettingsHeading("Продукты") }
             item { SettingsInfo("Единицы измерения", "Граммы, килограммы, миллилитры, литры и штуки") }

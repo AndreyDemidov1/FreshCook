@@ -5,21 +5,37 @@ import androidx.lifecycle.viewModelScope
 import com.example.freshcook.domain.common.DomainError
 import com.example.freshcook.domain.common.DomainResult
 import com.example.freshcook.domain.repository.AuthRepository
+import com.example.freshcook.domain.usecase.ObserveProfileAvatarUseCase
 import com.example.freshcook.domain.usecase.RegisterUseCase
 import com.example.freshcook.domain.usecase.ResetPasswordUseCase
+import com.example.freshcook.domain.usecase.SaveProfileAvatarUseCase
 import com.example.freshcook.domain.usecase.SignInUseCase
 import com.example.freshcook.domain.usecase.UpdateProfileNameUseCase
 import com.example.freshcook.presentation.common.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 enum class AccountEvent { SIGNED_IN, NEEDS_CONFIRMATION, RECOVERY_SENT, PROFILE_UPDATED, SIGNED_OUT, ACCOUNT_DELETED }
 
+data class ProfileAvatarState(
+    val userId: String,
+    val imageUri: String?,
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AccountViewModel
     @Inject
@@ -29,8 +45,21 @@ class AccountViewModel
         private val registerUseCase: RegisterUseCase,
         private val resetUseCase: ResetPasswordUseCase,
         private val updateNameUseCase: UpdateProfileNameUseCase,
+        observeProfileAvatar: ObserveProfileAvatarUseCase,
+        private val saveProfileAvatar: SaveProfileAvatarUseCase,
     ) : ViewModel() {
         val user = repository.currentUser
+        val avatar: StateFlow<ProfileAvatarState?> =
+            user
+                .map { it?.id }
+                .distinctUntilChanged()
+                .flatMapLatest { id ->
+                    if (id == null) {
+                        flowOf<ProfileAvatarState?>(null)
+                    } else {
+                        observeProfileAvatar(id).map { ProfileAvatarState(id, it) }
+                    }
+                }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
         val busy = MutableStateFlow(false)
         val fieldErrors = MutableStateFlow<Map<String, String>>(emptyMap())
         private val messagesFlow = MutableSharedFlow<String>(extraBufferCapacity = 1)
@@ -91,6 +120,28 @@ class AccountViewModel
         fun recover(email: String) = runAction(AccountEvent.RECOVERY_SENT) { resetUseCase(email) }
 
         fun updateName(name: String) = runAction(AccountEvent.PROFILE_UPDATED) { updateNameUseCase(name) }
+
+        fun updateAvatar(
+            userId: String,
+            imageUri: String?,
+        ) {
+            if (busy.value || user.value?.id != userId) return
+            busy.value = true
+            viewModelScope.launch {
+                try {
+                    when (val result = saveProfileAvatar(userId, imageUri)) {
+                        is DomainResult.Success -> messagesFlow.emit("Фотография профиля сохранена")
+                        is DomainResult.Failure -> messagesFlow.emit(result.error.userMessage())
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    messagesFlow.emit("Не удалось сохранить фотографию профиля")
+                } finally {
+                    busy.value = false
+                }
+            }
+        }
 
         fun logout() = runAction(AccountEvent.SIGNED_OUT) { repository.signOut() }
 

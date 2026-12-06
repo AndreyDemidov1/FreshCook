@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 import com.example.freshcook.presentation.common.russianPlural
@@ -92,8 +93,7 @@ fun FreshCookRecipeCard(
                             },
                         contentDescription = name,
                         modifier = Modifier.size(56.dp),
-                        // Вся фотография помещается в миниатюре без обрезки.
-                        // contentScale = ContentScale.Fit,
+                        contentScale = ContentScale.Fit,
                     )
                 }
             }
@@ -105,6 +105,8 @@ fun FreshCookRecipeCard(
                     text = name,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = details,

@@ -33,6 +33,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookBannerStyle
 import com.example.freshcook.presentation.ui.components.FreshCookBottomNavigation
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookCatalogImage
+import com.example.freshcook.presentation.ui.components.FreshCookDetailImageScale
 import com.example.freshcook.presentation.ui.components.FreshCookDialog
 import com.example.freshcook.presentation.ui.components.FreshCookInfoBanner
 import com.example.freshcook.presentation.ui.components.FreshCookPortionStepper
@@ -152,8 +153,11 @@ fun RecipeDetailsScreen(
                             FreshCookCatalogImage(
                                 imageUrl = state.recipe.imageUrl,
                                 contentDescription = state.recipe.title,
-                                modifier = Modifier.fillMaxWidth().height(170.dp),
+                                modifier = Modifier.fillMaxWidth().height(200.dp),
+                                contentScale = FreshCookDetailImageScale,
+                                imagePadding = 8.dp,
                                 placeholderTint = MaterialTheme.colorScheme.primary,
+                                allowFullscreen = true,
                             )
                         }
                     }

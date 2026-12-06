@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,6 +33,7 @@ fun FreshCookProfileCard(
     email: String?,
     state: FreshCookProfileState,
     modifier: Modifier = Modifier,
+    avatarUri: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val content: @Composable () -> Unit = {
@@ -40,12 +42,22 @@ fun FreshCookProfileCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            FreshCookIconTile(
-                iconRes = R.drawable.ic_user_big,
-                size = 62.dp,
-                iconSize = 36.dp,
-                backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
-            )
+            if (avatarUri.isNullOrBlank()) {
+                FreshCookIconTile(
+                    iconRes = R.drawable.ic_user_big,
+                    size = 62.dp,
+                    iconSize = 36.dp,
+                    backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
+                )
+            } else {
+                FreshCookCatalogImage(
+                    imageUrl = avatarUri,
+                    contentDescription = "Фотография профиля",
+                    modifier = Modifier.size(62.dp),
+                    placeholderRes = R.drawable.ic_user_big,
+                    allowFullscreen = true,
+                )
+            }
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp),

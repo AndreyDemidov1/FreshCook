@@ -49,7 +49,7 @@ private fun SettingsPreview() {
 @Composable
 private fun AddProductPreview() {
     FreshCookTheme(darkTheme = false) {
-        AddProductScreen(false, {}, {}, {}, {}, { _, _, _, _, _, _, _, _ -> }, false, emptyMap(), {})
+        AddProductScreen(false, {}, {}, {}, {}, { _, _, _, _, _, _, _, _, _ -> }, false, emptyMap(), {})
     }
 }
 

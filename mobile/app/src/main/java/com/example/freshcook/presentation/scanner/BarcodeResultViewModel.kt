@@ -26,6 +26,7 @@ sealed interface BarcodeLookupState {
 
     data class Unavailable(
         val explanation: String,
+        val notFound: Boolean = false,
     ) : BarcodeLookupState
 }
 
@@ -75,9 +76,12 @@ class BarcodeResultViewModel
                                             "Сервер отклонил сессию для поиска товара. " +
                                                 "Выйди и войди снова. Если ошибка повторится — проверь функцию products-lookup"
                                         }
+                                    } else if (result.error is DomainError.NotFound) {
+                                        "В каталоге нет товара с этим штрихкодом. Можно добавить его вручную."
                                     } else {
                                         result.error.userMessage()
                                     },
+                                    notFound = result.error is DomainError.NotFound,
                                 )
                             }
                         }

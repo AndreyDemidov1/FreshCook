@@ -8,6 +8,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -19,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import com.example.freshcook.domain.model.BuiltInProductCategories
 import com.example.freshcook.domain.model.MeasurementUnit
 import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.media.PhotoEditorField
+import com.example.freshcook.presentation.media.rememberPhotoEditor
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookTab
 import com.example.freshcook.presentation.ui.components.FreshCookTextField
@@ -31,15 +34,24 @@ fun AddProductScreen(
     onBack: () -> Unit,
     onProfileClick: () -> Unit,
     onTabSelected: (FreshCookTab) -> Unit,
-    onSave: (String, String, MeasurementUnit, String, String, String, Boolean, String?) -> Unit,
+    onSave: (String, String, MeasurementUnit, String, String, String, Boolean, String?, String?) -> Unit,
     saving: Boolean,
     errors: Map<String, String>,
     snackbarHost: @Composable () -> Unit,
     initialGtin: String = "",
     initialName: String = "",
     onScanClick: () -> Unit = {},
+    catalogImage: String? = null,
 ) {
-    var name by rememberSaveable(initialName) { mutableStateOf(initialName) }
+    val photo = rememberPhotoEditor("new-product", null)
+    var name by rememberSaveable { mutableStateOf(initialName) }
+    var lastScannedName by rememberSaveable { mutableStateOf(initialName) }
+    LaunchedEffect(initialName) {
+        if (initialName != lastScannedName) {
+            if (initialName.isNotBlank()) name = initialName
+            lastScannedName = initialName
+        }
+    }
     var quantity by rememberSaveable { mutableStateOf("1") }
     var unitLabel by rememberSaveable { mutableStateOf("шт.") }
     var storageLabel by rememberSaveable { mutableStateOf("Холодильник") }
@@ -66,6 +78,7 @@ fun AddProductScreen(
         onProfileClick = onProfileClick,
         snackbarHost = snackbarHost,
         content = {
+            item { PhotoEditorField(photo, fallbackImage = catalogImage, enabled = !saving) }
             item {
                 FreshCookTextField(
                     name,
@@ -73,6 +86,8 @@ fun AddProductScreen(
                     "Название продукта",
                     placeholder = "Например, молоко",
                     error = errors["name"],
+                    singleLine = false,
+                    maxLines = 4,
                 )
             }
             item {
@@ -129,9 +144,10 @@ fun AddProductScreen(
             }
             item {
                 FreshCookButton(
-                    "Ввести штрихкод",
+                    "Сканировать или ввести штрихкод",
                     onScanClick,
                     Modifier.fillMaxWidth(),
+                    enabled = !saving && !photo.busy,
                     style = com.example.freshcook.presentation.ui.components.FreshCookButtonStyle.SECONDARY,
                 )
             }
@@ -153,8 +169,9 @@ fun AddProductScreen(
                         initialGtin,
                         withoutExpiry,
                         BuiltInProductCategories.entries.firstOrNull { it.name == categoryLabel }?.id,
+                        photo.imageUri,
                     )
-                }, Modifier.fillMaxWidth(), isLoading = saving)
+                }, Modifier.fillMaxWidth(), enabled = !photo.busy, isLoading = saving)
             }
         },
     )

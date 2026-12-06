@@ -2,8 +2,11 @@ package com.example.freshcook.presentation.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -11,15 +14,34 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.ScaleFactor
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
+import coil3.compose.SubcomposeAsyncImageContent
 import com.example.freshcook.R
+
+/** Показывает всё фото, ограничивая увеличение маленьких оригиналов. */
+object FreshCookDetailImageScale : ContentScale {
+    override fun computeScaleFactor(
+        srcSize: Size,
+        dstSize: Size,
+    ): ScaleFactor {
+        val fit = ContentScale.Fit.computeScaleFactor(srcSize, dstSize)
+        return ScaleFactor(fit.scaleX.coerceAtMost(1.5f), fit.scaleY.coerceAtMost(1.5f))
+    }
+}
 
 @Composable
 fun FreshCookCatalogImage(
@@ -30,15 +52,32 @@ fun FreshCookCatalogImage(
     @DrawableRes imageRes: Int? = null,
     contentScale: ContentScale = ContentScale.Crop,
     placeholderTint: Color? = null,
+    imagePadding: Dp = 0.dp,
+    allowFullscreen: Boolean = false,
 ) {
+    var showFullscreen by rememberSaveable(imageUrl) { mutableStateOf(false) }
     val imageModifier = modifier.clip(RoundedCornerShape(12.dp))
     when {
         !imageUrl.isNullOrBlank() -> {
             SubcomposeAsyncImage(
                 model = imageUrl,
                 contentDescription = contentDescription,
-                modifier = imageModifier,
+                modifier = imageModifier.background(MaterialTheme.colorScheme.surface),
                 contentScale = contentScale,
+                success = {
+                    SubcomposeAsyncImageContent(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .then(
+                                    if (allowFullscreen) {
+                                        Modifier.clickable(onClickLabel = "Открыть фотографию") { showFullscreen = true }
+                                    } else {
+                                        Modifier
+                                    },
+                                ).padding(imagePadding),
+                    )
+                },
                 loading = {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator(
@@ -67,7 +106,7 @@ fun FreshCookCatalogImage(
                 Image(
                     painter = painterResource(imageRes),
                     contentDescription = contentDescription,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().padding(imagePadding),
                     contentScale = contentScale,
                 )
             }
@@ -81,6 +120,9 @@ fun FreshCookCatalogImage(
                 iconTint = placeholderTint,
             )
         }
+    }
+    if (showFullscreen && allowFullscreen && !imageUrl.isNullOrBlank()) {
+        FreshCookPhotoViewer(imageUrl, contentDescription, onDismiss = { showFullscreen = false })
     }
 }
 

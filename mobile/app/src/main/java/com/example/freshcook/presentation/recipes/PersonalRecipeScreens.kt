@@ -10,9 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -21,10 +23,14 @@ import com.example.freshcook.domain.model.Recipe
 import com.example.freshcook.domain.usecase.PersonalRecipeIngredientInput
 import com.example.freshcook.domain.usecase.PersonalRecipeInput
 import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.media.PhotoEditorField
+import com.example.freshcook.presentation.media.rememberPhotoEditor
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
+import com.example.freshcook.presentation.ui.components.FreshCookDialog
 import com.example.freshcook.presentation.ui.components.FreshCookIngredientInputRow
 import com.example.freshcook.presentation.ui.components.FreshCookPersonalRecipeRow
+import com.example.freshcook.presentation.ui.components.FreshCookRemoveFieldAction
 import com.example.freshcook.presentation.ui.components.FreshCookScreenState
 import com.example.freshcook.presentation.ui.components.FreshCookStatePanel
 import com.example.freshcook.presentation.ui.components.FreshCookTab
@@ -42,6 +48,7 @@ fun MyRecipesScreen(
     onAddRecipe: () -> Unit,
     onRetry: () -> Unit,
     snackbarHost: @Composable () -> Unit,
+    onTabSelected: (FreshCookTab) -> Unit,
 ) {
     Practice19Frame(
         "Мои рецепты",
@@ -50,6 +57,7 @@ fun MyRecipesScreen(
         onThemeChange,
         onBack,
         selectedTab = FreshCookTab.RECIPES,
+        onTabSelected = onTabSelected,
         snackbarHost = snackbarHost,
         content = {
             when {
@@ -102,12 +110,20 @@ fun AddPersonalRecipeScreen(
     snackbarHost: @Composable () -> Unit,
     initialRecipe: Recipe? = null,
 ) {
+    val photo = rememberPhotoEditor(initialRecipe?.id.orEmpty(), initialRecipe?.imageUrl)
     var title by rememberSaveable(initialRecipe?.id) { mutableStateOf(initialRecipe?.title.orEmpty()) }
     var servings by rememberSaveable(initialRecipe?.id) {
         mutableStateOf(initialRecipe?.baseServings?.toString() ?: "1")
     }
     val ingredients =
-        remember(initialRecipe?.id) {
+        rememberSaveable(
+            initialRecipe?.id,
+            saver =
+                listSaver<SnapshotStateList<IngredientField>, String>(
+                    save = { list -> list.flatMap { listOf(it.name, it.quantity, it.unit) } },
+                    restore = { values -> values.chunked(3).map { IngredientField(it[0], it[1], it[2]) }.toMutableStateList() },
+                ),
+        ) {
             mutableStateListOf<IngredientField>().apply {
                 val source = initialRecipe?.ingredients.orEmpty()
                 if (source.isEmpty()) {
@@ -133,9 +149,40 @@ fun AddPersonalRecipeScreen(
             }
         }
     val steps =
-        remember(initialRecipe?.id) {
+        rememberSaveable(
+            initialRecipe?.id,
+            saver = listSaver<SnapshotStateList<String>, String>(save = { it.toList() }, restore = { it.toMutableStateList() }),
+        ) {
             mutableStateListOf<String>().apply { addAll(initialRecipe?.steps.orEmpty().ifEmpty { listOf("") }) }
         }
+    var pendingIngredient by rememberSaveable(initialRecipe?.id) { mutableStateOf<Int?>(null) }
+    var pendingStep by rememberSaveable(initialRecipe?.id) { mutableStateOf<Int?>(null) }
+    pendingIngredient?.let { index ->
+        FreshCookDialog(
+            title = "Удалить ингредиент?",
+            confirmText = "Удалить",
+            onDismiss = { pendingIngredient = null },
+            onConfirm = {
+                if (ingredients.size > 1 && index in ingredients.indices) ingredients.removeAt(index)
+                pendingIngredient = null
+            },
+        ) {
+            Text("Ингредиент будет удалён из формы рецепта.")
+        }
+    }
+    pendingStep?.let { index ->
+        FreshCookDialog(
+            title = "Удалить шаг?",
+            confirmText = "Удалить",
+            onDismiss = { pendingStep = null },
+            onConfirm = {
+                if (steps.size > 1 && index in steps.indices) steps.removeAt(index)
+                pendingStep = null
+            },
+        ) {
+            Text("Шаг приготовления будет удалён из формы рецепта.")
+        }
+    }
     val units =
         mapOf(
             "шт." to MeasurementUnit.PIECE,
@@ -153,6 +200,7 @@ fun AddPersonalRecipeScreen(
         selectedTab = FreshCookTab.RECIPES,
         snackbarHost = snackbarHost,
         content = {
+            item { PhotoEditorField(photo, enabled = !saving) }
             item { FreshCookTextField(title, { title = it }, "Название рецепта", placeholder = "Например, овощной салат") }
             item { FreshCookTextField(servings, { servings = it }, "Количество порций") }
             item {
@@ -169,10 +217,7 @@ fun AddPersonalRecipeScreen(
                     onUnitChange = { ingredients[index] = item.copy(unit = it) },
                     onRemove =
                         if (ingredients.size > 1) {
-                            {
-                                ingredients.removeAt(index)
-                                Unit
-                            }
+                            { pendingIngredient = index }
                         } else {
                             null
                         },
@@ -200,12 +245,7 @@ fun AddPersonalRecipeScreen(
                         singleLine = false,
                     )
                     if (steps.size > 1) {
-                        FreshCookButton(
-                            "Удалить шаг",
-                            { steps.removeAt(index) },
-                            Modifier.fillMaxWidth(),
-                            style = FreshCookButtonStyle.SECONDARY,
-                        )
+                        FreshCookRemoveFieldAction("Удалить шаг", { pendingStep = index })
                     }
                 }
             }
@@ -236,12 +276,13 @@ fun AddPersonalRecipeScreen(
                                         PersonalRecipeIngredientInput(it.name, it.quantity, units.getValue(it.unit))
                                     },
                                 steps = steps.toList(),
-                                imageUri = initialRecipe?.imageUrl,
+                                imageUri = photo.imageUri,
                                 recipeId = initialRecipe?.id,
                             ),
                         )
                     },
                     modifier = Modifier.fillMaxWidth(),
+                    enabled = !photo.busy,
                     isLoading = saving,
                 )
             }

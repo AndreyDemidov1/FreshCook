@@ -1,6 +1,7 @@
 package com.example.freshcook.presentation.scanner
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -10,12 +11,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import com.example.freshcook.domain.common.gtinValidationError
 import com.example.freshcook.domain.common.isValidGtin
 import com.example.freshcook.presentation.common.Practice19Frame
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
+import com.example.freshcook.presentation.ui.components.FreshCookCatalogImage
 import com.example.freshcook.presentation.ui.components.FreshCookScreenState
 import com.example.freshcook.presentation.ui.components.FreshCookStatePanel
 import com.example.freshcook.presentation.ui.components.FreshCookTextField
@@ -29,7 +33,17 @@ fun BarcodeScannerScreen(
     snackbarHost: @Composable () -> Unit,
 ) {
     var manualCode by rememberSaveable { mutableStateOf("") }
+    var showCamera by rememberSaveable { mutableStateOf(false) }
     val code = manualCode.trim()
+    if (showCamera) {
+        CameraScannerDialog(
+            onDismiss = { showCamera = false },
+            onCode = {
+                manualCode = it
+                showCamera = false
+            },
+        )
+    }
 
     Practice19Frame(
         "Штрихкод товара",
@@ -40,8 +54,9 @@ fun BarcodeScannerScreen(
         snackbarHost = snackbarHost,
         content = {
             item {
+                FreshCookButton("Сканировать камерой", { showCamera = true }, Modifier.fillMaxWidth())
                 Text(
-                    "Пока штрихкод можно ввести вручную. Сканирование камерой добавим позже.",
+                    "Или введи штрихкод вручную",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -84,7 +99,7 @@ fun BarcodeResultScreen(
     onThemeChange: (Boolean) -> Unit,
     onBack: () -> Unit,
     onRetry: () -> Unit,
-    onAddProduct: (String, String) -> Unit,
+    onAddProduct: (String, String, String?) -> Unit,
     snackbarHost: @Composable () -> Unit,
 ) {
     Practice19Frame(
@@ -101,26 +116,42 @@ fun BarcodeResultScreen(
                 }
 
                 is BarcodeLookupState.Found -> {
+                    item {
+                        FreshCookCatalogImage(
+                            imageUrl = state.product.customImageUri ?: state.product.imageUrl,
+                            contentDescription = state.product.name,
+                            modifier = Modifier.fillMaxWidth().height(170.dp),
+                            contentScale = ContentScale.Inside,
+                            placeholderTint = MaterialTheme.colorScheme.primary,
+                            allowFullscreen = true,
+                        )
+                    }
                     item { Text(state.product.name, style = MaterialTheme.typography.titleLarge) }
                     item { Text("Проверь данные и добавь количество в свои запасы") }
                     item {
                         FreshCookButton(
                             "Добавить в запасы",
-                            { onAddProduct(code, state.product.name) },
+                            { onAddProduct(code, state.product.name, state.product.customImageUri ?: state.product.imageUrl) },
                             Modifier.fillMaxWidth(),
                         )
                     }
                 }
 
                 is BarcodeLookupState.Unavailable -> {
-                    item { FreshCookStatePanel(FreshCookScreenState.ERROR, description = state.explanation) }
                     item {
-                        FreshCookButton("Повторить поиск", onRetry, Modifier.fillMaxWidth())
+                        FreshCookStatePanel(
+                            FreshCookScreenState.ERROR,
+                            title = if (state.notFound) "Товар не найден" else "Не удалось выполнить поиск",
+                            description = state.explanation,
+                        )
+                    }
+                    if (!state.notFound) {
+                        item { FreshCookButton("Повторить поиск", onRetry, Modifier.fillMaxWidth()) }
                     }
                     item {
                         FreshCookButton(
                             "Добавить вручную",
-                            { onAddProduct(code, "") },
+                            { onAddProduct(code, "", null) },
                             Modifier.fillMaxWidth(),
                             style = FreshCookButtonStyle.SECONDARY,
                         )

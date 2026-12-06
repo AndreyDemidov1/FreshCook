@@ -4,6 +4,7 @@ import com.example.freshcook.domain.repository.AuthRepository
 import com.example.freshcook.domain.repository.MealPlanRepository
 import com.example.freshcook.domain.repository.ProductRepository
 import com.example.freshcook.domain.repository.ProductStockWriter
+import com.example.freshcook.domain.repository.ProfileAvatarRepository
 import com.example.freshcook.domain.repository.RecipeRepository
 import com.example.freshcook.domain.repository.SettingsRepository
 import com.example.freshcook.domain.repository.ShoppingRepository
@@ -15,18 +16,21 @@ import com.example.freshcook.domain.usecase.DeletePersonalRecipeUseCase
 import com.example.freshcook.domain.usecase.DeleteProductStockUseCase
 import com.example.freshcook.domain.usecase.EditProductStockUseCase
 import com.example.freshcook.domain.usecase.GenerateShoppingListUseCase
+import com.example.freshcook.domain.usecase.GetExpiringProductsUseCase
 import com.example.freshcook.domain.usecase.GetPlannedPortionsUseCase
 import com.example.freshcook.domain.usecase.GetRecipeDetailsUseCase
 import com.example.freshcook.domain.usecase.GetSavedRecipesUseCase
 import com.example.freshcook.domain.usecase.LookupProductUseCase
 import com.example.freshcook.domain.usecase.ManageManualShoppingItemUseCase
 import com.example.freshcook.domain.usecase.ObserveMealPlanUseCase
+import com.example.freshcook.domain.usecase.ObserveProfileAvatarUseCase
 import com.example.freshcook.domain.usecase.ObserveShoppingItemsUseCase
 import com.example.freshcook.domain.usecase.ObserveStockEntriesUseCase
 import com.example.freshcook.domain.usecase.ObserveUserSettingsUseCase
 import com.example.freshcook.domain.usecase.RegisterUseCase
 import com.example.freshcook.domain.usecase.RemoveFromMealPlanUseCase
 import com.example.freshcook.domain.usecase.ResetPasswordUseCase
+import com.example.freshcook.domain.usecase.SaveProfileAvatarUseCase
 import com.example.freshcook.domain.usecase.SearchRecipesUseCase
 import com.example.freshcook.domain.usecase.SelectRecipeUseCase
 import com.example.freshcook.domain.usecase.SetExpiryNotificationsUseCase
@@ -56,6 +60,10 @@ object PresentationUseCasesModule {
     ) = EditProductStockUseCase(writer, validator)
 
     @Provides fun provideDeleteProductStock(writer: ProductStockWriter) = DeleteProductStockUseCase(writer)
+
+    @Provides fun provideObserveProfileAvatar(repository: ProfileAvatarRepository) = ObserveProfileAvatarUseCase(repository)
+
+    @Provides fun provideSaveProfileAvatar(repository: ProfileAvatarRepository) = SaveProfileAvatarUseCase(repository)
 
     @Provides fun provideAuthValidator() = ValidateAuthUseCase()
 
@@ -91,6 +99,8 @@ object PresentationUseCasesModule {
     @Provides fun provideGetPlannedPortions(repository: MealPlanRepository) = GetPlannedPortionsUseCase(repository)
 
     @Provides fun provideRemoveFromPlan(repository: MealPlanRepository) = RemoveFromMealPlanUseCase(repository)
+
+    @Provides fun provideExpiringProducts(repository: StockRepository) = GetExpiringProductsUseCase(repository)
 
     @Provides fun provideNotifications(repository: SettingsRepository) = SetExpiryNotificationsUseCase(repository)
 

@@ -28,6 +28,7 @@ import com.example.freshcook.domain.model.BuiltInProductCategories
 import com.example.freshcook.presentation.common.Practice19Frame
 import com.example.freshcook.presentation.common.unitLabel
 import com.example.freshcook.presentation.ui.components.FreshCookCatalogImage
+import com.example.freshcook.presentation.ui.components.FreshCookDetailImageScale
 import com.example.freshcook.presentation.ui.components.FreshCookDialog
 import com.example.freshcook.presentation.ui.components.FreshCookScreenState
 import com.example.freshcook.presentation.ui.components.FreshCookStatePanel
@@ -120,8 +121,11 @@ fun ProductDetailsScreen(
                             FreshCookCatalogImage(
                                 imageUrl = entry.product.customImageUri ?: entry.product.imageUrl,
                                 contentDescription = entry.product.name,
-                                modifier = Modifier.fillMaxWidth().height(170.dp),
+                                modifier = Modifier.fillMaxWidth().height(200.dp),
+                                contentScale = FreshCookDetailImageScale,
+                                imagePadding = 8.dp,
                                 placeholderTint = MaterialTheme.colorScheme.primary,
+                                allowFullscreen = true,
                             )
                         }
                     }

@@ -52,6 +52,7 @@ class EditProductViewModel
             withoutExpiry: Boolean,
             categoryId: String?,
             gtin: String,
+            customImageUri: String?,
         ) {
             val current: StockEntry = entry.value ?: return
             if (saving.value) return
@@ -59,7 +60,21 @@ class EditProductViewModel
                 saving.value = true
                 errors.value = emptyMap()
                 try {
-                    when (val result = edit(current, name, quantity, unit, storage, expiry, withoutExpiry, categoryId, gtin)) {
+                    when (
+                        val result =
+                            edit(
+                                current,
+                                name,
+                                quantity,
+                                unit,
+                                storage,
+                                expiry,
+                                withoutExpiry,
+                                categoryId,
+                                gtin,
+                                customImageUri,
+                            )
+                    ) {
                         is DomainResult.Success -> {
                             savedFlow.emit(Unit)
                         }

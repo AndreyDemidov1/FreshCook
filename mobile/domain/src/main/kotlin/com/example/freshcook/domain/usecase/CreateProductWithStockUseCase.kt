@@ -22,6 +22,7 @@ class CreateProductWithStockUseCase(
         gtin: String = "",
         confirmedWithoutExpiry: Boolean = false,
         categoryId: String? = null,
+        customImageUri: String? = null,
     ): DomainResult<Unit> {
         val input =
             when (val result = validate(name, quantity, unit, storage, expiry, gtin, confirmedWithoutExpiry)) {
@@ -31,7 +32,14 @@ class CreateProductWithStockUseCase(
         if (categoryId != null && BuiltInProductCategories.entries.none { it.id == categoryId }) {
             return DomainResult.Failure(DomainError.InvalidInput("category", "Выбери категорию продукта"))
         }
-        val product = Product(UUID.randomUUID().toString(), input.name, categoryId = categoryId, gtin = input.gtin)
+        val product =
+            Product(
+                UUID.randomUUID().toString(),
+                input.name,
+                categoryId = categoryId,
+                gtin = input.gtin,
+                customImageUri = customImageUri?.takeIf { it.isNotBlank() },
+            )
         val batch =
             StockBatch(
                 UUID.randomUUID().toString(),

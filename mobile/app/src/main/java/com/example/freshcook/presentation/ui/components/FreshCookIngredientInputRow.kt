@@ -83,11 +83,25 @@ fun FreshCookIngredientInputRow(
             FreshCookFieldError(text = quantityError, modifier = Modifier.padding(start = 4.dp))
         }
         if (onRemove != null) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onRemove, enabled = enabled) {
-                    Text("Удалить ингредиент", style = MaterialTheme.typography.bodySmall)
-                }
-            }
+            FreshCookRemoveFieldAction("Удалить ингредиент", onRemove, enabled = enabled)
+        }
+    }
+}
+
+/** Второстепенное действие удаления элемента редактируемого списка. */
+@Composable
+fun FreshCookRemoveFieldAction(
+    label: String,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        TextButton(onClick = onClick, enabled = enabled) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (enabled) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+            )
         }
     }
 }

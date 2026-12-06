@@ -7,6 +7,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -15,6 +16,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import com.example.freshcook.R
 import com.example.freshcook.domain.model.AuthUser
 import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.media.PhotoEditorField
+import com.example.freshcook.presentation.media.rememberPhotoEditor
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
 import com.example.freshcook.presentation.ui.components.FreshCookDialog
@@ -33,7 +36,7 @@ private fun OutlineAction(
     FreshCookButton(
         text = label,
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
         style = FreshCookButtonStyle.SECONDARY,
     )
 }
@@ -218,7 +221,22 @@ fun ProfileScreen(
     onLogout: () -> Unit,
     busy: Boolean,
     snackbarHost: @Composable () -> Unit,
+    avatarUri: String? = null,
 ) {
+    var showLogoutConfirmation by rememberSaveable { mutableStateOf(false) }
+    if (showLogoutConfirmation && user != null) {
+        FreshCookDialog(
+            title = "Выйти из аккаунта?",
+            confirmText = "Выйти",
+            onDismiss = { showLogoutConfirmation = false },
+            onConfirm = {
+                showLogoutConfirmation = false
+                if (!busy) onLogout()
+            },
+        ) {
+            Text("Для повторного входа потребуется авторизация. Локальные продукты, рецепты и покупки останутся на устройстве.")
+        }
+    }
     Practice19Frame(
         "Мой аккаунт",
         "Данные, рецепты и настройки",
@@ -232,6 +250,7 @@ fun ProfileScreen(
                     user?.displayName,
                     user?.email,
                     if (user == null) FreshCookProfileState.GUEST else FreshCookProfileState.SIGNED_IN,
+                    avatarUri = avatarUri,
                 )
             }
             if (user == null) {
@@ -254,7 +273,15 @@ fun ProfileScreen(
             item { FreshCookProfileMenuRow("Синхронизация", "Данные на устройстве и облачная копия", R.drawable.ic_sync, onSync) }
             item { FreshCookProfileMenuRow("Настройки", "Тема и напоминания", R.drawable.ic_bell, onSettings) }
             if (user != null) {
-                item { OutlineAction("Выйти из аккаунта", onLogout, Modifier.fillMaxWidth()) }
+                item {
+                    FreshCookButton(
+                        "Выйти из аккаунта",
+                        { showLogoutConfirmation = true },
+                        Modifier.fillMaxWidth(),
+                        enabled = !busy,
+                        style = FreshCookButtonStyle.SECONDARY,
+                    )
+                }
             }
         },
     )
@@ -270,8 +297,16 @@ fun EditProfileScreen(
     busy: Boolean,
     errors: Map<String, String>,
     snackbarHost: @Composable () -> Unit,
+    avatar: ProfileAvatarState? = null,
+    onSaveAvatar: (String, String?) -> Unit = { _, _ -> },
 ) {
     var name by rememberSaveable(user?.id) { mutableStateOf(user?.displayName.orEmpty()) }
+    val photo =
+        if (user != null && avatar != null && avatar.userId == user.id) {
+            key(user.id) { rememberPhotoEditor("profile-avatar-${user.id}", avatar.imageUri) }
+        } else {
+            null
+        }
     Practice19Frame(
         "Личные данные",
         "Изменение профиля",
@@ -280,6 +315,35 @@ fun EditProfileScreen(
         onBack,
         snackbarHost = snackbarHost,
         content = {
+            if (photo != null && user != null && avatar != null) {
+                item {
+                    PhotoEditorField(
+                        state = photo,
+                        enabled = !busy,
+                        title = "Фотография профиля",
+                        removeDescription = "Фотография будет удалена из профиля после сохранения.",
+                    )
+                }
+                item {
+                    FreshCookButton(
+                        "Сохранить фото",
+                        { onSaveAvatar(user.id, photo.imageUri) },
+                        Modifier.fillMaxWidth(),
+                        enabled = !busy && !photo.busy && photo.imageUri != avatar.imageUri,
+                    )
+                }
+                item {
+                    Text(
+                        if (photo.imageUri != avatar.imageUri) {
+                            "Сначала сохрани фото профиля, затем имя. Фото хранится на этом устройстве."
+                        } else {
+                            "Фото профиля хранится на этом устройстве."
+                        },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+            }
             item { FreshCookTextField(name, { name = it }, "Имя", error = errors["name"]) }
             item {
                 FreshCookTextField(
@@ -301,7 +365,7 @@ fun EditProfileScreen(
                     "Сохранить имя",
                     { onSave(name) },
                     Modifier.fillMaxWidth(),
-                    enabled = user != null,
+                    enabled = user != null && photo?.busy != true && (photo == null || photo.imageUri == avatar?.imageUri),
                     isLoading = busy,
                 )
             }

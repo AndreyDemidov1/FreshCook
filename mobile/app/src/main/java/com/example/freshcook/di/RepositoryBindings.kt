@@ -1,5 +1,6 @@
 package com.example.freshcook.di
 
+import com.example.freshcook.data.local.preferences.DataStoreProfileAvatarRepository
 import com.example.freshcook.data.local.preferences.DataStoreSettingsRepository
 import com.example.freshcook.data.local.repository.RoomMealPlanRepository
 import com.example.freshcook.data.local.repository.RoomProductRepository
@@ -14,6 +15,7 @@ import com.example.freshcook.domain.repository.AuthRepository
 import com.example.freshcook.domain.repository.MealPlanRepository
 import com.example.freshcook.domain.repository.ProductRepository
 import com.example.freshcook.domain.repository.ProductStockWriter
+import com.example.freshcook.domain.repository.ProfileAvatarRepository
 import com.example.freshcook.domain.repository.RecipeRepository
 import com.example.freshcook.domain.repository.SettingsRepository
 import com.example.freshcook.domain.repository.ShoppingRepository
@@ -50,6 +52,9 @@ abstract class RepositoryBindings {
 
     @Binds @Singleton
     abstract fun bindShopping(impl: RoomShoppingRepository): ShoppingRepository
+
+    @Binds @Singleton
+    abstract fun bindProfileAvatar(impl: DataStoreProfileAvatarRepository): ProfileAvatarRepository
 
     @Binds @Singleton
     abstract fun bindSettings(impl: DataStoreSettingsRepository): SettingsRepository

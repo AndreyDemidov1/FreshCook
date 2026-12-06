@@ -16,7 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 
@@ -58,6 +60,7 @@ fun FreshCookProductCard(
                     contentDescription = name,
                     placeholderRes = placeholderRes,
                     modifier = Modifier.size(68.dp),
+                    contentScale = ContentScale.Fit,
                     placeholderTint = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -65,7 +68,13 @@ fun FreshCookProductCard(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(5.dp),
             ) {
-                Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Text(
                     subtitle,
                     style = MaterialTheme.typography.bodyMedium,

@@ -76,6 +76,8 @@ fun FreshCookApp(
     val settings by themeViewModel.settings.collectAsStateWithLifecycle()
     val user by accountViewModel.user.collectAsStateWithLifecycle()
     val accountBusy by accountViewModel.busy.collectAsStateWithLifecycle()
+    val avatar by accountViewModel.avatar.collectAsStateWithLifecycle()
+    val activeAvatar = avatar?.takeIf { it.userId == user?.id }
     val accountErrors by accountViewModel.fieldErrors.collectAsStateWithLifecycle()
     val darkTheme =
         when (settings.themeMode) {
@@ -276,7 +278,10 @@ fun FreshCookApp(
                         )
                     }
                 }
-                composable<AddProductRoute> {
+                composable<AddProductRoute> { entry ->
+                    val scannedGtin by entry.savedStateHandle.getStateFlow("scannedGtin", "").collectAsStateWithLifecycle()
+                    val scannedName by entry.savedStateHandle.getStateFlow("scannedName", "").collectAsStateWithLifecycle()
+                    val scannedImage by entry.savedStateHandle.getStateFlow<String?>("scannedImage", null).collectAsStateWithLifecycle()
                     val vm: AddProductViewModel = hiltViewModel()
                     val saving by vm.saving.collectAsStateWithLifecycle()
                     val errors by vm.errors.collectAsStateWithLifecycle()
@@ -299,6 +304,9 @@ fun FreshCookApp(
                         saving,
                         errors,
                         snackbarHost,
+                        initialGtin = scannedGtin,
+                        initialName = scannedName,
+                        catalogImage = scannedImage,
                         onScanClick = { controller.navigate(BarcodeScannerRoute) },
                     )
                 }
@@ -325,7 +333,14 @@ fun FreshCookApp(
                     val vm: RecipeDetailsViewModel = hiltViewModel()
                     val state by vm.uiState.collectAsStateWithLifecycle()
                     val deleting by vm.deleting.collectAsStateWithLifecycle()
-                    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.reload() }
+                    LaunchedEffect(entry, vm) {
+                        entry.savedStateHandle.getStateFlow("recipe_edited", false).collect { edited ->
+                            if (edited) {
+                                entry.savedStateHandle["recipe_edited"] = false
+                                vm.reload()
+                            }
+                        }
+                    }
                     LaunchedEffect(vm) { vm.messages.collect { snackbarState.showSnackbar(it, duration = SnackbarDuration.Short) } }
                     LaunchedEffect(vm) {
                         vm.removed.collect {
@@ -394,9 +409,16 @@ fun FreshCookApp(
                         onCategoryClick = {},
                     )
                 }
-                composable<MyRecipesRoute> {
+                composable<MyRecipesRoute> { entry ->
                     val vm: PersonalRecipesViewModel = hiltViewModel()
-                    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refresh() }
+                    LaunchedEffect(entry, vm) {
+                        entry.savedStateHandle.getStateFlow("my_recipes_changed", false).collect { changed ->
+                            if (changed) {
+                                entry.savedStateHandle["my_recipes_changed"] = false
+                                vm.refresh()
+                            }
+                        }
+                    }
                     val recipes by vm.recipes.collectAsStateWithLifecycle()
                     val loading by vm.loading.collectAsStateWithLifecycle()
                     val error by vm.error.collectAsStateWithLifecycle()
@@ -411,6 +433,7 @@ fun FreshCookApp(
                         { controller.navigate(AddPersonalRecipeRoute) },
                         vm::refresh,
                         snackbarHost,
+                        onTabSelected = navigateTab,
                     )
                 }
                 composable<AddPersonalRecipeRoute> {
@@ -419,6 +442,7 @@ fun FreshCookApp(
                     val error by vm.error.collectAsStateWithLifecycle()
                     LaunchedEffect(vm) {
                         vm.saved.collect { recipe ->
+                            controller.previousBackStackEntry?.savedStateHandle?.set("my_recipes_changed", true)
                             controller.navigate(RecipeDetailsRoute(recipe.id)) {
                                 popUpTo<AddPersonalRecipeRoute> { inclusive = true }
                             }
@@ -444,6 +468,9 @@ fun FreshCookApp(
                     val saving by vm.saving.collectAsStateWithLifecycle()
                     LaunchedEffect(vm) {
                         vm.saved.collect {
+                            controller.previousBackStackEntry?.savedStateHandle?.set("recipe_edited", true)
+                            val myRecipesEntry = runCatching { controller.getBackStackEntry<MyRecipesRoute>() }.getOrNull()
+                            myRecipesEntry?.savedStateHandle?.set("my_recipes_changed", true)
                             controller.popBackStack()
                             snackbarState.showSnackbar("Рецепт изменён", duration = SnackbarDuration.Short)
                         }
@@ -501,7 +528,17 @@ fun FreshCookApp(
                         themeViewModel::setDarkTheme,
                         back,
                         vm::retry,
-                        { code, name -> controller.navigate(AddScannedProductRoute(code, name)) },
+                        { code, name, image ->
+                            val addEntry = runCatching { controller.getBackStackEntry<AddProductRoute>() }.getOrNull()
+                            if (addEntry != null) {
+                                addEntry.savedStateHandle["scannedGtin"] = code
+                                addEntry.savedStateHandle["scannedName"] = name
+                                addEntry.savedStateHandle["scannedImage"] = image
+                                controller.popBackStack<AddProductRoute>(inclusive = false)
+                            } else {
+                                controller.navigate(AddScannedProductRoute(code, name))
+                            }
+                        },
                         snackbarHost,
                     )
                 }
@@ -601,6 +638,7 @@ fun FreshCookApp(
                         accountViewModel::logout,
                         accountBusy,
                         snackbarHost,
+                        avatarUri = activeAvatar?.imageUri,
                     )
                 }
                 composable<SyncOverviewRoute> {
@@ -676,6 +714,8 @@ fun FreshCookApp(
                         accountBusy,
                         accountErrors,
                         snackbarHost,
+                        avatar = activeAvatar,
+                        onSaveAvatar = accountViewModel::updateAvatar,
                     )
                 }
                 composable<SecurityRoute> {

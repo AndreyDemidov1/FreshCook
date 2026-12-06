@@ -21,7 +21,11 @@ import com.example.freshcook.domain.model.BuiltInProductCategories
 import com.example.freshcook.domain.model.MeasurementUnit
 import com.example.freshcook.domain.model.StockEntry
 import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.media.PhotoEditorField
+import com.example.freshcook.presentation.media.rememberPhotoEditor
+import com.example.freshcook.presentation.scanner.CameraScannerDialog
 import com.example.freshcook.presentation.ui.components.FreshCookButton
+import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
 import com.example.freshcook.presentation.ui.components.FreshCookTextField
 import com.example.freshcook.presentation.ui.components.FreshCookUnitSelector
 import java.time.format.DateTimeFormatter
@@ -32,11 +36,12 @@ fun EditProductScreen(
     darkTheme: Boolean,
     onThemeChange: (Boolean) -> Unit,
     onBack: () -> Unit,
-    onSave: (String, String, MeasurementUnit, String, String, Boolean, String?, String) -> Unit,
+    onSave: (String, String, MeasurementUnit, String, String, Boolean, String?, String, String?) -> Unit,
     saving: Boolean,
     errors: Map<String, String>,
     snackbarHost: @Composable () -> Unit,
 ) {
+    val photo = rememberPhotoEditor(entry.product.id, entry.product.customImageUri)
     val units =
         mapOf(
             "шт." to MeasurementUnit.PIECE,
@@ -50,6 +55,7 @@ fun EditProductScreen(
     val initialStorage = storage.entries.firstOrNull { it.value == entry.batch.storageZoneId }?.key ?: "Холодильник"
     var name by rememberSaveable(entry.batch.id) { mutableStateOf(entry.product.name) }
     var gtin by rememberSaveable(entry.batch.id) { mutableStateOf(entry.product.gtin.orEmpty()) }
+    var showCamera by rememberSaveable(entry.batch.id) { mutableStateOf(false) }
     var submittedGtin by rememberSaveable(entry.batch.id) { mutableStateOf<String?>(null) }
     val gtinError =
         gtin.takeIf { it.isNotBlank() }?.let { gtinValidationError(it.trim()) }
@@ -76,6 +82,13 @@ fun EditProductScreen(
     var withoutExpiry by rememberSaveable(entry.batch.id) {
         mutableStateOf(entry.batch.expiryDate == null)
     }
+    if (showCamera) {
+        CameraScannerDialog({ showCamera = false }, {
+            gtin = it
+            submittedGtin = null
+            showCamera = false
+        })
+    }
     Practice19Frame(
         "Изменить продукт",
         "Редактирование партии и карточки товара",
@@ -84,7 +97,17 @@ fun EditProductScreen(
         onBack,
         snackbarHost = snackbarHost,
         content = {
-            item { FreshCookTextField(name, { name = it }, "Название продукта", error = errors["name"]) }
+            item { PhotoEditorField(photo, fallbackImage = entry.product.imageUrl, enabled = !saving) }
+            item {
+                FreshCookTextField(
+                    name,
+                    { name = it },
+                    "Название продукта",
+                    error = errors["name"],
+                    singleLine = false,
+                    maxLines = 4,
+                )
+            }
             item {
                 FreshCookTextField(
                     value = gtin,
@@ -103,6 +126,11 @@ fun EditProductScreen(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+            item {
+                FreshCookButton("Сканировать штрихкод", {
+                    showCamera = true
+                }, Modifier.fillMaxWidth(), enabled = !saving, style = FreshCookButtonStyle.SECONDARY)
             }
             item {
                 FreshCookTextField(
@@ -160,8 +188,9 @@ fun EditProductScreen(
                         withoutExpiry,
                         BuiltInProductCategories.entries.firstOrNull { it.name == categoryLabel }?.id,
                         gtin,
+                        photo.imageUri,
                     )
-                }, modifier = Modifier.fillMaxWidth(), isLoading = saving)
+                }, modifier = Modifier.fillMaxWidth(), enabled = !photo.busy, isLoading = saving)
             }
         },
     )

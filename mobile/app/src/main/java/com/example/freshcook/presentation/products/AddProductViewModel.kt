@@ -41,13 +41,14 @@ class AddProductViewModel
             gtin: String,
             withoutExpiry: Boolean,
             categoryId: String?,
+            customImageUri: String?,
         ) {
             if (saving.value) return
             viewModelScope.launch {
                 saving.value = true
                 clearErrors()
                 try {
-                    when (val result = create(name, quantity, unit, storage, expiry, gtin, withoutExpiry, categoryId)) {
+                    when (val result = create(name, quantity, unit, storage, expiry, gtin, withoutExpiry, categoryId, customImageUri)) {
                         is DomainResult.Success -> {
                             savedFlow.emit(Unit)
                         }
