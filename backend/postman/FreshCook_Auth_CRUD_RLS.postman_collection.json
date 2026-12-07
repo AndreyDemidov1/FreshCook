@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "FreshCook | Practice 09 | PostgreSQL & RLS",
+    "name": "FreshCook | Auth, CRUD & RLS",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [

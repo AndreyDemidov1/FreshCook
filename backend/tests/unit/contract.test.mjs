@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { Script } from 'node:vm';
 
 const readJSON = (filename) => JSON.parse(readFileSync(filename, 'utf8'));
-const collection = readJSON('backend/postman/FreshCook_Practice_11.postman_collection.json');
-const environment = readJSON('backend/postman/FreshCook_Practice_09.postman_environment.example.json');
+const collection = readJSON('backend/postman/FreshCook_Backend_Regression.postman_collection.json');
+const environment = readJSON('backend/postman/FreshCook_Test_Environment.postman_environment.example.json');
 const requests = collection.item.flatMap((folder) => folder.item);
 const op = (entry) => entry.request.url.replace('{{baseUrl}}', '').split('?')[0];
 const edge = ['products-lookup', 'recipes-search', 'recipe-details', 'recipes-by-ingredient', 'recipe-categories'];

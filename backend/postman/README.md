@@ -10,10 +10,10 @@
 
 | Файл | Назначение |
 |---|---|
-| `FreshCook_Practice_09.postman_collection.json` | Регистрация, вход, CRUD и RLS; основа для практик 9/10 |
-| `FreshCook_Practice_09.postman_environment.example.json` | Единый **шаблон из 6 переменных** для всех практик |
-| `FreshCook_Practice_10.postman_collection.json` | 6 примеров HTTP из практики 8: 5 Edge Functions + 1 PostgREST |
-| `FreshCook_Practice_11.postman_collection.json` | 43 автоматических проверки: позитивные/негативные, RLS, cleanup |
+| `FreshCook_Auth_CRUD_RLS.postman_collection.json` | Регистрация, вход, CRUD и RLS; основа для практик 9/10 |
+| `FreshCook_Test_Environment.postman_environment.example.json` | Единый **шаблон из 6 переменных** для всех практик |
+| `FreshCook_API_Examples.postman_collection.json` | 6 примеров HTTP из практики 8: 5 Edge Functions + 1 PostgREST |
+| `FreshCook_Backend_Regression.postman_collection.json` | 43 автоматических проверки: позитивные/негативные, RLS, cleanup |
 
 ## Как запустить практику 11
 

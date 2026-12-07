@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "FreshCook | Practice 11 | Backend Regression",
+    "name": "FreshCook | Backend Regression",
     "description": "Автоматизированные проверки 18 путей API, Auth, CRUD/RLS и негативных сценариев. Требуются два подтверждённых тестовых пользователя. Порядок запросов сохранять; регистрация намеренно не запускается. Используйте безопасное окружение из практики 9.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },

@@ -69,8 +69,8 @@ jobs:
         shell: bash
         run: |
           mkdir -p reports
-          npx --yes newman@6 run backend/postman/FreshCook_Practice_11.postman_collection.json \
-            -e backend/postman/FreshCook_Practice_09.postman_environment.example.json \
+          npx --yes newman@6 run backend/postman/FreshCook_Backend_Regression.postman_collection.json \
+            -e backend/postman/FreshCook_Test_Environment.postman_environment.example.json \
             --env-var "baseUrl=$FRESHCOOK_BASE_URL" \
             --env-var "publishableKey=$FRESHCOOK_PUBLISHABLE_KEY" \
             --env-var "emailA=$FRESHCOOK_TEST_EMAIL_A" \

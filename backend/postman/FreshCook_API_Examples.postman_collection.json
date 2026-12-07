@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "FreshCook | Practice 10 | 6 HTTP Requests",
+    "name": "FreshCook | API Examples",
     "description": "Шесть примеров из раздела 6 практики 8: пять каталоговых GET через Supabase Edge Functions и один POST в shopping_items через PostgREST. Использует переменные окружения практики 9. Два отрицательных кейса из предыдущей коллекции перенесены в практику 11.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
