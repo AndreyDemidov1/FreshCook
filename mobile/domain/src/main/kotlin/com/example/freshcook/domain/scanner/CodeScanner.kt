@@ -12,7 +12,7 @@ sealed interface ScanResult {
     data object Unreadable : ScanResult
 }
 
-/** CameraX/ML Kit подключатся только в Data; Domain не знает о камере Android. */
+/** Контракт сканирования; Domain не зависит от Android и конкретного SDK. */
 fun interface CodeScanner {
     suspend fun scan(): ScanResult
 }

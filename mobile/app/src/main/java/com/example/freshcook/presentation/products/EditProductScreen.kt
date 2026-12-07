@@ -20,7 +20,7 @@ import com.example.freshcook.domain.common.gtinValidationError
 import com.example.freshcook.domain.model.BuiltInProductCategories
 import com.example.freshcook.domain.model.MeasurementUnit
 import com.example.freshcook.domain.model.StockEntry
-import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.common.FreshCookScreenFrame
 import com.example.freshcook.presentation.media.PhotoEditorField
 import com.example.freshcook.presentation.media.rememberPhotoEditor
 import com.example.freshcook.presentation.scanner.CameraScannerDialog
@@ -89,7 +89,7 @@ fun EditProductScreen(
             showCamera = false
         })
     }
-    Practice19Frame(
+    FreshCookScreenFrame(
         "Изменить продукт",
         "Редактирование партии и карточки товара",
         darkTheme,

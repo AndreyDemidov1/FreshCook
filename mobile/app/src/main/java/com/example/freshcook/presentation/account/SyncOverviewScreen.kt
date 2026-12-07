@@ -3,7 +3,7 @@ package com.example.freshcook.presentation.account
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.common.FreshCookScreenFrame
 import com.example.freshcook.presentation.common.russianPlural
 import com.example.freshcook.presentation.ui.components.FreshCookSyncState
 import com.example.freshcook.presentation.ui.components.FreshCookSyncStatusCard
@@ -18,7 +18,7 @@ fun SyncOverviewScreen(
     onBack: () -> Unit,
     snackbarHost: @Composable () -> Unit,
 ) {
-    Practice19Frame(
+    FreshCookScreenFrame(
         title = "Синхронизация",
         subtitle = "Хранение и сохранность данных",
         darkTheme = darkTheme,

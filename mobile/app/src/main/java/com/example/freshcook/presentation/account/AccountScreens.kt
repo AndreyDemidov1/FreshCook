@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.freshcook.R
 import com.example.freshcook.domain.model.AuthUser
-import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.common.FreshCookScreenFrame
 import com.example.freshcook.presentation.media.PhotoEditorField
 import com.example.freshcook.presentation.media.rememberPhotoEditor
 import com.example.freshcook.presentation.ui.components.FreshCookButton
@@ -55,7 +55,7 @@ fun LoginScreen(
 ) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
-    Practice19Frame(
+    FreshCookScreenFrame(
         "Вход",
         "Возвращай свои продукты и рецепты",
         darkTheme,
@@ -96,7 +96,7 @@ fun RegisterScreen(
     var name by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
-    Practice19Frame(
+    FreshCookScreenFrame(
         "Регистрация",
         "Твои продукты останутся с тобой",
         darkTheme,
@@ -155,7 +155,7 @@ fun RecoverScreen(
     snackbarHost: @Composable () -> Unit,
 ) {
     var email by rememberSaveable { mutableStateOf("") }
-    Practice19Frame(
+    FreshCookScreenFrame(
         "Восстановление",
         "Вернём доступ к аккаунту",
         darkTheme,
@@ -187,7 +187,7 @@ fun CheckEmailScreen(
     onBack: () -> Unit,
     snackbarHost: @Composable () -> Unit,
 ) {
-    Practice19Frame(
+    FreshCookScreenFrame(
         "Подтверждение",
         "Проверь свою почту",
         darkTheme,
@@ -237,7 +237,7 @@ fun ProfileScreen(
             Text("Для повторного входа потребуется авторизация. Локальные продукты, рецепты и покупки останутся на устройстве.")
         }
     }
-    Practice19Frame(
+    FreshCookScreenFrame(
         "Мой аккаунт",
         "Данные, рецепты и настройки",
         darkTheme,
@@ -307,7 +307,7 @@ fun EditProfileScreen(
         } else {
             null
         }
-    Practice19Frame(
+    FreshCookScreenFrame(
         "Личные данные",
         "Изменение профиля",
         darkTheme,
@@ -401,7 +401,7 @@ fun SecurityScreen(
             )
         }
     }
-    Practice19Frame(
+    FreshCookScreenFrame(
         "Безопасность",
         "Защита аккаунта",
         darkTheme,

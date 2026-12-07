@@ -11,7 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class Practice19ValidationTest {
+class AccountAndProductValidationTest {
     private val authValidator = ValidateAuthUseCase()
     private val productValidator = ValidateProductInputUseCase()
 

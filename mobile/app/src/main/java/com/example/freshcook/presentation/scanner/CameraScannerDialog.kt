@@ -1,21 +1,14 @@
 package com.example.freshcook.presentation.scanner
 
 import android.Manifest
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
-import androidx.camera.core.ExperimentalGetImage
-import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
@@ -39,6 +32,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -53,14 +47,14 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.example.freshcook.domain.common.expandedUpcE
-import com.example.freshcook.domain.common.scannedProductGtin
+import androidx.lifecycle.repeatOnLifecycle
+import com.example.freshcook.di.HardwareDependencies
+import com.example.freshcook.domain.common.DomainResult
+import com.example.freshcook.domain.usecase.ScanProductCodeUseCase
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
-import com.google.mlkit.vision.barcode.BarcodeScannerOptions
-import com.google.mlkit.vision.barcode.BarcodeScanning
-import com.google.mlkit.vision.barcode.common.Barcode
-import com.google.mlkit.vision.common.InputImage
+import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.launch
 
 @Composable
 fun CameraScannerDialog(
@@ -133,7 +127,6 @@ fun CameraScannerDialog(
     }
 }
 
-@androidx.annotation.OptIn(ExperimentalGetImage::class)
 @Composable
 private fun CameraBarcodePreview(onCode: (String) -> Unit) {
     val context = LocalContext.current
@@ -143,61 +136,26 @@ private fun CameraBarcodePreview(onCode: (String) -> Unit) {
     var camera by remember { mutableStateOf<Camera?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var torch by remember { mutableStateOf(false) }
-    val lowLight = rememberLowLight()
+    val scope = rememberCoroutineScope()
+    val dependencies =
+        remember(context) {
+            EntryPointAccessors.fromApplication(context.applicationContext, HardwareDependencies::class.java)
+        }
+    val factory = remember(dependencies) { dependencies.cameraSessionFactory() }
+    val lowLight = rememberLowLight(dependencies)
     DisposableEffect(previewView, lifecycle) {
         val executor = ContextCompat.getMainExecutor(context)
         val future = ProcessCameraProvider.getInstance(context)
-        val options =
-            BarcodeScannerOptions
-                .Builder()
-                .setBarcodeFormats(
-                    Barcode.FORMAT_EAN_8,
-                    Barcode.FORMAT_EAN_13,
-                    Barcode.FORMAT_UPC_A,
-                    Barcode.FORMAT_UPC_E,
-                    Barcode.FORMAT_ITF,
-                    Barcode.FORMAT_CODE_128,
-                    Barcode.FORMAT_QR_CODE,
-                    Barcode.FORMAT_DATA_MATRIX,
-                ).build()
-        val scanner = BarcodeScanning.getClient(options)
+        val session = factory.create { error = it }
         val preview = Preview.Builder().build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
-        val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()
+        val analysis = session.analysis
         var provider: ProcessCameraProvider? = null
         var active = true
-        var delivered = false
-        analysis.setAnalyzer(executor) { frame ->
-            val image = frame.image
-            if (!active || delivered || image == null) {
-                frame.close()
-            } else {
-                try {
-                    scanner
-                        .process(InputImage.fromMediaImage(image, frame.imageInfo.rotationDegrees))
-                        .addOnSuccessListener(executor) { codes ->
-                            if (active && !delivered && codes.isNotEmpty()) {
-                                val gtin =
-                                    codes.firstNotNullOfOrNull { code ->
-                                        code.rawValue?.let { raw ->
-                                            if (code.format == Barcode.FORMAT_UPC_E) expandedUpcE(raw) else scannedProductGtin(raw)
-                                        }
-                                    }
-                                if (gtin != null) {
-                                    delivered = true
-                                    latestCode(gtin)
-                                } else {
-                                    error = "Код распознан, но не содержит поддерживаемого GTIN"
-                                }
-                            }
-                        }.addOnFailureListener(executor) {
-                            if (active) error = "Не удалось распознать код. Попробуй ещё раз."
-                        }.addOnCompleteListener(executor) { frame.close() }
-                } catch (_: Exception) {
-                    frame.close()
-                    if (active) error = "Не удалось обработать кадр"
-                }
+        val scanJob =
+            scope.launch {
+                val result = ScanProductCodeUseCase(session)()
+                if (active && result is DomainResult.Success) latestCode(result.value)
             }
-        }
         future.addListener({
             if (active) {
                 try {
@@ -221,10 +179,10 @@ private fun CameraBarcodePreview(onCode: (String) -> Unit) {
         }, executor)
         onDispose {
             active = false
-            analysis.clearAnalyzer()
+            scanJob.cancel()
             camera?.cameraControl?.enableTorch(false)
             provider?.unbind(preview, analysis)
-            scanner.close()
+            session.close()
         }
     }
     Box(Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(12.dp))) {
@@ -262,43 +220,15 @@ private fun CameraBarcodePreview(onCode: (String) -> Unit) {
     error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 }
 
-/** Optional hardware: light sensor is registered only while the scanner is resumed. */
+/** Sensor collection follows the visible scanner lifecycle. */
 @Composable
-private fun rememberLowLight(): Boolean? {
-    val context = LocalContext.current
+private fun rememberLowLight(dependencies: HardwareDependencies): Boolean? {
     val lifecycle = LocalLifecycleOwner.current
+    val observe = remember(dependencies) { dependencies.observeLowLight() }
     var lowLight by remember { mutableStateOf<Boolean?>(null) }
-    DisposableEffect(context, lifecycle) {
-        val manager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
-        val sensor = manager?.getDefaultSensor(Sensor.TYPE_LIGHT)
-        val listener =
-            object : SensorEventListener {
-                override fun onSensorChanged(event: SensorEvent) {
-                    lowLight = event.values.firstOrNull()?.let { it < 35f }
-                }
-
-                override fun onAccuracyChanged(
-                    sensor: Sensor?,
-                    accuracy: Int,
-                ) = Unit
-            }
-
-        fun start() {
-            if (sensor != null) manager?.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
-        }
-        val observer =
-            LifecycleEventObserver { _, event ->
-                when (event) {
-                    Lifecycle.Event.ON_RESUME -> start()
-                    Lifecycle.Event.ON_PAUSE -> manager?.unregisterListener(listener)
-                    else -> Unit
-                }
-            }
-        lifecycle.lifecycle.addObserver(observer)
-        if (lifecycle.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) start()
-        onDispose {
-            lifecycle.lifecycle.removeObserver(observer)
-            manager?.unregisterListener(listener)
+    LaunchedEffect(lifecycle, observe) {
+        lifecycle.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            observe().collect { lowLight = it }
         }
     }
     return lowLight

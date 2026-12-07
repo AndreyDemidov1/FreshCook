@@ -19,7 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.domain.model.AppThemeMode
 import com.example.freshcook.domain.model.UserSettings
-import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.common.FreshCookScreenFrame
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
 
@@ -34,7 +34,7 @@ fun SettingsScreen(
     snackbarHost: @Composable () -> Unit,
 ) {
     val notifications = rememberExpiryNotificationControls(settings.expiryNotificationsEnabled, onExpiryNotifications)
-    Practice19Frame(
+    FreshCookScreenFrame(
         title = "Настройки",
         subtitle = "Приложение под тебя",
         darkTheme = darkTheme,

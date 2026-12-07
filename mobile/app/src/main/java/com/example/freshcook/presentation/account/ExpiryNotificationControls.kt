@@ -23,11 +23,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.example.freshcook.platform.notifications.ExpiryReminders
+import com.example.freshcook.di.HardwareDependencies
+import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withTimeoutOrNull
-import java.util.UUID
 
 class ExpiryNotificationControls(
     val checked: Boolean,
@@ -47,8 +45,12 @@ fun rememberExpiryNotificationControls(
     if (LocalInspectionMode.current) return ExpiryNotificationControls(enabled, false, onEnabled, {}, {})
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
+    val reminders =
+        remember(context) {
+            EntryPointAccessors.fromApplication(context.applicationContext, HardwareDependencies::class.java).manageExpiryReminders()
+        }
     val latestOnEnabled by rememberUpdatedState(onEnabled)
-    var allowed by remember { mutableStateOf(ExpiryReminders.allowed(context)) }
+    var allowed by remember { mutableStateOf(reminders.isAllowed()) }
     val openSettings: () -> Unit = {
         val opened =
             runCatching {
@@ -66,13 +68,13 @@ fun rememberExpiryNotificationControls(
     }
     val request =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            allowed = granted && ExpiryReminders.allowed(context)
+            allowed = granted && reminders.isAllowed()
             latestOnEnabled(allowed)
         }
     DisposableEffect(lifecycle, context) {
         val observer =
             LifecycleEventObserver { _, event ->
-                if (event == Lifecycle.Event.ON_RESUME) allowed = ExpiryReminders.allowed(context)
+                if (event == Lifecycle.Event.ON_RESUME) allowed = reminders.isAllowed()
             }
         lifecycle.lifecycle.addObserver(observer)
         onDispose { lifecycle.lifecycle.removeObserver(observer) }
@@ -80,23 +82,12 @@ fun rememberExpiryNotificationControls(
     var checkId by rememberSaveable { mutableStateOf<String?>(null) }
     var message by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(enabled, allowed) {
-        if (!enabled || !allowed) ExpiryReminders.cancelVisible(context)
+        if (!enabled || !allowed) reminders.cancelVisible()
     }
     LaunchedEffect(checkId) {
         val id = checkId ?: return@LaunchedEffect
         try {
-            val info =
-                withTimeoutOrNull(60_000L) {
-                    ExpiryReminders
-                        .observeCheck(context, UUID.fromString(id))
-                        .first { it?.state?.isFinished == true }
-                }
-            message =
-                if (info == null) {
-                    "Проверка запланирована. Android может отложить её выполнение."
-                } else {
-                    info.outputData.getString(ExpiryReminders.MESSAGE) ?: "Проверка не завершилась. Попробуй ещё раз."
-                }
+            message = reminders.awaitCheck(id) ?: "Проверка запланирована. Android может отложить её выполнение."
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -107,7 +98,7 @@ fun rememberExpiryNotificationControls(
     return ExpiryNotificationControls(enabled && allowed, !allowed, toggle = { value ->
         if (!value) {
             latestOnEnabled(false)
-            ExpiryReminders.cancelVisible(context)
+            reminders.cancelVisible()
         } else if (allowed) {
             latestOnEnabled(true)
         } else if (Build.VERSION.SDK_INT >= 33 &&
@@ -121,7 +112,7 @@ fun rememberExpiryNotificationControls(
         if (checkId == null) {
             message = null
             try {
-                checkId = ExpiryReminders.checkNow(context).toString()
+                checkId = reminders.requestCheck()
             } catch (_: Exception) {
                 message = "Не удалось запустить проверку. Попробуй ещё раз."
             }

@@ -14,7 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
 
-class Practice19CrudTest {
+class ProductAndRecipeCrudTest {
     private val stockEntry =
         StockEntry(
             Product("p1", "Молоко", categoryId = "local:dairy"),

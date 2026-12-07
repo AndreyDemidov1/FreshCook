@@ -12,6 +12,7 @@ import com.example.freshcook.domain.repository.StockRepository
 import com.example.freshcook.domain.usecase.CalculateMissingIngredientsUseCase
 import com.example.freshcook.domain.usecase.CreatePersonalRecipeUseCase
 import com.example.freshcook.domain.usecase.CreateProductWithStockUseCase
+import com.example.freshcook.domain.usecase.DeleteAccountUseCase
 import com.example.freshcook.domain.usecase.DeletePersonalRecipeUseCase
 import com.example.freshcook.domain.usecase.DeleteProductStockUseCase
 import com.example.freshcook.domain.usecase.EditProductStockUseCase
@@ -21,7 +22,9 @@ import com.example.freshcook.domain.usecase.GetPlannedPortionsUseCase
 import com.example.freshcook.domain.usecase.GetRecipeDetailsUseCase
 import com.example.freshcook.domain.usecase.GetSavedRecipesUseCase
 import com.example.freshcook.domain.usecase.LookupProductUseCase
+import com.example.freshcook.domain.usecase.LookupProductWithSessionUseCase
 import com.example.freshcook.domain.usecase.ManageManualShoppingItemUseCase
+import com.example.freshcook.domain.usecase.ObserveCurrentUserUseCase
 import com.example.freshcook.domain.usecase.ObserveMealPlanUseCase
 import com.example.freshcook.domain.usecase.ObserveProfileAvatarUseCase
 import com.example.freshcook.domain.usecase.ObserveShoppingItemsUseCase
@@ -30,6 +33,7 @@ import com.example.freshcook.domain.usecase.ObserveUserSettingsUseCase
 import com.example.freshcook.domain.usecase.RegisterUseCase
 import com.example.freshcook.domain.usecase.RemoveFromMealPlanUseCase
 import com.example.freshcook.domain.usecase.ResetPasswordUseCase
+import com.example.freshcook.domain.usecase.RestoreSessionUseCase
 import com.example.freshcook.domain.usecase.SaveProfileAvatarUseCase
 import com.example.freshcook.domain.usecase.SearchRecipesUseCase
 import com.example.freshcook.domain.usecase.SelectRecipeUseCase
@@ -37,6 +41,7 @@ import com.example.freshcook.domain.usecase.SetExpiryNotificationsUseCase
 import com.example.freshcook.domain.usecase.SetShoppingItemCheckedUseCase
 import com.example.freshcook.domain.usecase.SetThemeModeUseCase
 import com.example.freshcook.domain.usecase.SignInUseCase
+import com.example.freshcook.domain.usecase.SignOutUseCase
 import com.example.freshcook.domain.usecase.UpdateProfileNameUseCase
 import com.example.freshcook.domain.usecase.ValidateAuthUseCase
 import com.example.freshcook.domain.usecase.ValidateProductInputUseCase
@@ -64,6 +69,19 @@ object PresentationUseCasesModule {
     @Provides fun provideObserveProfileAvatar(repository: ProfileAvatarRepository) = ObserveProfileAvatarUseCase(repository)
 
     @Provides fun provideSaveProfileAvatar(repository: ProfileAvatarRepository) = SaveProfileAvatarUseCase(repository)
+
+    @Provides fun provideObserveCurrentUser(repository: AuthRepository) = ObserveCurrentUserUseCase(repository)
+
+    @Provides fun provideRestoreSession(repository: AuthRepository) = RestoreSessionUseCase(repository)
+
+    @Provides fun provideSignOut(repository: AuthRepository) = SignOutUseCase(repository)
+
+    @Provides fun provideDeleteAccount(repository: AuthRepository) = DeleteAccountUseCase(repository)
+
+    @Provides fun provideLookupWithSession(
+        lookup: LookupProductUseCase,
+        auth: AuthRepository,
+    ) = LookupProductWithSessionUseCase(lookup, auth)
 
     @Provides fun provideAuthValidator() = ValidateAuthUseCase()
 

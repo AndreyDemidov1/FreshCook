@@ -28,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 import com.example.freshcook.domain.model.StockEntry
-import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.common.FreshCookScreenFrame
 import com.example.freshcook.presentation.common.unitLabel
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookTab
@@ -54,7 +54,7 @@ fun CalendarScreen(
     val withDates = entries.filter { it.batch.expiryDate != null && it.batch.quantity.signum() > 0 }
     val dates = withDates.mapNotNull { it.batch.expiryDate }.toSet()
     val formatter = DateTimeFormatter.ofPattern("LLLL yyyy", Locale.forLanguageTag("ru"))
-    Practice19Frame(
+    FreshCookScreenFrame(
         "Сроки годности",
         "Ничего не забудется",
         darkTheme,

@@ -22,7 +22,7 @@ import com.example.freshcook.domain.model.MeasurementUnit
 import com.example.freshcook.domain.model.Recipe
 import com.example.freshcook.domain.usecase.PersonalRecipeIngredientInput
 import com.example.freshcook.domain.usecase.PersonalRecipeInput
-import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.common.FreshCookScreenFrame
 import com.example.freshcook.presentation.media.PhotoEditorField
 import com.example.freshcook.presentation.media.rememberPhotoEditor
 import com.example.freshcook.presentation.ui.components.FreshCookButton
@@ -50,7 +50,7 @@ fun MyRecipesScreen(
     snackbarHost: @Composable () -> Unit,
     onTabSelected: (FreshCookTab) -> Unit,
 ) {
-    Practice19Frame(
+    FreshCookScreenFrame(
         "Мои рецепты",
         "Рецепты, созданные тобой и сохранённые на устройстве",
         darkTheme,
@@ -191,7 +191,7 @@ fun AddPersonalRecipeScreen(
             "мл" to MeasurementUnit.MILLILITER,
             "л" to MeasurementUnit.LITER,
         )
-    Practice19Frame(
+    FreshCookScreenFrame(
         if (initialRecipe == null) "Добавить рецепт" else "Изменить рецепт",
         "Рецепт сохраняется на устройстве",
         darkTheme,

@@ -5,7 +5,7 @@ import com.example.freshcook.domain.common.DomainResult
 import com.example.freshcook.domain.scanner.CodeScanner
 import com.example.freshcook.domain.scanner.ScanResult
 
-/** Сценарий камеры из практики 3; сам Android-сканер реализуется позже в Data. */
+/** Обработка результата сканирования независимо от конкретной камеры. */
 class ScanProductCodeUseCase(
     private val scanner: CodeScanner,
 ) {

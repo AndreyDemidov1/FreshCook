@@ -4,12 +4,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.freshcook.domain.common.DomainError
 import com.example.freshcook.domain.common.DomainResult
-import com.example.freshcook.domain.repository.AuthRepository
+import com.example.freshcook.domain.usecase.DeleteAccountUseCase
+import com.example.freshcook.domain.usecase.ObserveCurrentUserUseCase
 import com.example.freshcook.domain.usecase.ObserveProfileAvatarUseCase
 import com.example.freshcook.domain.usecase.RegisterUseCase
 import com.example.freshcook.domain.usecase.ResetPasswordUseCase
+import com.example.freshcook.domain.usecase.RestoreSessionUseCase
 import com.example.freshcook.domain.usecase.SaveProfileAvatarUseCase
 import com.example.freshcook.domain.usecase.SignInUseCase
+import com.example.freshcook.domain.usecase.SignOutUseCase
 import com.example.freshcook.domain.usecase.UpdateProfileNameUseCase
 import com.example.freshcook.presentation.common.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -40,7 +43,10 @@ data class ProfileAvatarState(
 class AccountViewModel
     @Inject
     constructor(
-        private val repository: AuthRepository,
+        observeCurrentUser: ObserveCurrentUserUseCase,
+        private val restore: RestoreSessionUseCase,
+        private val signOut: SignOutUseCase,
+        private val delete: DeleteAccountUseCase,
         private val signInUseCase: SignInUseCase,
         private val registerUseCase: RegisterUseCase,
         private val resetUseCase: ResetPasswordUseCase,
@@ -48,7 +54,7 @@ class AccountViewModel
         observeProfileAvatar: ObserveProfileAvatarUseCase,
         private val saveProfileAvatar: SaveProfileAvatarUseCase,
     ) : ViewModel() {
-        val user = repository.currentUser
+        val user = observeCurrentUser()
         val avatar: StateFlow<ProfileAvatarState?> =
             user
                 .map { it?.id }
@@ -74,7 +80,7 @@ class AccountViewModel
         /** Повторяем проверку сессии, когда приложение возвращается на передний план. */
         fun restoreSession() {
             viewModelScope.launch {
-                when (val result = repository.restoreSession()) {
+                when (val result = restore()) {
                     is DomainResult.Failure -> messagesFlow.emit(result.error.userMessage())
                     is DomainResult.Success -> Unit
                 }
@@ -143,9 +149,9 @@ class AccountViewModel
             }
         }
 
-        fun logout() = runAction(AccountEvent.SIGNED_OUT) { repository.signOut() }
+        fun logout() = runAction(AccountEvent.SIGNED_OUT) { signOut() }
 
-        fun deleteAccount() = runAction(AccountEvent.ACCOUNT_DELETED) { repository.deleteAccount() }
+        fun deleteAccount() = runAction(AccountEvent.ACCOUNT_DELETED) { delete() }
 
         private fun <T> runAction(
             event: AccountEvent,

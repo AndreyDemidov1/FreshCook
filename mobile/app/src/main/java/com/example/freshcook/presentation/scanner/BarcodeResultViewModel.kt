@@ -7,8 +7,8 @@ import androidx.navigation.toRoute
 import com.example.freshcook.domain.common.DomainError
 import com.example.freshcook.domain.common.DomainResult
 import com.example.freshcook.domain.model.Product
-import com.example.freshcook.domain.repository.AuthRepository
-import com.example.freshcook.domain.usecase.LookupProductUseCase
+import com.example.freshcook.domain.usecase.LookupProductWithSessionUseCase
+import com.example.freshcook.domain.usecase.ObserveCurrentUserUseCase
 import com.example.freshcook.presentation.common.userMessage
 import com.example.freshcook.presentation.navigation.BarcodeResultRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -35,8 +35,8 @@ class BarcodeResultViewModel
     @Inject
     constructor(
         savedStateHandle: SavedStateHandle,
-        private val lookup: LookupProductUseCase,
-        private val auth: AuthRepository,
+        private val lookup: LookupProductWithSessionUseCase,
+        private val observeCurrentUser: ObserveCurrentUserUseCase,
     ) : ViewModel() {
         val code = savedStateHandle.toRoute<BarcodeResultRoute>().gtin
         val state = MutableStateFlow<BarcodeLookupState>(BarcodeLookupState.Loading)
@@ -49,18 +49,7 @@ class BarcodeResultViewModel
             viewModelScope.launch {
                 state.value = BarcodeLookupState.Loading
                 try {
-                    // Дожидаемся восстановления сессии, прежде чем отправлять HTTP-запрос.
-                    auth.restoreSession()
-                    var result = lookup(code)
-                    if (result is DomainResult.Failure && result.error == DomainError.AuthenticationRequired &&
-                        auth.currentUser.value != null
-                    ) {
-                        // JWT может быть отозван или просрочен независимо от локального expiresAt.
-                        // Обновляем его ровно один раз и повторяем поиск, чтобы не создать цикл 401.
-                        if (auth.refreshSession() is DomainResult.Success) {
-                            result = lookup(code)
-                        }
-                    }
+                    val result = lookup(code)
                     state.value =
                         when (result) {
                             is DomainResult.Success -> {
@@ -70,7 +59,7 @@ class BarcodeResultViewModel
                             is DomainResult.Failure -> {
                                 BarcodeLookupState.Unavailable(
                                     if (result.error == DomainError.AuthenticationRequired) {
-                                        if (auth.currentUser.value == null) {
+                                        if (observeCurrentUser().value == null) {
                                             "Для поиска товара по штрихкоду нужно войти в аккаунт"
                                         } else {
                                             "Сервер отклонил сессию для поиска товара. " +

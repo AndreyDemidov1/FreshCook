@@ -17,7 +17,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookTopAppBar
 
 /** Общая разметка экрана: шапка, прокрутка, опционально навигация. */
 @Composable
-fun Practice19Frame(
+fun FreshCookScreenFrame(
     title: String,
     subtitle: String,
     darkTheme: Boolean,

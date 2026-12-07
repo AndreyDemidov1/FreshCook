@@ -9,7 +9,7 @@ import com.example.freshcook.domain.model.Recipe
 import java.util.UUID
 import javax.inject.Inject
 
-/** Реальные вызовы API; реализации кеширующих репозиториев добавляются в практике 16. */
+/** Вызовы внешнего API каталога. */
 class RemoteCatalogDataSource
     @Inject
     constructor(
@@ -20,7 +20,7 @@ class RemoteCatalogDataSource
             if (!gtin.matches(Regex("[0-9]{8,14}"))) {
                 return DomainResult.Failure(DomainError.InvalidInput("gtin", "Введите 8–14 цифр"))
             }
-            // ID создаётся один раз на результат удалённого поиска, сохранение — задача практики 16.
+            // ID создаётся один раз на результат удалённого поиска; сохранением управляет репозиторий.
             return executor.execute(request = { api.findProduct(gtin) }, convert = { dto ->
                 dto.toDomain(localId = UUID.randomUUID().toString())
             })

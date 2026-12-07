@@ -251,7 +251,7 @@ fun FreshCookApp(
                         }
                     }
                     if (entry == null) {
-                        com.example.freshcook.presentation.common.Practice19Frame(
+                        com.example.freshcook.presentation.common.FreshCookScreenFrame(
                             "Изменить продукт",
                             "Загрузка данных",
                             darkTheme,
@@ -488,7 +488,7 @@ fun FreshCookApp(
                             initialRecipe = recipe,
                         )
                     } else {
-                        com.example.freshcook.presentation.common.Practice19Frame(
+                        com.example.freshcook.presentation.common.FreshCookScreenFrame(
                             "Изменить рецепт",
                             "Локальные данные",
                             darkTheme,

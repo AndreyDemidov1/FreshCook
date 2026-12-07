@@ -21,7 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.common.FreshCookScreenFrame
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
 import com.example.freshcook.presentation.ui.components.FreshCookDialog
@@ -42,7 +42,7 @@ fun MealPlanScreen(
 ) {
     var pendingRemove by remember { mutableStateOf<String?>(null) }
     val totalPortions = items.sumOf { it.selection.portions }
-    Practice19Frame(
+    FreshCookScreenFrame(
         "План приготовления",
         "Блюд: ${items.size} · Порций: $totalPortions",
         darkTheme,

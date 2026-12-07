@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.freshcook.R
 import com.example.freshcook.domain.model.BuiltInProductCategories
-import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.common.FreshCookScreenFrame
 import com.example.freshcook.presentation.ui.components.FreshCookCategoryCard
 import com.example.freshcook.presentation.ui.components.FreshCookScreenState
 import com.example.freshcook.presentation.ui.components.FreshCookStatePanel
@@ -20,7 +20,7 @@ fun ProductCategoriesScreen(
     onCategoryClick: (String) -> Unit,
     snackbarHost: @Composable () -> Unit,
 ) {
-    Practice19Frame(
+    FreshCookScreenFrame(
         "Категории",
         "Твои запасы по категориям",
         darkTheme,

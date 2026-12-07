@@ -19,7 +19,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.domain.model.BuiltInProductCategories
 import com.example.freshcook.domain.model.MeasurementUnit
-import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.common.FreshCookScreenFrame
 import com.example.freshcook.presentation.media.PhotoEditorField
 import com.example.freshcook.presentation.media.rememberPhotoEditor
 import com.example.freshcook.presentation.ui.components.FreshCookButton
@@ -67,7 +67,7 @@ fun AddProductScreen(
             "л" to MeasurementUnit.LITER,
         )
     val storage = mapOf("Холодильник" to "fridge", "Морозилка" to "freezer", "Кладовая" to "pantry")
-    Practice19Frame(
+    FreshCookScreenFrame(
         "Добавить продукт",
         "Сохрани продукт в локальные запасы",
         darkTheme,

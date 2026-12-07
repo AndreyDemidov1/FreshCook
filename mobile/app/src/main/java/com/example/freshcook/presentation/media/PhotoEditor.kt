@@ -25,12 +25,13 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
-import com.example.freshcook.platform.media.LocalPhotoStore
+import com.example.freshcook.di.HardwareDependencies
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
 import com.example.freshcook.presentation.ui.components.FreshCookCatalogImage
 import com.example.freshcook.presentation.ui.components.FreshCookDetailImageScale
 import com.example.freshcook.presentation.ui.components.FreshCookDialog
+import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.io.File
@@ -53,6 +54,10 @@ fun rememberPhotoEditor(
     if (LocalInspectionMode.current) return PhotoEditorState(initialUri, false, null, {}, {}, {})
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val importPhotoUseCase =
+        remember(context) {
+            EntryPointAccessors.fromApplication(context.applicationContext, HardwareDependencies::class.java).importPhoto()
+        }
     var imageUri by rememberSaveable(key) { mutableStateOf(initialUri) }
     var capturePath by rememberSaveable(key) { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -66,7 +71,7 @@ fun rememberPhotoEditor(
         error = null
         scope.launch {
             try {
-                imageUri = LocalPhotoStore(context.applicationContext).importPhoto(uri)
+                imageUri = importPhotoUseCase(uri.toString())
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {

@@ -15,7 +15,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class Practice20HardwareTest {
+class BarcodeAndPhotoUseCasesTest {
     @Test fun recognizesProductCodesWithoutOpeningUrls() {
         assertEquals("3017620422003", scannedProductGtin("3017620422003"))
         assertEquals("12345670", scannedProductGtin("12345670"))

@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
 import androidx.exifinterface.media.ExifInterface
+import com.example.freshcook.domain.repository.PhotoStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -14,7 +15,9 @@ import java.util.UUID
 /** Copies user-selected images into app-private storage; no expiring external URI or EXIF metadata. */
 class LocalPhotoStore(
     private val context: Context,
-) {
+) : PhotoStore {
+    override suspend fun importPhoto(source: String): String = importPhoto(Uri.parse(source))
+
     suspend fun importPhoto(uri: Uri): String =
         withContext(Dispatchers.IO) {
             val resolver = context.contentResolver

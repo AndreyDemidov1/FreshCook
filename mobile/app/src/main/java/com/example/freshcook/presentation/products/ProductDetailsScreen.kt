@@ -25,7 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 import com.example.freshcook.domain.model.BuiltInProductCategories
-import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.common.FreshCookScreenFrame
 import com.example.freshcook.presentation.common.unitLabel
 import com.example.freshcook.presentation.ui.components.FreshCookCatalogImage
 import com.example.freshcook.presentation.ui.components.FreshCookDetailImageScale
@@ -62,7 +62,7 @@ fun ProductDetailsScreen(
             Text("Эта партия будет удалена с устройства. Другие партии этого товара сохранятся.")
         }
     }
-    Practice19Frame(
+    FreshCookScreenFrame(
         title = "Детали продукта",
         subtitle = "Сведения о локальных запасах",
         darkTheme = darkTheme,

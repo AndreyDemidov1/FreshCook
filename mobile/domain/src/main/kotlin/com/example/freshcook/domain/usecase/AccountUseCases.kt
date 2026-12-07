@@ -73,3 +73,27 @@ class UpdateProfileNameUseCase(
             is DomainResult.Failure -> result
         }
 }
+
+class ObserveCurrentUserUseCase(
+    private val repository: AuthRepository,
+) {
+    operator fun invoke() = repository.currentUser
+}
+
+class RestoreSessionUseCase(
+    private val repository: AuthRepository,
+) {
+    suspend operator fun invoke() = repository.restoreSession()
+}
+
+class SignOutUseCase(
+    private val repository: AuthRepository,
+) {
+    suspend operator fun invoke() = repository.signOut()
+}
+
+class DeleteAccountUseCase(
+    private val repository: AuthRepository,
+) {
+    suspend operator fun invoke() = repository.deleteAccount()
+}

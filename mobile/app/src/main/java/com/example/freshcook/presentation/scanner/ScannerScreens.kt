@@ -16,7 +16,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.domain.common.gtinValidationError
 import com.example.freshcook.domain.common.isValidGtin
-import com.example.freshcook.presentation.common.Practice19Frame
+import com.example.freshcook.presentation.common.FreshCookScreenFrame
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
 import com.example.freshcook.presentation.ui.components.FreshCookCatalogImage
@@ -45,7 +45,7 @@ fun BarcodeScannerScreen(
         )
     }
 
-    Practice19Frame(
+    FreshCookScreenFrame(
         "Штрихкод товара",
         "Поиск товара по штрихкоду",
         darkTheme,
@@ -102,7 +102,7 @@ fun BarcodeResultScreen(
     onAddProduct: (String, String, String?) -> Unit,
     snackbarHost: @Composable () -> Unit,
 ) {
-    Practice19Frame(
+    FreshCookScreenFrame(
         "Результат поиска",
         "Штрихкод: $code",
         darkTheme,
