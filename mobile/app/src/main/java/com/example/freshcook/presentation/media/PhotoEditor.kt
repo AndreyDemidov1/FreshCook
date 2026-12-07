@@ -1,7 +1,6 @@
 package com.example.freshcook.presentation.media
 
 import android.Manifest
-import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -13,27 +12,28 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
-import com.example.freshcook.di.HardwareDependencies
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.freshcook.presentation.common.CameraPermissionAction
+import com.example.freshcook.presentation.common.cameraPermissionAction
+import com.example.freshcook.presentation.common.openCameraSettings
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
 import com.example.freshcook.presentation.ui.components.FreshCookCatalogImage
 import com.example.freshcook.presentation.ui.components.FreshCookDetailImageScale
 import com.example.freshcook.presentation.ui.components.FreshCookDialog
-import dagger.hilt.android.EntryPointAccessors
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 import java.io.File
 
 class PhotoEditorState(
@@ -43,6 +43,7 @@ class PhotoEditorState(
     val pick: () -> Unit,
     val capture: () -> Unit,
     val remove: () -> Unit,
+    val openSettings: (() -> Unit)? = null,
 )
 
 /** Launchers live at screen scope, not in a disposable LazyColumn item. */
@@ -53,34 +54,28 @@ fun rememberPhotoEditor(
 ): PhotoEditorState {
     if (LocalInspectionMode.current) return PhotoEditorState(initialUri, false, null, {}, {}, {})
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val importPhotoUseCase =
-        remember(context) {
-            EntryPointAccessors.fromApplication(context.applicationContext, HardwareDependencies::class.java).importPhoto()
-        }
-    var imageUri by rememberSaveable(key) { mutableStateOf(initialUri) }
+    val vm: PhotoEditorViewModel = hiltViewModel(key = "photo-editor-$key")
+    val draft by vm.state.collectAsStateWithLifecycle()
+    LaunchedEffect(vm, initialUri) { vm.initialize(initialUri) }
     var capturePath by rememberSaveable(key) { mutableStateOf<String?>(null) }
-    var busy by remember { mutableStateOf(false) }
     var error by rememberSaveable(key) { mutableStateOf<String?>(null) }
+    var denied by rememberSaveable(key) { mutableStateOf(false) }
+    var settingsNeeded by rememberSaveable(key) { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        val action = cameraPermissionAction(context, denied)
+        if (action == CameraPermissionAction.OPEN_CAMERA) {
+            if (denied) error = null
+            denied = false
+        }
+        settingsNeeded = action == CameraPermissionAction.OPEN_SETTINGS
+    }
 
     fun importPhoto(
         uri: Uri,
         temporary: File? = null,
     ) {
-        busy = true
         error = null
-        scope.launch {
-            try {
-                imageUri = importPhotoUseCase(uri.toString())
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                error = "Не удалось прочитать фотографию. Выбери другое изображение."
-            } finally {
-                temporary?.delete()
-                busy = false
-            }
-        }
+        vm.selectPhoto(uri.toString()) { temporary?.delete() }
     }
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -113,14 +108,21 @@ fun rememberPhotoEditor(
     }
     val permission =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            if (granted) launchCamera() else error = "Нет разрешения на камеру. Разреши доступ в настройках или выбери фото."
+            denied = !granted
+            settingsNeeded = cameraPermissionAction(context, denied) == CameraPermissionAction.OPEN_SETTINGS
+            if (granted) {
+                launchCamera()
+            } else {
+                error = "Камера нужна для съёмки. Можно разрешить доступ или выбрать фото из галереи."
+            }
         }
     return PhotoEditorState(
-        imageUri,
-        busy || capturePath != null,
-        error,
+        if (draft.initialized) draft.imageUri else initialUri,
+        draft.busy || capturePath != null || !draft.initialized,
+        error ?: draft.error,
         pick = {
             error = null
+            vm.clearError()
             try {
                 picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             } catch (_: Exception) {
@@ -129,16 +131,44 @@ fun rememberPhotoEditor(
         },
         capture = {
             error = null
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
-                launchCamera()
-            } else {
-                permission.launch(Manifest.permission.CAMERA)
+            vm.clearError()
+            when (cameraPermissionAction(context, denied)) {
+                CameraPermissionAction.OPEN_CAMERA -> {
+                    launchCamera()
+                }
+
+                CameraPermissionAction.UNAVAILABLE -> {
+                    error = "Камера недоступна. Можно выбрать фото из галереи."
+                }
+
+                CameraPermissionAction.OPEN_SETTINGS -> {
+                    settingsNeeded = true
+                    error = "Доступ к камере запрещён. Его можно включить в системных настройках."
+                }
+
+                CameraPermissionAction.REQUEST,
+                CameraPermissionAction.EXPLAIN_AND_REQUEST,
+                -> {
+                    try {
+                        permission.launch(Manifest.permission.CAMERA)
+                    } catch (_: Exception) {
+                        error = "Не удалось запросить разрешение на камеру."
+                    }
+                }
             }
         },
         remove = {
-            imageUri = null
+            vm.remove()
             error = null
         },
+        openSettings =
+            if (settingsNeeded) {
+                {
+                    if (!openCameraSettings(context)) error = "Не удалось открыть настройки устройства."
+                }
+            } else {
+                null
+            },
     )
 }
 
@@ -195,6 +225,15 @@ fun PhotoEditorField(
             FreshCookButton("Удалить своё фото", {
                 confirmRemove = true
             }, Modifier.fillMaxWidth(), enabled = available, style = FreshCookButtonStyle.SECONDARY)
+        }
+        state.openSettings?.let { openSettings ->
+            FreshCookButton(
+                "Настройки разрешений",
+                openSettings,
+                Modifier.fillMaxWidth(),
+                enabled = available,
+                style = FreshCookButtonStyle.SECONDARY,
+            )
         }
         if (state.busy) Text("Обработка фотографии…", style = MaterialTheme.typography.bodySmall)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
