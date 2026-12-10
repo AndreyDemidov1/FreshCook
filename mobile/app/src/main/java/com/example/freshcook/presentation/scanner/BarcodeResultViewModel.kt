@@ -13,6 +13,7 @@ import com.example.freshcook.presentation.common.userMessage
 import com.example.freshcook.presentation.navigation.BarcodeResultRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -41,47 +42,50 @@ class BarcodeResultViewModel
         val code = savedStateHandle.toRoute<BarcodeResultRoute>().gtin
         val state = MutableStateFlow<BarcodeLookupState>(BarcodeLookupState.Loading)
 
+        private var lookupJob: Job? = null
+
         init {
             retry()
         }
 
         fun retry() {
-            viewModelScope.launch {
-                state.value = BarcodeLookupState.Loading
-                try {
-                    val result = lookup(code)
-                    state.value =
-                        when (result) {
-                            is DomainResult.Success -> {
-                                BarcodeLookupState.Found(result.value)
-                            }
+            if (lookupJob?.isActive == true) return
+            lookupJob =
+                viewModelScope.launch {
+                    state.value = BarcodeLookupState.Loading
+                    try {
+                        val result = lookup(code)
+                        state.value =
+                            when (result) {
+                                is DomainResult.Success -> {
+                                    BarcodeLookupState.Found(result.value)
+                                }
 
-                            is DomainResult.Failure -> {
-                                BarcodeLookupState.Unavailable(
-                                    if (result.error == DomainError.AuthenticationRequired) {
-                                        if (observeCurrentUser().value == null) {
-                                            "Для поиска товара по штрихкоду нужно войти в аккаунт"
+                                is DomainResult.Failure -> {
+                                    BarcodeLookupState.Unavailable(
+                                        if (result.error == DomainError.AuthenticationRequired) {
+                                            if (observeCurrentUser().value == null) {
+                                                "Для поиска товара по штрихкоду нужно войти в аккаунт"
+                                            } else {
+                                                "Сессия не подтверждена сервером. Войди в аккаунт снова и повтори поиск."
+                                            }
+                                        } else if (result.error is DomainError.NotFound) {
+                                            "В каталоге нет товара с этим штрихкодом. Можно добавить его вручную."
                                         } else {
-                                            "Сервер отклонил сессию для поиска товара. " +
-                                                "Выйди и войди снова. Если ошибка повторится — проверь функцию products-lookup"
-                                        }
-                                    } else if (result.error is DomainError.NotFound) {
-                                        "В каталоге нет товара с этим штрихкодом. Можно добавить его вручную."
-                                    } else {
-                                        result.error.userMessage()
-                                    },
-                                    notFound = result.error is DomainError.NotFound,
-                                )
+                                            result.error.userMessage()
+                                        },
+                                        notFound = result.error is DomainError.NotFound,
+                                    )
+                                }
                             }
-                        }
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    state.value =
-                        BarcodeLookupState.Unavailable(
-                            "Не удалось выполнить поиск. Можно добавить продукт вручную",
-                        )
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        state.value =
+                            BarcodeLookupState.Unavailable(
+                                "Не удалось выполнить поиск. Можно добавить продукт вручную",
+                            )
+                    }
                 }
-            }
         }
     }

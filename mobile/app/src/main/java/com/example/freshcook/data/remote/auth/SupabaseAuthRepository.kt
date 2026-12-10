@@ -70,7 +70,7 @@ class SupabaseAuthRepository
                     throw cancelled
                 } catch (error: HttpException) {
                     val code = authErrorCode(error)
-                    if (code in revokedSessionCodes) {
+                    if (error.code() in 400..499 && code in revokedSessionCodes) {
                         clearSession()
                         DomainResult.Failure(DomainError.ExternalFailure("Сессия завершена. Войди в аккаунт снова"))
                     } else {
@@ -242,10 +242,12 @@ class SupabaseAuthRepository
             refreshing: Boolean = false,
         ): DomainError {
             if (status == 429) return DomainError.RateLimited
+            if (status == 408 || status == 504) return DomainError.RequestTimeout
+            if (status in 500..599) return DomainError.ExternalFailure("Сервер временно недоступен. Повтори попытку позднее")
+            if (!refreshing && status in 400..499 && code == "email_not_confirmed") return DomainError.EmailNotConfirmed
             val message =
                 when {
                     code == "invalid_credentials" && !refreshing -> "Неверная почта или пароль"
-                    code == "email_not_confirmed" -> "Подтверди электронную почту перед входом"
                     refreshing -> "Не удалось обновить сессию. Повтори попытку"
                     status == 403 -> "Доступ запрещён"
                     status == 422 -> "Данные не приняты сервером. Проверь поля"

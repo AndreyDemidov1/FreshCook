@@ -1,5 +1,6 @@
 package com.example.freshcook.presentation.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,6 +9,7 @@ import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,8 +29,9 @@ import androidx.navigation.toRoute
 import com.example.freshcook.domain.model.AppThemeMode
 import com.example.freshcook.presentation.account.AccountEvent
 import com.example.freshcook.presentation.account.AccountViewModel
-import com.example.freshcook.presentation.account.CheckEmailScreen
 import com.example.freshcook.presentation.account.EditProfileScreen
+import com.example.freshcook.presentation.account.EmailCodeScreen
+import com.example.freshcook.presentation.account.EmailCodeViewModel
 import com.example.freshcook.presentation.account.LoginScreen
 import com.example.freshcook.presentation.account.ProfileScreen
 import com.example.freshcook.presentation.account.RecoverScreen
@@ -65,6 +68,7 @@ import com.example.freshcook.presentation.shopping.ShoppingViewModel
 import com.example.freshcook.presentation.theme.ThemeViewModel
 import com.example.freshcook.presentation.ui.components.FreshCookTab
 import com.example.freshcook.presentation.ui.theme.FreshCookTheme
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 @Composable
@@ -79,6 +83,8 @@ fun FreshCookApp(
     val avatar by accountViewModel.avatar.collectAsStateWithLifecycle()
     val activeAvatar = avatar?.takeIf { it.userId == user?.id }
     val accountErrors by accountViewModel.fieldErrors.collectAsStateWithLifecycle()
+    val actionFailure by accountViewModel.actionFailure.collectAsStateWithLifecycle()
+    val sessionError by accountViewModel.sessionError.collectAsStateWithLifecycle()
     val darkTheme =
         when (settings.themeMode) {
             AppThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -130,6 +136,16 @@ fun FreshCookApp(
         accountViewModel.messages.collect { snackbarState.showSnackbar(it, duration = SnackbarDuration.Short) }
     }
     LaunchedEffect(accountViewModel) {
+        accountViewModel.actionFailureEvents.collectLatest {
+            snackbarState.showSnackbar(it, duration = SnackbarDuration.Long)
+        }
+    }
+    LaunchedEffect(sessionError) {
+        val message = sessionError ?: return@LaunchedEffect
+        val result = snackbarState.showSnackbar(message, actionLabel = "Повторить", duration = SnackbarDuration.Long)
+        if (result == SnackbarResult.ActionPerformed) accountViewModel.restoreSession()
+    }
+    LaunchedEffect(accountViewModel) {
         accountViewModel.events.collect { event ->
             when (event) {
                 AccountEvent.SIGNED_IN -> {
@@ -141,12 +157,11 @@ fun FreshCookApp(
                 }
 
                 AccountEvent.NEEDS_CONFIRMATION -> {
-                    controller.navigate(CheckEmailRoute)
+                    controller.navigate(CheckEmailRoute(email = accountViewModel.confirmationEmail.value))
                 }
 
                 AccountEvent.RECOVERY_SENT -> {
-                    snackbarState.showSnackbar("Проверь почту: письмо для восстановления отправлено", duration = SnackbarDuration.Short)
-                    // Не разлогиниваем пользователя при запросе смены пароля из профиля.
+                    controller.navigate(CheckEmailRoute(recovery = true, email = accountViewModel.confirmationEmail.value))
                 }
 
                 AccountEvent.PROFILE_UPDATED -> {
@@ -326,6 +341,7 @@ fun FreshCookApp(
                         { id -> controller.navigate(RecipeDetailsRoute(id)) },
                         snackbarHost = snackbarHost,
                         onMyRecipes = { controller.navigate(MyRecipesRoute) },
+                        onRetrySaved = vm::reloadSaved,
                     )
                 }
                 composable<RecipeDetailsRoute> { entry ->
@@ -633,12 +649,18 @@ fun FreshCookApp(
                             controller.navigate(EditProfileRoute)
                         },
                         { controller.navigate(SettingsRoute) },
-                        { controller.navigate(SecurityRoute) },
+                        {
+                            accountViewModel.clearErrors()
+                            controller.navigate(SecurityRoute)
+                        },
                         { controller.navigate(SyncOverviewRoute) },
                         accountViewModel::logout,
                         accountBusy,
                         snackbarHost,
                         avatarUri = activeAvatar?.imageUri,
+                        sessionError = sessionError,
+                        onRetrySession = accountViewModel::restoreSession,
+                        logoutError = actionFailure?.takeIf { it.action == AccountEvent.SIGNED_OUT }?.message,
                     )
                 }
                 composable<SyncOverviewRoute> {
@@ -656,6 +678,7 @@ fun FreshCookApp(
                     )
                 }
                 composable<LoginRoute> {
+                    val loginFailure = actionFailure?.takeIf { it.action == AccountEvent.SIGNED_IN }
                     LoginScreen(
                         darkTheme,
                         themeViewModel::setDarkTheme,
@@ -672,6 +695,13 @@ fun FreshCookApp(
                         accountBusy,
                         accountErrors,
                         snackbarHost,
+                        requestError = loginFailure?.message,
+                        confirmationEmail = loginFailure?.confirmationEmail,
+                        onConfirmEmail = { email ->
+                            accountViewModel.clearErrors()
+                            controller.navigate(CheckEmailRoute(email = email))
+                        },
+                        onCredentialsChanged = { accountViewModel.clearErrors() },
                     )
                 }
                 composable<RegisterRoute> {
@@ -683,6 +713,7 @@ fun FreshCookApp(
                         accountBusy,
                         accountErrors,
                         snackbarHost,
+                        requestError = actionFailure?.takeIf { it.action == AccountEvent.NEEDS_CONFIRMATION }?.message,
                     )
                 }
                 composable<RecoverRoute> {
@@ -694,14 +725,35 @@ fun FreshCookApp(
                         accountBusy,
                         accountErrors,
                         snackbarHost,
+                        requestError = actionFailure?.takeIf { it.action == AccountEvent.RECOVERY_SENT }?.message,
                     )
                 }
-                composable<CheckEmailRoute> {
-                    CheckEmailScreen(
-                        darkTheme,
-                        themeViewModel::setDarkTheme,
-                        { controller.navigate(LoginRoute) },
-                        snackbarHost,
+                composable<CheckEmailRoute> { entry ->
+                    val route = entry.toRoute<CheckEmailRoute>()
+                    val vm: EmailCodeViewModel = hiltViewModel()
+                    val state by vm.state.collectAsStateWithLifecycle()
+                    LaunchedEffect(vm) { vm.initialize(route.email, route.recovery) }
+                    LaunchedEffect(vm) {
+                        vm.messages.collect { snackbarState.showSnackbar(it, duration = SnackbarDuration.Long) }
+                    }
+                    val close = {
+                        if (!state.busy) controller.popBackStack()
+                        Unit
+                    }
+                    BackHandler { close() }
+                    EmailCodeScreen(
+                        state = state,
+                        darkTheme = darkTheme,
+                        onThemeChange = themeViewModel::setDarkTheme,
+                        onBack = close,
+                        onEmailChange = vm::changeEmail,
+                        onVerify = vm::verify,
+                        onResend = vm::resend,
+                        onSave = vm::savePassword,
+                        onLogin = {
+                            controller.navigate(LoginRoute) { popUpTo<ProductsRoute> { inclusive = false } }
+                        },
+                        snackbarHost = snackbarHost,
                     )
                 }
                 composable<EditProfileRoute> {
@@ -716,6 +768,7 @@ fun FreshCookApp(
                         snackbarHost,
                         avatar = activeAvatar,
                         onSaveAvatar = accountViewModel::updateAvatar,
+                        requestError = actionFailure?.takeIf { it.action == AccountEvent.PROFILE_UPDATED }?.message,
                     )
                 }
                 composable<SecurityRoute> {
@@ -728,6 +781,8 @@ fun FreshCookApp(
                         accountViewModel::deleteAccount,
                         accountBusy,
                         snackbarHost,
+                        recoveryError = actionFailure?.takeIf { it.action == AccountEvent.RECOVERY_SENT }?.message,
+                        deleteError = actionFailure?.takeIf { it.action == AccountEvent.ACCOUNT_DELETED }?.message,
                     )
                 }
                 composable<SettingsRoute> {

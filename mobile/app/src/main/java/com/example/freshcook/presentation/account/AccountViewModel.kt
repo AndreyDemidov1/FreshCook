@@ -18,6 +18,7 @@ import com.example.freshcook.presentation.common.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -31,7 +32,20 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class AccountEvent { SIGNED_IN, NEEDS_CONFIRMATION, RECOVERY_SENT, PROFILE_UPDATED, SIGNED_OUT, ACCOUNT_DELETED }
+enum class AccountEvent {
+    SIGNED_IN,
+    NEEDS_CONFIRMATION,
+    RECOVERY_SENT,
+    PROFILE_UPDATED,
+    SIGNED_OUT,
+    ACCOUNT_DELETED,
+}
+
+data class AccountActionFailure(
+    val action: AccountEvent,
+    val message: String,
+    val confirmationEmail: String? = null,
+)
 
 data class ProfileAvatarState(
     val userId: String,
@@ -67,7 +81,16 @@ class AccountViewModel
                     }
                 }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
         val busy = MutableStateFlow(false)
+        private val mutableConfirmationEmail = MutableStateFlow("")
+        val confirmationEmail: StateFlow<String> = mutableConfirmationEmail
         val fieldErrors = MutableStateFlow<Map<String, String>>(emptyMap())
+        private val mutableActionFailure = MutableStateFlow<AccountActionFailure?>(null)
+        val actionFailure: StateFlow<AccountActionFailure?> = mutableActionFailure
+        private val actionFailureEventsFlow = MutableSharedFlow<String>(extraBufferCapacity = 1)
+        val actionFailureEvents = actionFailureEventsFlow.asSharedFlow()
+        private val mutableSessionError = MutableStateFlow<String?>(null)
+        val sessionError: StateFlow<String?> = mutableSessionError
+        private var restoreJob: Job? = null
         private val messagesFlow = MutableSharedFlow<String>(extraBufferCapacity = 1)
         val messages = messagesFlow.asSharedFlow()
         private val eventsFlow = MutableSharedFlow<AccountEvent>(extraBufferCapacity = 1)
@@ -79,22 +102,33 @@ class AccountViewModel
 
         /** Повторяем проверку сессии, когда приложение возвращается на передний план. */
         fun restoreSession() {
-            viewModelScope.launch {
-                when (val result = restore()) {
-                    is DomainResult.Failure -> messagesFlow.emit(result.error.userMessage())
-                    is DomainResult.Success -> Unit
+            if (restoreJob?.isActive == true || busy.value) return
+            mutableSessionError.value = null
+            restoreJob =
+                viewModelScope.launch {
+                    try {
+                        mutableSessionError.value =
+                            when (val result = restore()) {
+                                is DomainResult.Failure -> result.error.userMessage()
+                                is DomainResult.Success -> null
+                            }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        mutableSessionError.value = "Не удалось проверить сессию. Повтори попытку."
+                    }
                 }
-            }
         }
 
         fun clearErrors() {
             fieldErrors.value = emptyMap()
+            mutableActionFailure.value = null
         }
 
         fun login(
             email: String,
             password: String,
-        ) = runAction(AccountEvent.SIGNED_IN) { signInUseCase(email, password) }
+        ) = runAction(AccountEvent.SIGNED_IN, loginEmail = email.trim()) { signInUseCase(email, password) }
 
         fun register(
             name: String,
@@ -108,22 +142,33 @@ class AccountViewModel
                 try {
                     when (val result = registerUseCase(name, email, password)) {
                         is DomainResult.Failure -> {
-                            showError(result.error)
+                            showError(AccountEvent.NEEDS_CONFIRMATION, result.error)
                         }
 
                         is DomainResult.Success -> {
+                            mutableSessionError.value = null
+                            if (result.value == null) mutableConfirmationEmail.value = email.trim()
                             eventsFlow.emit(
                                 if (result.value == null) AccountEvent.NEEDS_CONFIRMATION else AccountEvent.SIGNED_IN,
                             )
                         }
                     }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    showActionFailure(AccountEvent.NEEDS_CONFIRMATION, "Не удалось выполнить регистрацию")
                 } finally {
                     busy.value = false
                 }
             }
         }
 
-        fun recover(email: String) = runAction(AccountEvent.RECOVERY_SENT) { resetUseCase(email) }
+        fun recover(email: String) =
+            runAction(AccountEvent.RECOVERY_SENT) {
+                resetUseCase(email).also {
+                    if (it is DomainResult.Success) mutableConfirmationEmail.value = email.trim()
+                }
+            }
 
         fun updateName(name: String) = runAction(AccountEvent.PROFILE_UPDATED) { updateNameUseCase(name) }
 
@@ -155,6 +200,7 @@ class AccountViewModel
 
         private fun <T> runAction(
             event: AccountEvent,
+            loginEmail: String? = null,
             operation: suspend () -> DomainResult<T>,
         ) {
             if (busy.value) return
@@ -163,24 +209,52 @@ class AccountViewModel
                 clearErrors()
                 try {
                     when (val result = operation()) {
-                        is DomainResult.Success -> eventsFlow.emit(event)
-                        is DomainResult.Failure -> showError(result.error)
+                        is DomainResult.Success -> {
+                            if (event == AccountEvent.SIGNED_IN || event == AccountEvent.SIGNED_OUT ||
+                                event == AccountEvent.ACCOUNT_DELETED
+                            ) {
+                                mutableSessionError.value = null
+                            }
+                            eventsFlow.emit(event)
+                        }
+
+                        is DomainResult.Failure -> {
+                            if (event == AccountEvent.SIGNED_IN &&
+                                result.error == DomainError.EmailNotConfirmed && loginEmail != null
+                            ) {
+                                showActionFailure(event, result.error.userMessage(), confirmationEmail = loginEmail)
+                            } else {
+                                showError(event, result.error)
+                            }
+                        }
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (_: Exception) {
-                    messagesFlow.emit("Не удалось выполнить операцию. Попробуй ещё раз")
+                    showActionFailure(event, "Не удалось выполнить операцию. Попробуй ещё раз")
                 } finally {
                     busy.value = false
                 }
             }
         }
 
-        private suspend fun showError(error: DomainError) {
-            if (error is DomainError.InvalidInput) {
+        private suspend fun showError(
+            action: AccountEvent,
+            error: DomainError,
+        ) {
+            if (error is DomainError.InvalidInput && error.field in setOf("email", "password", "name")) {
                 fieldErrors.value = mapOf(error.field to error.reason)
             } else {
-                messagesFlow.emit(error.userMessage())
+                showActionFailure(action, error.userMessage())
             }
+        }
+
+        private suspend fun showActionFailure(
+            action: AccountEvent,
+            message: String,
+            confirmationEmail: String? = null,
+        ) {
+            mutableActionFailure.value = AccountActionFailure(action, message, confirmationEmail)
+            actionFailureEventsFlow.emit(message)
         }
     }

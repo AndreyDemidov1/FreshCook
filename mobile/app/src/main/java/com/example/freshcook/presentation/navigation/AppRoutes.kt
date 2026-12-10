@@ -52,7 +52,10 @@ data object RegisterRoute
 data object RecoverRoute
 
 @Serializable
-data object CheckEmailRoute
+data class CheckEmailRoute(
+    val recovery: Boolean = false,
+    val email: String = "",
+)
 
 @Serializable
 data object EditProfileRoute

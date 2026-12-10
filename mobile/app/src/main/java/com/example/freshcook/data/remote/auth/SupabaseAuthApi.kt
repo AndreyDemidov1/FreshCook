@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonObject
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.Headers
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -31,6 +32,24 @@ data class RecoverDto(
 )
 
 @Serializable
+data class ResendConfirmationDto(
+    val email: String,
+    val type: String,
+)
+
+@Serializable
+data class VerifyEmailCodeDto(
+    val email: String,
+    val token: String,
+    val type: String,
+)
+
+@Serializable
+data class ChangePasswordDto(
+    val password: String,
+)
+
+@Serializable
 data class RefreshDto(
     @SerialName("refresh_token") val refreshToken: String,
 )
@@ -45,6 +64,7 @@ data class AuthUserDto(
     val id: String,
     val email: String? = null,
     @SerialName("user_metadata") val metadata: JsonObject = JsonObject(emptyMap()),
+    @SerialName("email_confirmed_at") val emailConfirmedAt: String? = null,
 )
 
 @Serializable
@@ -89,6 +109,22 @@ interface SupabaseAuthApi {
     suspend fun recover(
         @Body body: RecoverDto,
     )
+
+    @POST("auth/v1/resend")
+    suspend fun resendConfirmation(
+        @Body body: ResendConfirmationDto,
+    )
+
+    @POST("auth/v1/verify")
+    suspend fun verifyEmailCode(
+        @Body body: VerifyEmailCodeDto,
+    ): AuthResponseDto
+
+    @PUT("auth/v1/user")
+    suspend fun changePassword(
+        @Header("Authorization") authorization: String,
+        @Body changes: ChangePasswordDto,
+    ): AuthUserDto
 
     @GET("auth/v1/user")
     suspend fun getUser(): AuthUserDto

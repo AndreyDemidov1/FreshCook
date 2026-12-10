@@ -116,7 +116,11 @@ fun RecipeDetailsScreen(
 
             is RecipeDetailsUiState.Error -> {
                 Column(Modifier.fillMaxSize().padding(padding).padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    FreshCookStatePanel(state = FreshCookScreenState.ERROR, description = state.message)
+                    FreshCookStatePanel(
+                        state = FreshCookScreenState.ERROR,
+                        title = "Не удалось загрузить рецепт",
+                        description = state.message,
+                    )
                     FreshCookButton(text = "Повторить", onClick = onRetry, modifier = Modifier.fillMaxWidth())
                 }
             }

@@ -52,9 +52,14 @@ fun LoginScreen(
     busy: Boolean,
     errors: Map<String, String>,
     snackbarHost: @Composable () -> Unit,
+    requestError: String? = null,
+    confirmationEmail: String? = null,
+    onConfirmEmail: ((String) -> Unit)? = null,
+    onCredentialsChanged: () -> Unit = {},
 ) {
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
+    val needsConfirmation = confirmationEmail != null && confirmationEmail == email.trim() && onConfirmEmail != null
     FreshCookScreenFrame(
         "Вход",
         "Возвращай свои продукты и рецепты",
@@ -67,15 +72,47 @@ fun LoginScreen(
             item {
                 FreshCookTextField(
                     email,
-                    { email = it },
+                    {
+                        email = it
+                        onCredentialsChanged()
+                    },
                     "Электронная почта",
                     error = errors["email"],
+                    enabled = !busy,
                     placeholder = "name@example.com",
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 )
             }
-            item { FreshCookPasswordField(password, { password = it }, "Пароль", error = errors["password"]) }
-            item { FreshCookButton("Войти", { onLogin(email, password) }, Modifier.fillMaxWidth(), isLoading = busy) }
+            item {
+                FreshCookPasswordField(
+                    password,
+                    {
+                        password = it
+                        onCredentialsChanged()
+                    },
+                    "Пароль",
+                    error = errors["password"],
+                    enabled = !busy,
+                )
+            }
+            item {
+                FreshCookButton(
+                    when {
+                        needsConfirmation -> "Подтвердить почту"
+                        requestError != null -> "Повторить"
+                        else -> "Войти"
+                    },
+                    {
+                        if (needsConfirmation) {
+                            onConfirmEmail?.invoke(email.trim())
+                        } else {
+                            onLogin(email, password)
+                        }
+                    },
+                    Modifier.fillMaxWidth(),
+                    isLoading = busy,
+                )
+            }
             item { TextButton(onClick = onRecover) { Text("Забыли пароль?") } }
             item { OutlineAction("Создать аккаунт", onRegister) }
             item { TextButton(onClick = onBack) { Text("Продолжить без входа") } }
@@ -92,6 +129,7 @@ fun RegisterScreen(
     busy: Boolean,
     errors: Map<String, String>,
     snackbarHost: @Composable () -> Unit,
+    requestError: String? = null,
 ) {
     var name by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
@@ -133,7 +171,7 @@ fun RegisterScreen(
             }
             item {
                 FreshCookButton(
-                    "Зарегистрироваться",
+                    if (requestError == null) "Зарегистрироваться" else "Повторить",
                     { onRegister(name, email, password) },
                     Modifier.fillMaxWidth(),
                     isLoading = busy,
@@ -153,6 +191,7 @@ fun RecoverScreen(
     busy: Boolean,
     errors: Map<String, String>,
     snackbarHost: @Composable () -> Unit,
+    requestError: String? = null,
 ) {
     var email by rememberSaveable { mutableStateOf("") }
     FreshCookScreenFrame(
@@ -174,35 +213,15 @@ fun RecoverScreen(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 )
             }
-            item { FreshCookButton("Отправить ссылку", { onRecover(email) }, Modifier.fillMaxWidth(), isLoading = busy) }
-            item { OutlineAction("Вернуться ко входу", onBack) }
-        },
-    )
-}
-
-@Composable
-fun CheckEmailScreen(
-    darkTheme: Boolean,
-    onThemeChange: (Boolean) -> Unit,
-    onBack: () -> Unit,
-    snackbarHost: @Composable () -> Unit,
-) {
-    FreshCookScreenFrame(
-        "Подтверждение",
-        "Проверь свою почту",
-        darkTheme,
-        onThemeChange,
-        onBack,
-        snackbarHost = snackbarHost,
-        content = {
-            item { Text("Подтверди электронную почту", style = MaterialTheme.typography.titleLarge) }
             item {
-                Text(
-                    "Мы отправили письмо. Перейди по ссылке из письма, затем войди в аккаунт.",
-                    style = MaterialTheme.typography.bodyMedium,
+                FreshCookButton(
+                    if (requestError == null) "Отправить ссылку" else "Повторить",
+                    { onRecover(email) },
+                    Modifier.fillMaxWidth(),
+                    isLoading = busy,
                 )
             }
-            item { FreshCookButton("Перейти ко входу", onBack, Modifier.fillMaxWidth()) }
+            item { OutlineAction("Вернуться ко входу", onBack) }
         },
     )
 }
@@ -222,6 +241,9 @@ fun ProfileScreen(
     busy: Boolean,
     snackbarHost: @Composable () -> Unit,
     avatarUri: String? = null,
+    sessionError: String? = null,
+    onRetrySession: () -> Unit = {},
+    logoutError: String? = null,
 ) {
     var showLogoutConfirmation by rememberSaveable { mutableStateOf(false) }
     if (showLogoutConfirmation && user != null) {
@@ -253,6 +275,9 @@ fun ProfileScreen(
                     avatarUri = avatarUri,
                 )
             }
+            if (sessionError != null) {
+                item { FreshCookButton("Повторить", onRetrySession, Modifier.fillMaxWidth(), enabled = !busy) }
+            }
             if (user == null) {
                 item { FreshCookButton("Войти в аккаунт", onLogin, Modifier.fillMaxWidth()) }
                 item {
@@ -275,7 +300,7 @@ fun ProfileScreen(
             if (user != null) {
                 item {
                     FreshCookButton(
-                        "Выйти из аккаунта",
+                        if (logoutError == null) "Выйти из аккаунта" else "Повторить",
                         { showLogoutConfirmation = true },
                         Modifier.fillMaxWidth(),
                         enabled = !busy,
@@ -299,6 +324,7 @@ fun EditProfileScreen(
     snackbarHost: @Composable () -> Unit,
     avatar: ProfileAvatarState? = null,
     onSaveAvatar: (String, String?) -> Unit = { _, _ -> },
+    requestError: String? = null,
 ) {
     var name by rememberSaveable(user?.id) { mutableStateOf(user?.displayName.orEmpty()) }
     val photo =
@@ -362,7 +388,7 @@ fun EditProfileScreen(
             }
             item {
                 FreshCookButton(
-                    "Сохранить имя",
+                    if (requestError == null) "Сохранить имя" else "Повторить",
                     { onSave(name) },
                     Modifier.fillMaxWidth(),
                     enabled = user != null && photo?.busy != true && (photo == null || photo.imageUri == avatar?.imageUri),
@@ -383,6 +409,8 @@ fun SecurityScreen(
     onDeleteAccount: () -> Unit,
     busy: Boolean,
     snackbarHost: @Composable () -> Unit,
+    recoveryError: String? = null,
+    deleteError: String? = null,
 ) {
     var showDeleteConfirmation by rememberSaveable { mutableStateOf(false) }
     if (showDeleteConfirmation) {
@@ -419,7 +447,7 @@ fun SecurityScreen(
             }
             item {
                 FreshCookButton(
-                    "Отправить письмо",
+                    if (recoveryError == null) "Отправить письмо" else "Повторить",
                     { user?.email?.let(onResetPassword) },
                     Modifier.fillMaxWidth(),
                     enabled = user != null,
@@ -437,7 +465,7 @@ fun SecurityScreen(
             }
             item {
                 FreshCookButton(
-                    "Удалить аккаунт",
+                    if (deleteError == null) "Удалить аккаунт" else "Повторить",
                     { showDeleteConfirmation = true },
                     Modifier.fillMaxWidth(),
                     enabled = user != null && !busy,

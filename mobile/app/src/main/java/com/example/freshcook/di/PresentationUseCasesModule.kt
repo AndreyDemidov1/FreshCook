@@ -1,6 +1,7 @@
 package com.example.freshcook.di
 
 import com.example.freshcook.domain.repository.AuthRepository
+import com.example.freshcook.domain.repository.EmailAuthRepository
 import com.example.freshcook.domain.repository.MealPlanRepository
 import com.example.freshcook.domain.repository.ProductRepository
 import com.example.freshcook.domain.repository.ProductStockWriter
@@ -10,6 +11,7 @@ import com.example.freshcook.domain.repository.SettingsRepository
 import com.example.freshcook.domain.repository.ShoppingRepository
 import com.example.freshcook.domain.repository.StockRepository
 import com.example.freshcook.domain.usecase.CalculateMissingIngredientsUseCase
+import com.example.freshcook.domain.usecase.ChangePasswordFromEmailUseCase
 import com.example.freshcook.domain.usecase.CreatePersonalRecipeUseCase
 import com.example.freshcook.domain.usecase.CreateProductWithStockUseCase
 import com.example.freshcook.domain.usecase.DeleteAccountUseCase
@@ -32,6 +34,7 @@ import com.example.freshcook.domain.usecase.ObserveStockEntriesUseCase
 import com.example.freshcook.domain.usecase.ObserveUserSettingsUseCase
 import com.example.freshcook.domain.usecase.RegisterUseCase
 import com.example.freshcook.domain.usecase.RemoveFromMealPlanUseCase
+import com.example.freshcook.domain.usecase.ResendConfirmationUseCase
 import com.example.freshcook.domain.usecase.ResetPasswordUseCase
 import com.example.freshcook.domain.usecase.RestoreSessionUseCase
 import com.example.freshcook.domain.usecase.SaveProfileAvatarUseCase
@@ -45,6 +48,7 @@ import com.example.freshcook.domain.usecase.SignOutUseCase
 import com.example.freshcook.domain.usecase.UpdateProfileNameUseCase
 import com.example.freshcook.domain.usecase.ValidateAuthUseCase
 import com.example.freshcook.domain.usecase.ValidateProductInputUseCase
+import com.example.freshcook.domain.usecase.VerifyEmailCodeUseCase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -82,6 +86,21 @@ object PresentationUseCasesModule {
         lookup: LookupProductUseCase,
         auth: AuthRepository,
     ) = LookupProductWithSessionUseCase(lookup, auth)
+
+    @Provides fun provideVerifyEmailCode(
+        repository: EmailAuthRepository,
+        validator: ValidateAuthUseCase,
+    ) = VerifyEmailCodeUseCase(repository, validator)
+
+    @Provides fun provideChangePasswordFromEmail(
+        repository: EmailAuthRepository,
+        validator: ValidateAuthUseCase,
+    ) = ChangePasswordFromEmailUseCase(repository, validator)
+
+    @Provides fun provideResendConfirmation(
+        repository: EmailAuthRepository,
+        validator: ValidateAuthUseCase,
+    ) = ResendConfirmationUseCase(repository, validator)
 
     @Provides fun provideAuthValidator() = ValidateAuthUseCase()
 

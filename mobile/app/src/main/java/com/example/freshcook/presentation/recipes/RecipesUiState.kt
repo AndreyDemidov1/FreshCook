@@ -12,4 +12,6 @@ data class RecipesUiState(
     val saved: List<Recipe> = emptyList(),
     val results: List<CatalogRecipeSummary> = emptyList(),
     val savedError: String? = null,
+    val searchError: String? = null,
+    val searchOffline: Boolean = false,
 )

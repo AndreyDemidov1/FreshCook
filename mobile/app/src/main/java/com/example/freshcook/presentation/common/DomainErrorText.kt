@@ -10,7 +10,8 @@ fun DomainError.userMessage(): String =
         is DomainError.ClarificationRequired -> "Уточни количество или единицу для ингредиента «$ingredient»: $reason"
         DomainError.Offline -> "Нет подключения к интернету. Сохранённые данные доступны офлайн."
         DomainError.RequestTimeout -> "Сервер не ответил вовремя. Повтори попытку."
-        DomainError.AuthenticationRequired -> "Для поиска новых рецептов потребуется авторизация."
+        DomainError.AuthenticationRequired -> "Войди в аккаунт и повтори запрос."
+        DomainError.EmailNotConfirmed -> "Подтверди электронную почту перед входом."
         DomainError.RateLimited -> "Слишком много запросов. Повтори попытку позднее."
         is DomainError.ExternalFailure -> reason
         is DomainError.StorageFailure -> "Ошибка локального хранения: $reason"

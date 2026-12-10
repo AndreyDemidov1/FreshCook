@@ -49,6 +49,7 @@ fun RecipesScreen(
     modifier: Modifier = Modifier,
     snackbarHost: @Composable () -> Unit = {},
     onMyRecipes: () -> Unit = {},
+    onRetrySaved: () -> Unit = {},
 ) {
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -59,7 +60,7 @@ fun RecipesScreen(
     }
     val hasSearchResults = state.searched && state.results.isNotEmpty()
     val showStatusPanel =
-        state.searching || (state.saved.isEmpty() && !hasSearchResults)
+        state.searching || (state.searchError == null && state.saved.isEmpty() && !hasSearchResults)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -117,6 +118,16 @@ fun RecipesScreen(
                     },
                 )
             }
+            state.searchError?.let { message ->
+                item(key = "search-error") {
+                    FreshCookStatePanel(
+                        state = if (state.searchOffline) FreshCookScreenState.OFFLINE else FreshCookScreenState.ERROR,
+                        title = "Не удалось найти рецепты",
+                        description = message,
+                    )
+                    FreshCookButton("Повторить", requestSearch, Modifier.fillMaxWidth().padding(top = 12.dp))
+                }
+            }
             if (showStatusPanel) {
                 item(key = "recipes-status") {
                     val status =
@@ -152,8 +163,10 @@ fun RecipesScreen(
                             RecipesStatus.ERROR -> {
                                 FreshCookStatePanel(
                                     state = FreshCookScreenState.ERROR,
+                                    title = "Не удалось загрузить сохранённые рецепты",
                                     description = state.savedError.orEmpty(),
                                 )
+                                FreshCookButton("Повторить", onRetrySaved, Modifier.fillMaxWidth().padding(top = 12.dp))
                             }
 
                             RecipesStatus.NO_RESULTS -> {
@@ -173,6 +186,16 @@ fun RecipesScreen(
                             }
                         }
                     }
+                }
+            }
+            if (state.savedError != null && !state.loadingSaved && !showStatusPanel) {
+                item(key = "saved-error") {
+                    FreshCookStatePanel(
+                        state = FreshCookScreenState.ERROR,
+                        title = "Не удалось загрузить сохранённые рецепты",
+                        description = state.savedError,
+                    )
+                    FreshCookButton("Повторить", onRetrySaved, Modifier.fillMaxWidth().padding(top = 12.dp))
                 }
             }
             if (state.searched && state.results.isEmpty() && state.saved.isNotEmpty()) {

@@ -13,8 +13,10 @@ class SupabaseAuthInterceptor(
         val request = chain.request().newBuilder()
         if (publishableKey.isNotBlank()) request.header("apikey", publishableKey)
         // Refresh и вход не должны отправлять старый (возможно истёкший) пользовательский JWT.
-        val anonymousAuthCall = path == "/auth/v1/token" || path == "/auth/v1/signup" || path == "/auth/v1/recover"
-        if (!anonymousAuthCall) {
+        val anonymousAuthCall =
+            path in setOf("/auth/v1/token", "/auth/v1/signup", "/auth/v1/recover", "/auth/v1/resend", "/auth/v1/verify")
+        // A recovery code may belong to another account. Never overwrite its explicit bearer.
+        if (!anonymousAuthCall && chain.request().header("Authorization") == null) {
             tokenProvider.currentAccessToken()?.let { request.header("Authorization", "Bearer $it") }
         }
         return chain.proceed(request.build())

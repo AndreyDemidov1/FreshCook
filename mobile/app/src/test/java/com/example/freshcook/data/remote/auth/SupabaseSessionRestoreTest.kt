@@ -1,5 +1,6 @@
 package com.example.freshcook.data.remote.auth
 
+import com.example.freshcook.domain.common.DomainError
 import com.example.freshcook.domain.common.DomainResult
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -70,6 +71,53 @@ class SupabaseSessionRestoreTest {
             enqueue(200, """{"access_token":"new-jwt","refresh_token":"new-refresh","expires_in":3600}""")
             assertTrue(repository.restoreSession() is DomainResult.Success)
             assertEquals("new-refresh", store.session?.refreshToken)
+        }
+    }
+
+    @Test fun serverErrorDoesNotRevokeSessionEvenWithMisleadingErrorCode() {
+        runBlocking {
+            enqueue(503, """{"code":"session_not_found"}""")
+            val result = repository.restoreSession() as DomainResult.Failure
+            assertEquals(DomainError.ExternalFailure("Сервер временно недоступен. Повтори попытку позднее"), result.error)
+            assertEquals("old-refresh", store.session?.refreshToken)
+        }
+    }
+
+    @Test fun loginServerFailureCanBeRetried() {
+        runBlocking {
+            enqueue(502, "Bad Gateway")
+            val result = repository.signIn("a@example.org", "password") as DomainResult.Failure
+            assertEquals(DomainError.ExternalFailure("Сервер временно недоступен. Повтори попытку позднее"), result.error)
+            enqueue(
+                200,
+                """{"access_token":"jwt","refresh_token":"refresh","user":{"id":"u1","email":"a@example.org"}}""",
+            )
+            assertTrue(repository.signIn("a@example.org", "password") is DomainResult.Success)
+        }
+    }
+
+    @Test fun unconfirmedEmailRequiresConfirmationWithoutReplacingSession() {
+        runBlocking {
+            enqueue(400, """{"error_code":"email_not_confirmed"}""")
+            val result = repository.signIn("a@example.org", "password") as DomainResult.Failure
+            assertEquals(DomainError.EmailNotConfirmed, result.error)
+            assertEquals("old-refresh", store.session?.refreshToken)
+        }
+    }
+
+    @Test fun invalidCredentialsDoNotRequireEmailConfirmation() {
+        runBlocking {
+            enqueue(400, """{"error_code":"invalid_credentials"}""")
+            val result = repository.signIn("a@example.org", "password") as DomainResult.Failure
+            assertTrue(result.error is DomainError.ExternalFailure)
+        }
+    }
+
+    @Test fun serverFailureDoesNotRequireEmailConfirmation() {
+        runBlocking {
+            enqueue(503, """{"error_code":"email_not_confirmed"}""")
+            val result = repository.signIn("a@example.org", "password") as DomainResult.Failure
+            assertTrue(result.error is DomainError.ExternalFailure)
         }
     }
 

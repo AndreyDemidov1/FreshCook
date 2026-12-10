@@ -11,7 +11,9 @@ import com.example.freshcook.data.local.repository.RoomStockRepository
 import com.example.freshcook.data.remote.auth.EncryptedSessionStore
 import com.example.freshcook.data.remote.auth.SessionStore
 import com.example.freshcook.data.remote.auth.SupabaseAuthRepository
+import com.example.freshcook.data.remote.auth.SupabaseEmailAuthRepository
 import com.example.freshcook.domain.repository.AuthRepository
+import com.example.freshcook.domain.repository.EmailAuthRepository
 import com.example.freshcook.domain.repository.MealPlanRepository
 import com.example.freshcook.domain.repository.ProductRepository
 import com.example.freshcook.domain.repository.ProductStockWriter
@@ -34,6 +36,9 @@ abstract class RepositoryBindings {
 
     @Binds @Singleton
     abstract fun bindAuthentication(impl: SupabaseAuthRepository): AuthRepository
+
+    @Binds @Singleton
+    abstract fun bindEmailAuthentication(impl: SupabaseEmailAuthRepository): EmailAuthRepository
 
     @Binds @Singleton
     abstract fun bindProductStockWriter(impl: RoomProductStockWriter): ProductStockWriter

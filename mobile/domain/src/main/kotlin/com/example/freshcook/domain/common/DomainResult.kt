@@ -23,6 +23,8 @@ sealed class DomainError {
 
     data object AuthenticationRequired : DomainError()
 
+    data object EmailNotConfirmed : DomainError()
+
     data object RateLimited : DomainError()
 
     data class ExternalFailure(
