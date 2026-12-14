@@ -12,8 +12,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.freshcook.R
 import com.example.freshcook.domain.common.gtinValidationError
 import com.example.freshcook.domain.common.isValidGtin
 import com.example.freshcook.presentation.common.FreshCookScreenFrame
@@ -32,6 +34,7 @@ fun BarcodeScannerScreen(
     onCode: (String) -> Unit,
     snackbarHost: @Composable () -> Unit,
 ) {
+    val texts = LocalResources.current
     var manualCode by rememberSaveable { mutableStateOf("") }
     var showCamera by rememberSaveable { mutableStateOf(false) }
     val code = manualCode.trim()
@@ -46,17 +49,17 @@ fun BarcodeScannerScreen(
     }
 
     FreshCookScreenFrame(
-        "Штрихкод товара",
-        "Поиск товара по штрихкоду",
+        texts.getString(R.string.shtrikhkod_tovara),
+        texts.getString(R.string.poisk_tovara_po_shtrikhkodu),
         darkTheme,
         onThemeChange,
         onBack,
         snackbarHost = snackbarHost,
         content = {
             item {
-                FreshCookButton("Сканировать камерой", { showCamera = true }, Modifier.fillMaxWidth())
+                FreshCookButton(texts.getString(R.string.skanirovat_kameroy), { showCamera = true }, Modifier.fillMaxWidth())
                 Text(
-                    "Или введи штрихкод вручную",
+                    texts.getString(R.string.ili_vvedi_shtrikhkod_vruchnuyu),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -65,14 +68,14 @@ fun BarcodeScannerScreen(
                 FreshCookTextField(
                     value = manualCode,
                     onValueChange = { manualCode = it },
-                    label = "Штрихкод (GTIN)",
-                    placeholder = "8, 12, 13 или 14 цифр",
+                    label = texts.getString(R.string.shtrikhkod_gtin),
+                    placeholder = texts.getString(R.string.ili_tsifr),
                     error = code.takeIf { it.isNotEmpty() }?.let(::gtinValidationError),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
                 if (code.isEmpty()) {
                     Text(
-                        "Допустимо 8, 12, 13 или 14 цифр",
+                        texts.getString(R.string.dopustimo_ili_tsifr),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -80,7 +83,7 @@ fun BarcodeScannerScreen(
             }
             item {
                 FreshCookButton(
-                    text = "Проверить штрихкод",
+                    text = texts.getString(R.string.proverit_shtrikhkod),
                     onClick = { onCode(code) },
                     enabled = isValidGtin(code),
                     modifier = Modifier.fillMaxWidth(),
@@ -102,9 +105,10 @@ fun BarcodeResultScreen(
     onAddProduct: (String, String, String?) -> Unit,
     snackbarHost: @Composable () -> Unit,
 ) {
+    val texts = LocalResources.current
     FreshCookScreenFrame(
-        "Результат поиска",
-        "Штрихкод: $code",
+        texts.getString(R.string.rezultat_poiska),
+        texts.getString(R.string.shtrikhkod, code),
         darkTheme,
         onThemeChange,
         onBack,
@@ -127,10 +131,10 @@ fun BarcodeResultScreen(
                         )
                     }
                     item { Text(state.product.name, style = MaterialTheme.typography.titleLarge) }
-                    item { Text("Проверь данные и добавь количество в свои запасы") }
+                    item { Text(texts.getString(R.string.prover_dannye_i_dobav)) }
                     item {
                         FreshCookButton(
-                            "Добавить в запасы",
+                            texts.getString(R.string.dobavit_v_zapasy),
                             { onAddProduct(code, state.product.name, state.product.customImageUri ?: state.product.imageUrl) },
                             Modifier.fillMaxWidth(),
                         )
@@ -141,16 +145,21 @@ fun BarcodeResultScreen(
                     item {
                         FreshCookStatePanel(
                             FreshCookScreenState.ERROR,
-                            title = if (state.notFound) "Товар не найден" else "Не удалось выполнить поиск",
+                            title =
+                                if (state.notFound) {
+                                    texts.getString(R.string.tovar_ne_nayden)
+                                } else {
+                                    texts.getString(R.string.ne_udalos_vypolnit_poisk)
+                                },
                             description = state.explanation,
                         )
                     }
                     if (!state.notFound) {
-                        item { FreshCookButton("Повторить поиск", onRetry, Modifier.fillMaxWidth()) }
+                        item { FreshCookButton(texts.getString(R.string.povtorit_poisk), onRetry, Modifier.fillMaxWidth()) }
                     }
                     item {
                         FreshCookButton(
-                            "Добавить вручную",
+                            texts.getString(R.string.dobavit_vruchnuyu),
                             { onAddProduct(code, "", null) },
                             Modifier.fillMaxWidth(),
                             style = FreshCookButtonStyle.SECONDARY,

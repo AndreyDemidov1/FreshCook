@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -31,6 +32,7 @@ import androidx.compose.ui.window.DialogProperties
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
 import coil3.request.ImageRequest
+import com.example.freshcook.R
 
 /** Полноэкранный просмотр с сохранением пропорций и ограниченным масштабом. */
 @Composable
@@ -39,6 +41,7 @@ internal fun FreshCookPhotoViewer(
     contentDescription: String,
     onDismiss: () -> Unit,
 ) {
+    val texts = LocalResources.current
     var scale by remember(imageUrl) { mutableStateOf(1f) }
     var offset by remember(imageUrl) { mutableStateOf(Offset.Zero) }
     var viewport by remember { mutableStateOf(IntSize.Zero) }
@@ -103,13 +106,13 @@ internal fun FreshCookPhotoViewer(
                     },
                     error = {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Text("Не удалось открыть фотографию", color = Color.White)
+                            Text(texts.getString(R.string.ne_udalos_otkryt_fotografiyu), color = Color.White)
                         }
                     },
                 )
             }
             TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)) {
-                Text("Закрыть", color = Color.White)
+                Text(texts.getString(R.string.close), color = Color.White)
             }
         }
     }

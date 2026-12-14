@@ -3,6 +3,7 @@ package com.example.freshcook.presentation.products
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -15,8 +16,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.freshcook.R
 import com.example.freshcook.domain.model.BuiltInProductCategories
 import com.example.freshcook.domain.model.MeasurementUnit
 import com.example.freshcook.presentation.common.FreshCookScreenFrame
@@ -43,6 +47,7 @@ fun AddProductScreen(
     onScanClick: () -> Unit = {},
     catalogImage: String? = null,
 ) {
+    val texts = LocalResources.current
     val photo = rememberPhotoEditor("new-product", null)
     var name by rememberSaveable { mutableStateOf(initialName) }
     var lastScannedName by rememberSaveable { mutableStateOf(initialName) }
@@ -68,8 +73,8 @@ fun AddProductScreen(
         )
     val storage = mapOf("Холодильник" to "fridge", "Морозилка" to "freezer", "Кладовая" to "pantry")
     FreshCookScreenFrame(
-        "Добавить продукт",
-        "Сохрани продукт в локальные запасы",
+        texts.getString(R.string.add_product),
+        texts.getString(R.string.sokhrani_produkt_v_lokalnye),
         darkTheme,
         onThemeChange,
         onBack,
@@ -83,8 +88,8 @@ fun AddProductScreen(
                 FreshCookTextField(
                     name,
                     { name = it },
-                    "Название продукта",
-                    placeholder = "Например, молоко",
+                    texts.getString(R.string.product_name),
+                    placeholder = texts.getString(R.string.naprimer_moloko),
                     error = errors["name"],
                     singleLine = false,
                     maxLines = 4,
@@ -94,7 +99,7 @@ fun AddProductScreen(
                 FreshCookTextField(
                     quantity,
                     { quantity = it },
-                    "Количество",
+                    texts.getString(R.string.quantity),
                     error = errors["quantity"],
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
@@ -104,7 +109,7 @@ fun AddProductScreen(
                     unitLabel,
                     { unitLabel = it },
                     units = units.keys.toList(),
-                    label = "Единица измерения",
+                    label = texts.getString(R.string.measurement_unit),
                 )
             }
             item {
@@ -112,7 +117,7 @@ fun AddProductScreen(
                     categoryLabel,
                     { categoryLabel = it },
                     units = BuiltInProductCategories.entries.map { it.name },
-                    label = "Категория",
+                    label = texts.getString(R.string.category),
                 )
             }
             item {
@@ -120,31 +125,40 @@ fun AddProductScreen(
                     storageLabel,
                     { storageLabel = it },
                     units = storage.keys.toList(),
-                    label = "Место хранения",
+                    label = texts.getString(R.string.storage_place),
                 )
             }
             item {
                 FreshCookTextField(
                     expiry,
                     { expiry = it },
-                    "Срок годности (ДД.ММ.ГГГГ)",
+                    texts.getString(R.string.srok_godnosti_dd_mm),
                     enabled = !withoutExpiry,
                     placeholder = "31.12.2026",
                     error = errors["expiry"],
                 )
             }
             item {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Checkbox(checked = withoutExpiry, onCheckedChange = { withoutExpiry = it })
-                    Text("Срок неизвестен — подтверждаю пригодность", style = MaterialTheme.typography.bodyMedium)
+                Row(
+                    modifier =
+                        Modifier.fillMaxWidth().toggleable(
+                            value = withoutExpiry,
+                            role = Role.Checkbox,
+                            onValueChange = { withoutExpiry = it },
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Checkbox(checked = withoutExpiry, onCheckedChange = null)
+                    Text(texts.getString(R.string.srok_neizvesten_podtverzhdayu_prigodnost), style = MaterialTheme.typography.bodyMedium)
                 }
             }
             if (initialGtin.isNotBlank()) {
-                item { Text("Штрихкод: $initialGtin", style = MaterialTheme.typography.bodyMedium) }
+                item { Text(texts.getString(R.string.shtrikhkod, initialGtin), style = MaterialTheme.typography.bodyMedium) }
             }
             item {
                 FreshCookButton(
-                    "Сканировать или ввести штрихкод",
+                    texts.getString(R.string.skanirovat_ili_vvesti_shtrikhkod),
                     onScanClick,
                     Modifier.fillMaxWidth(),
                     enabled = !saving && !photo.busy,
@@ -153,13 +167,13 @@ fun AddProductScreen(
             }
             item {
                 Text(
-                    "Продукт и партия сохраняются вместе, даже без интернета.",
+                    texts.getString(R.string.produkt_i_partiya_sokhranyayutsya),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             item {
-                FreshCookButton("Сохранить продукт", {
+                FreshCookButton(texts.getString(R.string.save_product), {
                     onSave(
                         name,
                         quantity,

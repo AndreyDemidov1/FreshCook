@@ -29,7 +29,10 @@ private fun ErrorProductsPreview() {
     }
 }
 
-@Preview(name = "Продукты — список", widthDp = 390, showBackground = true)
+@Preview(name = "Телефон — портрет", widthDp = 390, heightDp = 844, showBackground = true)
+@Preview(name = "Телефон — альбом", widthDp = 844, heightDp = 390, showBackground = true)
+@Preview(name = "Планшет", widthDp = 800, heightDp = 1100, showBackground = true)
+@Preview(name = "Телефон — крупный шрифт", widthDp = 390, heightDp = 844, fontScale = 2f, showBackground = true)
 @Composable
 private fun ProductsContentPreview() {
     FreshCookTheme(darkTheme = false) {

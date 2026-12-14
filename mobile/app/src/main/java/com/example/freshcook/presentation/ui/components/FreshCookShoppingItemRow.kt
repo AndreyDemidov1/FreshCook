@@ -13,8 +13,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import com.example.freshcook.R
 
 @Composable
 fun FreshCookShoppingItemRow(
@@ -27,13 +32,20 @@ fun FreshCookShoppingItemRow(
     checkboxEnabled: Boolean = true,
     onDelete: (() -> Unit)? = null,
 ) {
+    val texts = LocalResources.current
+    val largeText = LocalDensity.current.fontScale >= 1.3f
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Checkbox(checked = checked, onCheckedChange = onCheckedChange, enabled = checkboxEnabled)
+            Checkbox(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
+                enabled = checkboxEnabled,
+                modifier = Modifier.semantics { contentDescription = name },
+            )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = name,
@@ -41,16 +53,22 @@ fun FreshCookShoppingItemRow(
                     textDecoration = if (checked) TextDecoration.LineThrough else null,
                 )
                 Text(
-                    text = if (isManual) "Добавлено вручную" else "Из плана блюд",
+                    text = if (isManual) texts.getString(R.string.dobavleno_vruchnuyu) else texts.getString(R.string.iz_plana_blyud),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (largeText) Text(text = quantityText, style = MaterialTheme.typography.bodyMedium)
             }
-            Text(text = quantityText, style = MaterialTheme.typography.bodyMedium)
-            if (onDelete != null) {
+            if (!largeText) Text(text = quantityText, style = MaterialTheme.typography.bodyMedium)
+            if (onDelete != null && !largeText) {
                 TextButton(onClick = onDelete) {
-                    Text("Удалить", color = MaterialTheme.colorScheme.primary)
+                    Text(texts.getString(R.string.delete), color = MaterialTheme.colorScheme.primary)
                 }
+            }
+        }
+        if (largeText && onDelete != null) {
+            TextButton(onClick = onDelete, modifier = Modifier.align(Alignment.End)) {
+                Text(texts.getString(R.string.delete), color = MaterialTheme.colorScheme.primary)
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)

@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -29,12 +30,13 @@ fun FreshCookSyncStatusCard(
     modifier: Modifier = Modifier,
     statusText: String? = null,
 ) {
+    val texts = LocalResources.current
     val description =
         statusText ?: when (state) {
-            FreshCookSyncState.NOT_CONNECTED -> "Состояние: требуется подключение"
-            FreshCookSyncState.SYNCING -> "Состояние: синхронизация…"
-            FreshCookSyncState.COMPLETED -> "Состояние: копия сохранена"
-            FreshCookSyncState.ERROR -> "Состояние: ошибка синхронизации"
+            FreshCookSyncState.NOT_CONNECTED -> texts.getString(R.string.sostoyanie_trebuetsya_podklyuchenie)
+            FreshCookSyncState.SYNCING -> texts.getString(R.string.sostoyanie_sinkhronizatsiya)
+            FreshCookSyncState.COMPLETED -> texts.getString(R.string.sostoyanie_kopiya_sokhranena)
+            FreshCookSyncState.ERROR -> texts.getString(R.string.sostoyanie_oshibka_sinkhronizatsii)
         }
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -57,7 +59,11 @@ fun FreshCookSyncStatusCard(
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Text("Облачная копия", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                Text(
+                    texts.getString(R.string.oblachnaya_kopiya),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                )
                 Text(
                     description,
                     style = MaterialTheme.typography.bodyMedium,

@@ -25,6 +25,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.ScaleFactor
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,6 +56,7 @@ fun FreshCookCatalogImage(
     imagePadding: Dp = 0.dp,
     allowFullscreen: Boolean = false,
 ) {
+    val texts = LocalResources.current
     var showFullscreen by rememberSaveable(imageUrl) { mutableStateOf(false) }
     val imageModifier = modifier.clip(RoundedCornerShape(12.dp))
     when {
@@ -71,7 +73,7 @@ fun FreshCookCatalogImage(
                                 .fillMaxSize()
                                 .then(
                                     if (allowFullscreen) {
-                                        Modifier.clickable(onClickLabel = "Открыть фотографию") { showFullscreen = true }
+                                        Modifier.clickable(onClickLabel = texts.getString(R.string.open_photo)) { showFullscreen = true }
                                     } else {
                                         Modifier
                                     },

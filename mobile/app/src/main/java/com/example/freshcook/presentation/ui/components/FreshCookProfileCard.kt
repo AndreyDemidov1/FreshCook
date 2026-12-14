@@ -1,5 +1,6 @@
 package com.example.freshcook.presentation.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,17 +15,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 
 enum class FreshCookProfileState(
-    val message: String,
+    @StringRes val messageRes: Int,
 ) {
-    GUEST("Войдите, чтобы синхронизировать данные"),
-    SIGNED_IN("Аккаунт подключён"),
-    SYNCING("Синхронизация…"),
-    ERROR("Не удалось синхронизировать"),
+    GUEST(R.string.voydite_chtoby_sinkhronizirovat_dannye),
+    SIGNED_IN(R.string.akkaunt_podklyuchyon),
+    SYNCING(R.string.sinkhronizatsiya),
+    ERROR(R.string.ne_udalos_sinkhronizirovat),
 }
 
 @Composable
@@ -36,6 +39,7 @@ fun FreshCookProfileCard(
     avatarUri: String? = null,
     onClick: (() -> Unit)? = null,
 ) {
+    val texts = LocalResources.current
     val content: @Composable () -> Unit = {
         Row(
             modifier = Modifier.fillMaxWidth().padding(14.dp),
@@ -52,7 +56,7 @@ fun FreshCookProfileCard(
             } else {
                 FreshCookCatalogImage(
                     imageUrl = avatarUri,
-                    contentDescription = "Фотография профиля",
+                    contentDescription = texts.getString(R.string.profile_photo),
                     modifier = Modifier.size(62.dp),
                     placeholderRes = R.drawable.ic_user_big,
                     allowFullscreen = true,
@@ -63,7 +67,7 @@ fun FreshCookProfileCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = userName?.takeIf(String::isNotBlank) ?: "Гость",
+                    text = userName?.takeIf(String::isNotBlank) ?: texts.getString(R.string.guest),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -72,7 +76,7 @@ fun FreshCookProfileCard(
                 }
                 if (state != FreshCookProfileState.SIGNED_IN) {
                     Text(
-                        text = state.message,
+                        text = stringResource(state.messageRes),
                         style = MaterialTheme.typography.bodyMedium,
                         color =
                             if (state ==

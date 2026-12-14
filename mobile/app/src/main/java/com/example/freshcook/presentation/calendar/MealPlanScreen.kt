@@ -19,8 +19,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.freshcook.R
 import com.example.freshcook.presentation.common.FreshCookScreenFrame
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
@@ -40,11 +42,12 @@ fun MealPlanScreen(
     onShopping: () -> Unit,
     snackbarHost: @Composable () -> Unit,
 ) {
+    val texts = LocalResources.current
     var pendingRemove by remember { mutableStateOf<String?>(null) }
     val totalPortions = items.sumOf { it.selection.portions }
     FreshCookScreenFrame(
-        "План приготовления",
-        "Блюд: ${items.size} · Порций: $totalPortions",
+        texts.getString(R.string.meal_plan),
+        texts.getString(R.string.blyud_portsiy, items.size, totalPortions),
         darkTheme,
         onThemeChange,
         onBack,
@@ -56,7 +59,7 @@ fun MealPlanScreen(
             if (items.isEmpty()) {
                 item {
                     Text(
-                        "В плане пока нет рецептов. Выбери блюдо на экране «Рецепты».",
+                        texts.getString(R.string.v_plane_poka_net),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -70,17 +73,20 @@ fun MealPlanScreen(
                     ) {
                         Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text(
-                                item.recipe?.title ?: "Рецепт недоступен офлайн",
+                                item.recipe?.title ?: texts.getString(R.string.retsept_nedostupen_oflayn),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
-                            Text("Порций: ${item.selection.portions}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(
+                                texts.getString(R.string.portsiy, item.selection.portions),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
                                 FreshCookButton(
-                                    text = "Подробнее",
+                                    text = texts.getString(R.string.podrobnee),
                                     onClick = { onOpenRecipe(item.selection.recipeId) },
                                     modifier = Modifier.weight(1f),
                                     style = FreshCookButtonStyle.SECONDARY,
@@ -95,27 +101,27 @@ fun MealPlanScreen(
                                             contentColor = MaterialTheme.colorScheme.onSurface,
                                         ),
                                 ) {
-                                    Text("Убрать")
+                                    Text(texts.getString(R.string.ubrat))
                                 }
                             }
                         }
                     }
                 }
             }
-            item { FreshCookButton("Открыть список покупок", onShopping, Modifier.fillMaxWidth()) }
+            item { FreshCookButton(texts.getString(R.string.otkryt_spisok_pokupok), onShopping, Modifier.fillMaxWidth()) }
         },
     )
     pendingRemove?.let { id ->
         FreshCookDialog(
-            "Удалить рецепт из плана?",
-            "Удалить",
+            texts.getString(R.string.udalit_retsept_iz_plana),
+            texts.getString(R.string.delete),
             onDismiss = { pendingRemove = null },
             onConfirm = {
                 pendingRemove = null
                 onRemove(id)
             },
         ) {
-            Text("План и рассчитанные покупки будут обновлены.")
+            Text(texts.getString(R.string.plan_i_rasschitannye_pokupki))
         }
     }
 }

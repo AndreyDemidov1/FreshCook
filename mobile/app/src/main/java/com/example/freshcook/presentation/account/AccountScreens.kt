@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.freshcook.R
 import com.example.freshcook.domain.model.AuthUser
@@ -57,18 +58,19 @@ fun LoginScreen(
     onConfirmEmail: ((String) -> Unit)? = null,
     onCredentialsChanged: () -> Unit = {},
 ) {
+    val texts = LocalResources.current
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     val needsConfirmation = confirmationEmail != null && confirmationEmail == email.trim() && onConfirmEmail != null
     FreshCookScreenFrame(
-        "Вход",
-        "Возвращай свои продукты и рецепты",
+        texts.getString(R.string.login),
+        texts.getString(R.string.vozvraschay_svoi_produkty_i),
         darkTheme,
         onThemeChange,
         onBack,
         snackbarHost = snackbarHost,
         content = {
-            item { Text("С возвращением!", style = MaterialTheme.typography.titleLarge) }
+            item { Text(texts.getString(R.string.s_vozvrascheniem), style = MaterialTheme.typography.titleLarge) }
             item {
                 FreshCookTextField(
                     email,
@@ -76,7 +78,7 @@ fun LoginScreen(
                         email = it
                         onCredentialsChanged()
                     },
-                    "Электронная почта",
+                    texts.getString(R.string.email),
                     error = errors["email"],
                     enabled = !busy,
                     placeholder = "name@example.com",
@@ -90,7 +92,7 @@ fun LoginScreen(
                         password = it
                         onCredentialsChanged()
                     },
-                    "Пароль",
+                    texts.getString(R.string.password),
                     error = errors["password"],
                     enabled = !busy,
                 )
@@ -98,9 +100,9 @@ fun LoginScreen(
             item {
                 FreshCookButton(
                     when {
-                        needsConfirmation -> "Подтвердить почту"
-                        requestError != null -> "Повторить"
-                        else -> "Войти"
+                        needsConfirmation -> texts.getString(R.string.confirm_email)
+                        requestError != null -> texts.getString(R.string.retry)
+                        else -> texts.getString(R.string.sign_in)
                     },
                     {
                         if (needsConfirmation) {
@@ -113,9 +115,9 @@ fun LoginScreen(
                     isLoading = busy,
                 )
             }
-            item { TextButton(onClick = onRecover) { Text("Забыли пароль?") } }
-            item { OutlineAction("Создать аккаунт", onRegister) }
-            item { TextButton(onClick = onBack) { Text("Продолжить без входа") } }
+            item { TextButton(onClick = onRecover) { Text(texts.getString(R.string.zabyli_parol)) } }
+            item { OutlineAction(texts.getString(R.string.create_account), onRegister) }
+            item { TextButton(onClick = onBack) { Text(texts.getString(R.string.prodolzhit_bez_vkhoda)) } }
         },
     )
 }
@@ -131,23 +133,32 @@ fun RegisterScreen(
     snackbarHost: @Composable () -> Unit,
     requestError: String? = null,
 ) {
+    val texts = LocalResources.current
     var name by rememberSaveable { mutableStateOf("") }
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
     FreshCookScreenFrame(
-        "Регистрация",
-        "Твои продукты останутся с тобой",
+        texts.getString(R.string.registration),
+        texts.getString(R.string.tvoi_produkty_ostanutsya_s),
         darkTheme,
         onThemeChange,
         onBack,
         snackbarHost = snackbarHost,
         content = {
-            item { FreshCookTextField(name, { name = it }, "Имя", placeholder = "Как тебя зовут?", error = errors["name"]) }
+            item {
+                FreshCookTextField(
+                    name,
+                    { name = it },
+                    texts.getString(R.string.name),
+                    placeholder = texts.getString(R.string.kak_tebya_zovut),
+                    error = errors["name"],
+                )
+            }
             item {
                 FreshCookTextField(
                     email,
                     { email = it },
-                    "Электронная почта",
+                    texts.getString(R.string.email),
                     placeholder = "name@example.com",
                     error = errors["email"],
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -157,27 +168,27 @@ fun RegisterScreen(
                 FreshCookPasswordField(
                     password,
                     { password = it },
-                    "Пароль",
-                    placeholder = "Не менее 8 символов",
+                    texts.getString(R.string.password),
+                    placeholder = texts.getString(R.string.ne_menee_simvolov),
                     error = errors["password"],
                 )
             }
             item {
                 Text(
-                    "Возможно, потребуется подтвердить адрес электронной почты.",
+                    texts.getString(R.string.podtverdi_adres_elektronnoy_pochty),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
             item {
                 FreshCookButton(
-                    if (requestError == null) "Зарегистрироваться" else "Повторить",
+                    if (requestError == null) texts.getString(R.string.zaregistrirovatsya) else texts.getString(R.string.retry),
                     { onRegister(name, email, password) },
                     Modifier.fillMaxWidth(),
                     isLoading = busy,
                 )
             }
-            item { OutlineAction("Уже есть аккаунт", onBack) }
+            item { OutlineAction(texts.getString(R.string.uzhe_est_akkaunt), onBack) }
         },
     )
 }
@@ -193,35 +204,36 @@ fun RecoverScreen(
     snackbarHost: @Composable () -> Unit,
     requestError: String? = null,
 ) {
+    val texts = LocalResources.current
     var email by rememberSaveable { mutableStateOf("") }
     FreshCookScreenFrame(
-        "Восстановление",
-        "Вернём доступ к аккаунту",
+        texts.getString(R.string.recovery),
+        texts.getString(R.string.vernyom_dostup_k_akkauntu),
         darkTheme,
         onThemeChange,
         onBack,
         snackbarHost = snackbarHost,
         content = {
-            item { Text("Восстановить доступ", style = MaterialTheme.typography.titleLarge) }
-            item { Text("Укажи email. Отправим письмо для смены пароля.", style = MaterialTheme.typography.bodyMedium) }
+            item { Text(texts.getString(R.string.vosstanovit_dostup), style = MaterialTheme.typography.titleLarge) }
+            item { Text(texts.getString(R.string.ukazhi_email_otpravim_kod), style = MaterialTheme.typography.bodyMedium) }
             item {
                 FreshCookTextField(
                     email,
                     { email = it },
-                    "Электронная почта",
+                    texts.getString(R.string.email),
                     error = errors["email"],
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                 )
             }
             item {
                 FreshCookButton(
-                    if (requestError == null) "Отправить ссылку" else "Повторить",
+                    if (requestError == null) texts.getString(R.string.send_code) else texts.getString(R.string.retry),
                     { onRecover(email) },
                     Modifier.fillMaxWidth(),
                     isLoading = busy,
                 )
             }
-            item { OutlineAction("Вернуться ко входу", onBack) }
+            item { OutlineAction(texts.getString(R.string.vernutsya_ko_vkhodu), onBack) }
         },
     )
 }
@@ -245,23 +257,24 @@ fun ProfileScreen(
     onRetrySession: () -> Unit = {},
     logoutError: String? = null,
 ) {
+    val texts = LocalResources.current
     var showLogoutConfirmation by rememberSaveable { mutableStateOf(false) }
     if (showLogoutConfirmation && user != null) {
         FreshCookDialog(
-            title = "Выйти из аккаунта?",
-            confirmText = "Выйти",
+            title = texts.getString(R.string.vyyti_iz_akkaunta),
+            confirmText = texts.getString(R.string.sign_out),
             onDismiss = { showLogoutConfirmation = false },
             onConfirm = {
                 showLogoutConfirmation = false
                 if (!busy) onLogout()
             },
         ) {
-            Text("Для повторного входа потребуется авторизация. Локальные продукты, рецепты и покупки останутся на устройстве.")
+            Text(texts.getString(R.string.dlya_povtornogo_vkhoda_potrebuetsya))
         }
     }
     FreshCookScreenFrame(
-        "Мой аккаунт",
-        "Данные, рецепты и настройки",
+        texts.getString(R.string.my_account),
+        texts.getString(R.string.dannye_retsepty_i_nastroyki),
         darkTheme,
         onThemeChange,
         onBack,
@@ -276,31 +289,55 @@ fun ProfileScreen(
                 )
             }
             if (sessionError != null) {
-                item { FreshCookButton("Повторить", onRetrySession, Modifier.fillMaxWidth(), enabled = !busy) }
+                item { FreshCookButton(texts.getString(R.string.retry), onRetrySession, Modifier.fillMaxWidth(), enabled = !busy) }
             }
             if (user == null) {
-                item { FreshCookButton("Войти в аккаунт", onLogin, Modifier.fillMaxWidth()) }
+                item { FreshCookButton(texts.getString(R.string.voyti_v_akkaunt), onLogin, Modifier.fillMaxWidth()) }
                 item {
                     Text(
-                        "Без входа локальные продукты, покупки и план доступны на устройстве.",
+                        texts.getString(R.string.bez_vkhoda_lokalnye_produkty),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodyMedium,
                     )
                 }
             } else {
                 item {
-                    FreshCookProfileMenuRow("Личные данные", "Имя и адрес электронной почты", R.drawable.ic_pencil, onEdit)
+                    FreshCookProfileMenuRow(
+                        texts.getString(R.string.lichnye_dannye),
+                        texts.getString(R.string.imya_i_adres_elektronnoy),
+                        R.drawable.ic_pencil,
+                        onEdit,
+                    )
                 }
                 item {
-                    FreshCookProfileMenuRow("Безопасность", "Восстановление пароля", R.drawable.ic_lock, onSecurity)
+                    FreshCookProfileMenuRow(
+                        texts.getString(R.string.bezopasnost),
+                        texts.getString(R.string.password_recovery),
+                        R.drawable.ic_lock,
+                        onSecurity,
+                    )
                 }
             }
-            item { FreshCookProfileMenuRow("Синхронизация", "Данные на устройстве и облачная копия", R.drawable.ic_sync, onSync) }
-            item { FreshCookProfileMenuRow("Настройки", "Тема и напоминания", R.drawable.ic_bell, onSettings) }
+            item {
+                FreshCookProfileMenuRow(
+                    texts.getString(R.string.sync),
+                    texts.getString(R.string.dannye_na_ustroystve_i),
+                    R.drawable.ic_sync,
+                    onSync,
+                )
+            }
+            item {
+                FreshCookProfileMenuRow(
+                    texts.getString(R.string.settings),
+                    texts.getString(R.string.tema_i_napominaniya),
+                    R.drawable.ic_bell,
+                    onSettings,
+                )
+            }
             if (user != null) {
                 item {
                     FreshCookButton(
-                        if (logoutError == null) "Выйти из аккаунта" else "Повторить",
+                        if (logoutError == null) texts.getString(R.string.vyyti_iz_akkaunta_2) else texts.getString(R.string.retry),
                         { showLogoutConfirmation = true },
                         Modifier.fillMaxWidth(),
                         enabled = !busy,
@@ -326,6 +363,7 @@ fun EditProfileScreen(
     onSaveAvatar: (String, String?) -> Unit = { _, _ -> },
     requestError: String? = null,
 ) {
+    val texts = LocalResources.current
     var name by rememberSaveable(user?.id) { mutableStateOf(user?.displayName.orEmpty()) }
     val photo =
         if (user != null && avatar != null && avatar.userId == user.id) {
@@ -334,8 +372,8 @@ fun EditProfileScreen(
             null
         }
     FreshCookScreenFrame(
-        "Личные данные",
-        "Изменение профиля",
+        texts.getString(R.string.lichnye_dannye),
+        texts.getString(R.string.izmenenie_profilya),
         darkTheme,
         onThemeChange,
         onBack,
@@ -346,13 +384,13 @@ fun EditProfileScreen(
                     PhotoEditorField(
                         state = photo,
                         enabled = !busy,
-                        title = "Фотография профиля",
-                        removeDescription = "Фотография будет удалена из профиля после сохранения.",
+                        title = texts.getString(R.string.profile_photo),
+                        removeDescription = texts.getString(R.string.fotografiya_budet_udalena_iz),
                     )
                 }
                 item {
                     FreshCookButton(
-                        "Сохранить фото",
+                        texts.getString(R.string.sokhranit_foto),
                         { onSaveAvatar(user.id, photo.imageUri) },
                         Modifier.fillMaxWidth(),
                         enabled = !busy && !photo.busy && photo.imageUri != avatar.imageUri,
@@ -361,34 +399,34 @@ fun EditProfileScreen(
                 item {
                     Text(
                         if (photo.imageUri != avatar.imageUri) {
-                            "Сначала сохрани фото профиля, затем имя. Фото хранится на этом устройстве."
+                            texts.getString(R.string.snachala_sokhrani_foto_profilya)
                         } else {
-                            "Фото профиля хранится на этом устройстве."
+                            texts.getString(R.string.foto_profilya_khranitsya_na)
                         },
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
             }
-            item { FreshCookTextField(name, { name = it }, "Имя", error = errors["name"]) }
+            item { FreshCookTextField(name, { name = it }, texts.getString(R.string.name), error = errors["name"]) }
             item {
                 FreshCookTextField(
                     user?.email.orEmpty(),
                     {},
-                    "Электронная почта",
+                    texts.getString(R.string.email),
                     enabled = false,
                 )
             }
             item {
                 Text(
-                    "Адрес электронной почты связан с авторизацией и здесь не редактируется.",
+                    texts.getString(R.string.adres_elektronnoy_pochty_svyazan),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
             item {
                 FreshCookButton(
-                    if (requestError == null) "Сохранить имя" else "Повторить",
+                    if (requestError == null) texts.getString(R.string.sokhranit_imya) else texts.getString(R.string.retry),
                     { onSave(name) },
                     Modifier.fillMaxWidth(),
                     enabled = user != null && photo?.busy != true && (photo == null || photo.imageUri == avatar?.imageUri),
@@ -412,11 +450,12 @@ fun SecurityScreen(
     recoveryError: String? = null,
     deleteError: String? = null,
 ) {
+    val texts = LocalResources.current
     var showDeleteConfirmation by rememberSaveable { mutableStateOf(false) }
     if (showDeleteConfirmation) {
         FreshCookDialog(
-            title = "Удалить аккаунт?",
-            confirmText = "Удалить",
+            title = texts.getString(R.string.udalit_akkaunt),
+            confirmText = texts.getString(R.string.delete),
             onDismiss = { showDeleteConfirmation = false },
             onConfirm = {
                 showDeleteConfirmation = false
@@ -424,30 +463,30 @@ fun SecurityScreen(
             },
         ) {
             Text(
-                "Аккаунт Supabase будет удалён без возможности восстановления. " +
-                    "Локальные продукты, рецепты и покупки останутся на этом устройстве.",
+                texts.getString(R.string.akkaunt_supabase_budet_udalyon) +
+                    texts.getString(R.string.lokalnye_produkty_retsepty_i),
             )
         }
     }
     FreshCookScreenFrame(
-        "Безопасность",
-        "Защита аккаунта",
+        texts.getString(R.string.bezopasnost),
+        texts.getString(R.string.zaschita_akkaunta),
         darkTheme,
         onThemeChange,
         onBack,
         snackbarHost = snackbarHost,
         content = {
-            item { Text("Смена пароля", style = MaterialTheme.typography.titleMedium) }
+            item { Text(texts.getString(R.string.smena_parolya), style = MaterialTheme.typography.titleMedium) }
             item {
                 Text(
-                    "На адрес ${user?.email.orEmpty()} будет отправлена ссылка для восстановления пароля.",
+                    texts.getString(R.string.na_adres_budet_otpravlen, user?.email.orEmpty()),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             item {
                 FreshCookButton(
-                    if (recoveryError == null) "Отправить письмо" else "Повторить",
+                    if (recoveryError == null) texts.getString(R.string.otpravit_pismo) else texts.getString(R.string.retry),
                     { user?.email?.let(onResetPassword) },
                     Modifier.fillMaxWidth(),
                     enabled = user != null,
@@ -455,17 +494,17 @@ fun SecurityScreen(
                     style = FreshCookButtonStyle.SECONDARY,
                 )
             }
-            item { Text("Удаление аккаунта", style = MaterialTheme.typography.titleMedium) }
+            item { Text(texts.getString(R.string.udalenie_akkaunta), style = MaterialTheme.typography.titleMedium) }
             item {
                 Text(
-                    "Удаление безвозвратно. Операция требует развёрнутой функции delete-account на сервере.",
+                    texts.getString(R.string.udalenie_bezvozvratno_operatsiya_trebuet),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             item {
                 FreshCookButton(
-                    if (deleteError == null) "Удалить аккаунт" else "Повторить",
+                    if (deleteError == null) texts.getString(R.string.udalit_akkaunt_2) else texts.getString(R.string.retry),
                     { showDeleteConfirmation = true },
                     Modifier.fillMaxWidth(),
                     enabled = user != null && !busy,

@@ -14,17 +14,18 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
+import com.example.freshcook.presentation.common.FreshCookAdaptiveScaffold
 import com.example.freshcook.presentation.common.dismissKeyboardOnTap
 import com.example.freshcook.presentation.ui.components.FreshCookBottomNavigation
 import com.example.freshcook.presentation.ui.components.FreshCookButton
@@ -51,6 +52,7 @@ fun RecipesScreen(
     onMyRecipes: () -> Unit = {},
     onRetrySaved: () -> Unit = {},
 ) {
+    val texts = LocalResources.current
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
     val requestSearch = {
@@ -62,14 +64,14 @@ fun RecipesScreen(
     val showStatusPanel =
         state.searching || (state.searchError == null && state.saved.isEmpty() && !hasSearchResults)
 
-    Scaffold(
+    FreshCookAdaptiveScaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = snackbarHost,
         topBar = {
             FreshCookTopAppBar(
-                title = "Что приготовить?",
-                subtitle = "Рецепты из каталога и сохранённые на устройстве",
+                title = texts.getString(R.string.chto_prigotovit),
+                subtitle = texts.getString(R.string.retsepty_iz_kataloga_i),
                 darkTheme = darkTheme,
                 onThemeChange = onThemeChange,
                 onProfileClick = onProfileClick,
@@ -90,7 +92,7 @@ fun RecipesScreen(
         ) {
             item(key = "personal-actions") {
                 FreshCookButton(
-                    "Мои рецепты",
+                    texts.getString(R.string.my_recipes),
                     onMyRecipes,
                     Modifier.fillMaxWidth(),
                     style = FreshCookButtonStyle.SECONDARY,
@@ -101,7 +103,7 @@ fun RecipesScreen(
                     value = state.query,
                     onValueChange = onQueryChange,
                     label = "",
-                    placeholder = "Найти рецепт",
+                    placeholder = texts.getString(R.string.nayti_retsept),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     onImeAction = onSearch,
                     leadingIcon = {
@@ -111,7 +113,7 @@ fun RecipesScreen(
                         ) {
                             Icon(
                                 painter = painterResource(R.drawable.ic_search),
-                                contentDescription = "Искать рецепты",
+                                contentDescription = texts.getString(R.string.search_recipes),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -122,10 +124,10 @@ fun RecipesScreen(
                 item(key = "search-error") {
                     FreshCookStatePanel(
                         state = if (state.searchOffline) FreshCookScreenState.OFFLINE else FreshCookScreenState.ERROR,
-                        title = "Не удалось найти рецепты",
+                        title = texts.getString(R.string.ne_udalos_nayti_retsepty),
                         description = message,
                     )
-                    FreshCookButton("Повторить", requestSearch, Modifier.fillMaxWidth().padding(top = 12.dp))
+                    FreshCookButton(texts.getString(R.string.retry), requestSearch, Modifier.fillMaxWidth().padding(top = 12.dp))
                 }
             }
             if (showStatusPanel) {
@@ -147,41 +149,41 @@ fun RecipesScreen(
                             RecipesStatus.SEARCHING -> {
                                 FreshCookStatePanel(
                                     state = FreshCookScreenState.LOADING,
-                                    title = "Ищем рецепты",
-                                    description = "Проверяем каталог рецептов",
+                                    title = texts.getString(R.string.ischem_retsepty),
+                                    description = texts.getString(R.string.proveryaem_katalog_retseptov),
                                 )
                             }
 
                             RecipesStatus.LOADING_SAVED -> {
                                 FreshCookStatePanel(
                                     state = FreshCookScreenState.LOADING,
-                                    title = "Загружаем рецепты",
-                                    description = "Читаем сохранённые данные",
+                                    title = texts.getString(R.string.zagruzhaem_retsepty),
+                                    description = texts.getString(R.string.chitaem_sokhranyonnye_dannye),
                                 )
                             }
 
                             RecipesStatus.ERROR -> {
                                 FreshCookStatePanel(
                                     state = FreshCookScreenState.ERROR,
-                                    title = "Не удалось загрузить сохранённые рецепты",
+                                    title = texts.getString(R.string.ne_udalos_zagruzit_sokhranyonnye),
                                     description = state.savedError.orEmpty(),
                                 )
-                                FreshCookButton("Повторить", onRetrySaved, Modifier.fillMaxWidth().padding(top = 12.dp))
+                                FreshCookButton(texts.getString(R.string.retry), onRetrySaved, Modifier.fillMaxWidth().padding(top = 12.dp))
                             }
 
                             RecipesStatus.NO_RESULTS -> {
                                 FreshCookStatePanel(
                                     state = FreshCookScreenState.EMPTY,
-                                    title = "Рецепты не найдены",
-                                    description = "Попробуй изменить запрос или проверь написание блюда",
+                                    title = texts.getString(R.string.retsepty_ne_naydeny),
+                                    description = texts.getString(R.string.poprobuy_izmenit_zapros_ili),
                                 )
                             }
 
                             RecipesStatus.EMPTY -> {
                                 FreshCookStatePanel(
                                     state = FreshCookScreenState.EMPTY,
-                                    title = "Рецептов пока нет",
-                                    description = "Найди рецепт в каталоге. Просмотренные рецепты сохраняются для офлайна.",
+                                    title = texts.getString(R.string.retseptov_poka_net),
+                                    description = texts.getString(R.string.naydi_retsept_v_kataloge),
                                 )
                             }
                         }
@@ -192,19 +194,19 @@ fun RecipesScreen(
                 item(key = "saved-error") {
                     FreshCookStatePanel(
                         state = FreshCookScreenState.ERROR,
-                        title = "Не удалось загрузить сохранённые рецепты",
+                        title = texts.getString(R.string.ne_udalos_zagruzit_sokhranyonnye),
                         description = state.savedError,
                     )
-                    FreshCookButton("Повторить", onRetrySaved, Modifier.fillMaxWidth().padding(top = 12.dp))
+                    FreshCookButton(texts.getString(R.string.retry), onRetrySaved, Modifier.fillMaxWidth().padding(top = 12.dp))
                 }
             }
             if (state.searched && state.results.isEmpty() && state.saved.isNotEmpty()) {
                 item(key = "no-results") {
-                    Text("По запросу рецепты не найдены", style = MaterialTheme.typography.bodyMedium)
+                    Text(texts.getString(R.string.po_zaprosu_retsepty_ne), style = MaterialTheme.typography.bodyMedium)
                 }
             }
             if (hasSearchResults) {
-                item(key = "results-title") { SectionTitle("Результаты поиска") }
+                item(key = "results-title") { SectionTitle(texts.getString(R.string.rezultaty_poiska)) }
                 items(state.results, key = { "result-${it.id}" }) { summary ->
                     FreshCookRecipeCard(
                         name = summary.title,
@@ -218,7 +220,7 @@ fun RecipesScreen(
                 }
             }
             if (state.saved.isNotEmpty()) {
-                item(key = "saved-title") { SectionTitle("Сохранённые рецепты") }
+                item(key = "saved-title") { SectionTitle(texts.getString(R.string.sokhranyonnye_retsepty)) }
                 items(state.saved, key = { "saved-${it.id}" }) { recipe ->
                     FreshCookRecipeCard(
                         name = recipe.title,

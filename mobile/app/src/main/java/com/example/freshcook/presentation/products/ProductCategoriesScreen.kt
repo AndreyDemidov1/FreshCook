@@ -3,6 +3,7 @@ package com.example.freshcook.presentation.products
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import com.example.freshcook.R
 import com.example.freshcook.domain.model.BuiltInProductCategories
 import com.example.freshcook.presentation.common.FreshCookScreenFrame
@@ -20,9 +21,10 @@ fun ProductCategoriesScreen(
     onCategoryClick: (String) -> Unit,
     snackbarHost: @Composable () -> Unit,
 ) {
+    val texts = LocalResources.current
     FreshCookScreenFrame(
-        "Категории",
-        "Твои запасы по категориям",
+        texts.getString(R.string.kategorii),
+        texts.getString(R.string.tvoi_zapasy_po_kategoriyam),
         darkTheme,
         onThemeChange,
         onBack,

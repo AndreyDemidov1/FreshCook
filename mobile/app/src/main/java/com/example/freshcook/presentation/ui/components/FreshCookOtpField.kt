@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.freshcook.R
 import com.example.freshcook.domain.model.EMAIL_CODE_LENGTH
 
 /** Six visual cells backed by one editable field, including normal clipboard input. */
@@ -42,6 +44,7 @@ fun FreshCookOtpField(
     error: String? = null,
     enabled: Boolean = true,
 ) {
+    val texts = LocalResources.current
     var focused by remember { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     val activeIndex = value.length.coerceAtMost(EMAIL_CODE_LENGTH - 1)
@@ -50,7 +53,7 @@ fun FreshCookOtpField(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(
-            "Код подтверждения",
+            texts.getString(R.string.verification_code),
             style = MaterialTheme.typography.bodyMedium,
             color = colors.onSurfaceVariant,
         )
@@ -63,7 +66,7 @@ fun FreshCookOtpField(
                 Modifier
                     .fillMaxWidth()
                     .onFocusChanged { focused = it.isFocused }
-                    .semantics { contentDescription = "Код подтверждения, $EMAIL_CODE_LENGTH цифр" },
+                    .semantics { contentDescription = texts.getString(R.string.verification_code_description, EMAIL_CODE_LENGTH) },
             enabled = enabled,
             singleLine = true,
             textStyle = MaterialTheme.typography.titleLarge.copy(color = Color.Transparent),

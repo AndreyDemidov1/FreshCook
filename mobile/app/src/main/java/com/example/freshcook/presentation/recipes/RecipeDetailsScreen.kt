@@ -10,10 +10,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -22,11 +23,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 import com.example.freshcook.domain.model.RecipeIngredient
+import com.example.freshcook.presentation.common.FreshCookAdaptiveScaffold
 import com.example.freshcook.presentation.common.russianPlural
 import com.example.freshcook.presentation.common.unitLabel
 import com.example.freshcook.presentation.ui.components.FreshCookBannerStyle
@@ -61,37 +64,49 @@ fun RecipeDetailsScreen(
     onDelete: () -> Unit = {},
     deleting: Boolean = false,
 ) {
+    val texts = LocalResources.current
     val content = state as? RecipeDetailsUiState.Content
     val recipe = content?.recipe
     val isPersonal = recipe?.id?.startsWith("personal:") == true
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     if (confirmDelete && isPersonal) {
         FreshCookDialog(
-            title = "Удалить свой рецепт?",
-            confirmText = "Удалить",
+            title = texts.getString(R.string.udalit_svoy_retsept),
+            confirmText = texts.getString(R.string.delete),
             onDismiss = { confirmDelete = false },
             onConfirm = {
                 confirmDelete = false
                 onDelete()
             },
         ) {
-            Text("Рецепт будет удалён с устройства. Если он в плане, сначала убери его из плана.")
+            Text(texts.getString(R.string.retsept_budet_udalyon_s))
         }
     }
-    Scaffold(
+    FreshCookAdaptiveScaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = snackbarHost,
         topBar = {
             FreshCookTopAppBar(
-                title = recipe?.title ?: "Детали рецепта",
+                title = recipe?.title ?: texts.getString(R.string.detali_retsepta),
                 subtitle =
                     content
                         ?.let {
                             val count = it.recipe.ingredients.size
                             val portions = it.portions
-                            val planLabel = if (it.savedPortions != null) " · В плане" else ""
-                            "$portions порц. · $count ${russianPlural(count, "ингредиент", "ингредиента", "ингредиентов")}$planLabel"
+                            val planLabel = if (it.savedPortions != null) texts.getString(R.string.v_plane) else ""
+                            texts.getString(
+                                R.string.ports,
+                                portions,
+                                count,
+                                russianPlural(
+                                    count,
+                                    texts.getString(R.string.ingredient_one),
+                                    texts.getString(R.string.ingredient_few),
+                                    texts.getString(R.string.ingredient_many),
+                                ),
+                                planLabel,
+                            )
                         }.orEmpty(),
                 darkTheme = darkTheme,
                 onThemeChange = onThemeChange,
@@ -109,19 +124,32 @@ fun RecipeDetailsScreen(
     ) { padding ->
         when (state) {
             RecipeDetailsUiState.Loading -> {
-                Column(Modifier.fillMaxSize().padding(padding).padding(22.dp)) {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .verticalScroll(rememberScrollState())
+                        .padding(22.dp),
+                ) {
                     FreshCookStatePanel(state = FreshCookScreenState.LOADING)
                 }
             }
 
             is RecipeDetailsUiState.Error -> {
-                Column(Modifier.fillMaxSize().padding(padding).padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .verticalScroll(rememberScrollState())
+                        .padding(22.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
                     FreshCookStatePanel(
                         state = FreshCookScreenState.ERROR,
-                        title = "Не удалось загрузить рецепт",
+                        title = texts.getString(R.string.ne_udalos_zagruzit_retsept),
                         description = state.message,
                     )
-                    FreshCookButton(text = "Повторить", onClick = onRetry, modifier = Modifier.fillMaxWidth())
+                    FreshCookButton(text = texts.getString(R.string.retry), onClick = onRetry, modifier = Modifier.fillMaxWidth())
                 }
             }
 
@@ -141,14 +169,14 @@ fun RecipeDetailsScreen(
                                     IconButton(onClick = onEdit, enabled = !state.saving && !deleting) {
                                         Icon(
                                             painterResource(R.drawable.ic_pencil),
-                                            contentDescription = "Редактировать рецепт",
+                                            contentDescription = texts.getString(R.string.edit_recipe),
                                             tint = MaterialTheme.colorScheme.primary,
                                         )
                                     }
                                     IconButton(onClick = { confirmDelete = true }, enabled = !deleting && !state.saving) {
                                         Icon(
                                             painterResource(R.drawable.ic_trash),
-                                            contentDescription = "Удалить рецепт",
+                                            contentDescription = texts.getString(R.string.delete_recipe),
                                             tint = MaterialTheme.colorScheme.error,
                                         )
                                     }
@@ -176,13 +204,13 @@ fun RecipeDetailsScreen(
                     if (state.savedPortions != null && state.savedPortions != state.portions) {
                         item(key = "unsaved-portions") {
                             Text(
-                                "В плане: ${state.savedPortions}. Сохрани изменения, чтобы обновить план и покупки.",
+                                texts.getString(R.string.v_plane_sokhrani_izmeneniya, state.savedPortions),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
-                    item(key = "ingredients-header") { DetailHeading("Ингредиенты") }
+                    item(key = "ingredients-header") { DetailHeading(texts.getString(R.string.ingredienty)) }
                     itemsIndexed(state.recipe.ingredients, key = { index, _ -> "ingredient-$index" }) { _, ingredient ->
                         DetailSurface {
                             Text(ingredient.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
@@ -193,13 +221,17 @@ fun RecipeDetailsScreen(
                             )
                         }
                     }
-                    item(key = "steps-header") { DetailHeading("Способ приготовления") }
+                    item(key = "steps-header") { DetailHeading(texts.getString(R.string.sposob_prigotovleniya)) }
                     if (state.recipe.steps.isEmpty()) {
-                        item(key = "no-steps") { Text("Для этого рецепта пока нет описания приготовления") }
+                        item(key = "no-steps") { Text(texts.getString(R.string.dlya_etogo_retsepta_poka)) }
                     }
                     itemsIndexed(state.recipe.steps, key = { index, _ -> "step-$index" }) { index, step ->
                         DetailSurface {
-                            Text("Шаг ${index + 1}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                texts.getString(R.string.shag, index + 1),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                            )
                             Text(step, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
@@ -211,17 +243,22 @@ fun RecipeDetailsScreen(
                     if (unresolved.isNotEmpty()) {
                         item(key = "measure-warning") {
                             FreshCookInfoBanner(
-                                title = "Покупки потребуют уточнения",
+                                title = texts.getString(R.string.pokupki_potrebuyut_utochneniya),
                                 description =
-                                    "Рецепт можно сохранить в план, но меры некоторых ингредиентов " +
-                                        "пока неоднозначны: ${unresolved.take(3).joinToString { it.name }}.",
+                                    texts.getString(R.string.retsept_mozhno_sokhranit_v) +
+                                        texts.getString(R.string.poka_neodnoznachny, unresolved.take(3).joinToString { it.name }),
                                 style = FreshCookBannerStyle.INFO,
                             )
                         }
                     }
                     item(key = "add-to-plan") {
                         FreshCookButton(
-                            text = if (state.savedPortions == null) "Добавить в план приготовления" else "Сохранить изменения",
+                            text =
+                                if (state.savedPortions == null) {
+                                    texts.getString(R.string.dobavit_v_plan_prigotovleniya)
+                                } else {
+                                    texts.getString(R.string.save_changes)
+                                },
                             enabled = !deleting,
                             onClick = onAddToPlan,
                             isLoading = state.saving,

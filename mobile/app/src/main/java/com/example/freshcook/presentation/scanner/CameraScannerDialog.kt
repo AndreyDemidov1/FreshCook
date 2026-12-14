@@ -16,11 +16,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -36,15 +33,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.window.Dialog
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.example.freshcook.R
 import com.example.freshcook.di.HardwareDependencies
 import com.example.freshcook.domain.common.DomainResult
 import com.example.freshcook.domain.usecase.ScanProductCodeUseCase
@@ -54,6 +52,7 @@ import com.example.freshcook.presentation.common.hasCameraPermission
 import com.example.freshcook.presentation.common.openCameraSettings
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
+import com.example.freshcook.presentation.ui.components.FreshCookDialogSurface
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
@@ -63,6 +62,7 @@ fun CameraScannerDialog(
     onDismiss: () -> Unit,
     onCode: (String) -> Unit,
 ) {
+    val texts = LocalResources.current
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
 
@@ -83,7 +83,7 @@ fun CameraScannerDialog(
         } catch (_: Exception) {
             denied = true
             action = cameraPermissionAction(context, denied)
-            permissionError = "Не удалось запросить разрешение. Используй ручной ввод."
+            permissionError = texts.getString(R.string.ne_udalos_zaprosit_razreshenie_2)
         }
     }
     LaunchedEffect(action, requested) {
@@ -101,49 +101,60 @@ fun CameraScannerDialog(
         lifecycle.lifecycle.addObserver(observer)
         onDispose { lifecycle.lifecycle.removeObserver(observer) }
     }
-    Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surface) {
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Сканирование", style = MaterialTheme.typography.titleLarge)
-                when (action) {
-                    CameraPermissionAction.OPEN_CAMERA -> {
-                        CameraBarcodePreview(onCode = onCode)
-                    }
-
-                    CameraPermissionAction.UNAVAILABLE -> {
-                        Text("На устройстве нет доступной камеры.")
-                    }
-
-                    CameraPermissionAction.EXPLAIN_AND_REQUEST -> {
-                        Text("Камера нужна для сканирования. Можно разрешить доступ или ввести штрихкод вручную.")
-                        FreshCookButton("Разрешить камеру", requestPermission, Modifier.fillMaxWidth())
-                    }
-
-                    CameraPermissionAction.OPEN_SETTINGS -> {
-                        Text("Доступ к камере запрещён. Его можно включить в системных настройках.")
-                        FreshCookButton(
-                            "Настройки разрешений",
-                            {
-                                if (!openCameraSettings(context)) permissionError = "Не удалось открыть настройки устройства."
-                            },
-                            Modifier.fillMaxWidth(),
-                            style = FreshCookButtonStyle.SECONDARY,
-                        )
-                    }
-
-                    CameraPermissionAction.REQUEST -> {
-                        Text("Ожидаем разрешение на камеру…")
-                    }
+    FreshCookDialogSurface(
+        onDismiss = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surface,
+        showBorder = false,
+    ) { compactHeight ->
+        Column(verticalArrangement = Arrangement.spacedBy(if (compactHeight) 8.dp else 12.dp)) {
+            Text(texts.getString(R.string.scanning), style = MaterialTheme.typography.titleLarge)
+            when (action) {
+                CameraPermissionAction.OPEN_CAMERA -> {
+                    CameraBarcodePreview(onCode = onCode, compactHeight = compactHeight)
                 }
-                permissionError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                FreshCookButton("Ввести вручную", onDismiss, Modifier.fillMaxWidth(), style = FreshCookButtonStyle.SECONDARY)
+
+                CameraPermissionAction.UNAVAILABLE -> {
+                    Text(texts.getString(R.string.na_ustroystve_net_dostupnoy))
+                }
+
+                CameraPermissionAction.EXPLAIN_AND_REQUEST -> {
+                    Text(texts.getString(R.string.kamera_nuzhna_dlya_skanirovaniya))
+                    FreshCookButton(texts.getString(R.string.razreshit_kameru), requestPermission, Modifier.fillMaxWidth())
+                }
+
+                CameraPermissionAction.OPEN_SETTINGS -> {
+                    Text(texts.getString(R.string.dostup_k_kamere_zapreschyon))
+                    FreshCookButton(
+                        texts.getString(R.string.permission_settings),
+                        {
+                            if (!openCameraSettings(context)) permissionError = texts.getString(R.string.ne_udalos_otkryt_nastroyki)
+                        },
+                        Modifier.fillMaxWidth(),
+                        style = FreshCookButtonStyle.SECONDARY,
+                    )
+                }
+
+                CameraPermissionAction.REQUEST -> {
+                    Text(texts.getString(R.string.ozhidaem_razreshenie_na_kameru))
+                }
             }
+            permissionError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            FreshCookButton(
+                texts.getString(R.string.manual_input),
+                onDismiss,
+                Modifier.fillMaxWidth(),
+                style = FreshCookButtonStyle.SECONDARY,
+            )
         }
     }
 }
 
 @Composable
-private fun CameraBarcodePreview(onCode: (String) -> Unit) {
+private fun CameraBarcodePreview(
+    onCode: (String) -> Unit,
+    compactHeight: Boolean,
+) {
+    val texts = LocalResources.current
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
     val latestCode by rememberUpdatedState(onCode)
@@ -165,7 +176,7 @@ private fun CameraBarcodePreview(onCode: (String) -> Unit) {
         val executor = ContextCompat.getMainExecutor(context)
         val future = runCatching { ProcessCameraProvider.getInstance(context) }.getOrNull()
         if (future == null) {
-            error = "Не удалось запустить камеру. Используй ручной ввод."
+            error = texts.getString(R.string.ne_udalos_zapustit_kameru)
             return@LifecycleResumeEffect onPauseOrDispose {}
         }
         val preview =
@@ -173,12 +184,12 @@ private fun CameraBarcodePreview(onCode: (String) -> Unit) {
                 Preview.Builder().build().also { it.setSurfaceProvider(previewView.surfaceProvider) }
             }.getOrNull()
         if (preview == null) {
-            error = "Не удалось подготовить камеру. Используй ручной ввод."
+            error = texts.getString(R.string.ne_udalos_podgotovit_kameru)
             return@LifecycleResumeEffect onPauseOrDispose {}
         }
         val session = runCatching { factory.create { error = it } }.getOrNull()
         if (session == null) {
-            error = "Не удалось запустить распознавание. Используй ручной ввод."
+            error = texts.getString(R.string.ne_udalos_zapustit_raspoznavanie)
             return@LifecycleResumeEffect onPauseOrDispose {}
         }
         val analysis = session.analysis
@@ -203,12 +214,12 @@ private fun CameraBarcodePreview(onCode: (String) -> Unit) {
                             else -> null
                         }
                     if (selector == null) {
-                        error = "На устройстве нет доступной камеры"
+                        error = texts.getString(R.string.na_ustroystve_net_dostupnoy_2)
                     } else {
                         camera = available.bindToLifecycle(lifecycle, selector, preview, analysis)
                     }
                 } catch (_: Exception) {
-                    error = "Не удалось запустить камеру. Используй ручной ввод."
+                    error = texts.getString(R.string.ne_udalos_zapustit_kameru)
                 }
             }
         }, executor)
@@ -222,22 +233,22 @@ private fun CameraBarcodePreview(onCode: (String) -> Unit) {
             torch = false
         }
     }
-    Box(Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(12.dp))) {
+    Box(Modifier.fillMaxWidth().height(if (compactHeight) 150.dp else 260.dp).clip(RoundedCornerShape(12.dp))) {
         AndroidView(factory = { previewView }, modifier = Modifier.matchParentSize())
         Box(
             Modifier
                 .align(
                     Alignment.Center,
                 ).width(190.dp)
-                .height(150.dp)
+                .height(if (compactHeight) 90.dp else 150.dp)
                 .border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(12.dp)),
         )
     }
-    Text("Наведи камеру на QR-код или штрихкод продукта", style = MaterialTheme.typography.bodyMedium)
-    if (lowLight == true) Text("Мало света — попробуй включить фонарик", style = MaterialTheme.typography.bodySmall)
+    Text(texts.getString(R.string.navedi_kameru_na_qr), style = MaterialTheme.typography.bodyMedium)
+    if (lowLight == true) Text(texts.getString(R.string.malo_sveta_poprobuy_vklyuchit), style = MaterialTheme.typography.bodySmall)
     if (camera?.cameraInfo?.hasFlashUnit() == true) {
         FreshCookButton(
-            if (torch) "Выключить фонарик" else "Включить фонарик",
+            if (torch) texts.getString(R.string.vyklyuchit_fonarik) else texts.getString(R.string.vklyuchit_fonarik),
             {
                 val desired = !torch
                 val currentCamera = camera
@@ -249,12 +260,12 @@ private fun CameraBarcodePreview(onCode: (String) -> Unit) {
                                 future.get()
                                 torch = desired
                             } catch (_: Exception) {
-                                error = "Фонарик недоступен"
+                                error = texts.getString(R.string.fonarik_nedostupen)
                             }
                         }
                     }, ContextCompat.getMainExecutor(context))
                 } catch (_: Exception) {
-                    error = "Фонарик недоступен"
+                    error = texts.getString(R.string.fonarik_nedostupen)
                 }
             },
             Modifier.fillMaxWidth(),

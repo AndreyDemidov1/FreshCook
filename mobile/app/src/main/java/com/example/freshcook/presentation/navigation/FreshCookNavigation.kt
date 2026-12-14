@@ -1,6 +1,8 @@
 package com.example.freshcook.presentation.navigation
 
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,11 +15,14 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -26,6 +31,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.example.freshcook.R
 import com.example.freshcook.domain.model.AppThemeMode
 import com.example.freshcook.presentation.account.AccountEvent
 import com.example.freshcook.presentation.account.AccountViewModel
@@ -69,13 +75,13 @@ import com.example.freshcook.presentation.theme.ThemeViewModel
 import com.example.freshcook.presentation.ui.components.FreshCookTab
 import com.example.freshcook.presentation.ui.theme.FreshCookTheme
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 
 @Composable
 fun FreshCookApp(
     themeViewModel: ThemeViewModel = hiltViewModel(),
     accountViewModel: AccountViewModel = hiltViewModel(),
 ) {
+    val texts = LocalResources.current
     val controller = rememberNavController()
     val settings by themeViewModel.settings.collectAsStateWithLifecycle()
     val user by accountViewModel.user.collectAsStateWithLifecycle()
@@ -91,6 +97,18 @@ fun FreshCookApp(
             AppThemeMode.LIGHT -> false
             AppThemeMode.DARK -> true
         }
+    val activity = LocalActivity.current
+    SideEffect {
+        activity?.window?.let { window ->
+            WindowCompat.getInsetsController(window, window.decorView).apply {
+                isAppearanceLightStatusBars = !darkTheme
+                isAppearanceLightNavigationBars = !darkTheme
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isNavigationBarContrastEnforced = false
+            }
+        }
+    }
     val snackbarState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val snackbarHost: @Composable () -> Unit = {
@@ -142,7 +160,7 @@ fun FreshCookApp(
     }
     LaunchedEffect(sessionError) {
         val message = sessionError ?: return@LaunchedEffect
-        val result = snackbarState.showSnackbar(message, actionLabel = "Повторить", duration = SnackbarDuration.Long)
+        val result = snackbarState.showSnackbar(message, actionLabel = texts.getString(R.string.retry), duration = SnackbarDuration.Long)
         if (result == SnackbarResult.ActionPerformed) accountViewModel.restoreSession()
     }
     LaunchedEffect(accountViewModel) {
@@ -153,7 +171,7 @@ fun FreshCookApp(
                         popUpTo<ProductsRoute> { inclusive = false }
                         launchSingleTop = true
                     }
-                    snackbarState.showSnackbar("Вход выполнен", duration = SnackbarDuration.Short)
+                    snackbarState.showSnackbar(texts.getString(R.string.vkhod_vypolnen), duration = SnackbarDuration.Short)
                 }
 
                 AccountEvent.NEEDS_CONFIRMATION -> {
@@ -166,16 +184,16 @@ fun FreshCookApp(
 
                 AccountEvent.PROFILE_UPDATED -> {
                     controller.popBackStack()
-                    snackbarState.showSnackbar("Имя сохранено", duration = SnackbarDuration.Short)
+                    snackbarState.showSnackbar(texts.getString(R.string.imya_sokhraneno), duration = SnackbarDuration.Short)
                 }
 
                 AccountEvent.SIGNED_OUT -> {
-                    snackbarState.showSnackbar("Вы вышли из аккаунта", duration = SnackbarDuration.Short)
+                    snackbarState.showSnackbar(texts.getString(R.string.vy_vyshli_iz_akkaunta), duration = SnackbarDuration.Short)
                 }
 
                 AccountEvent.ACCOUNT_DELETED -> {
                     controller.navigate(ProductsRoute) { popUpTo<ProductsRoute> { inclusive = false } }
-                    snackbarState.showSnackbar("Аккаунт удалён. Локальные данные остались на устройстве")
+                    snackbarState.showSnackbar(texts.getString(R.string.akkaunt_udalyon_lokalnye_dannye))
                 }
             }
         }
@@ -235,7 +253,7 @@ fun FreshCookApp(
                     LaunchedEffect(vm) {
                         vm.deleted.collect {
                             controller.popBackStack()
-                            snackbarState.showSnackbar("Продукт удалён", duration = SnackbarDuration.Short)
+                            snackbarState.showSnackbar(texts.getString(R.string.produkt_udalyon), duration = SnackbarDuration.Short)
                         }
                     }
                     ProductDetailsScreen(
@@ -262,13 +280,13 @@ fun FreshCookApp(
                     LaunchedEffect(vm) {
                         vm.saved.collect {
                             controller.popBackStack()
-                            snackbarState.showSnackbar("Изменения сохранены", duration = SnackbarDuration.Short)
+                            snackbarState.showSnackbar(texts.getString(R.string.izmeneniya_sokhraneny), duration = SnackbarDuration.Short)
                         }
                     }
                     if (entry == null) {
                         com.example.freshcook.presentation.common.FreshCookScreenFrame(
-                            "Изменить продукт",
-                            "Загрузка данных",
+                            texts.getString(R.string.izmenit_produkt),
+                            texts.getString(R.string.zagruzka_dannykh),
                             darkTheme,
                             themeViewModel::setDarkTheme,
                             back,
@@ -306,7 +324,7 @@ fun FreshCookApp(
                     LaunchedEffect(vm) {
                         vm.saved.collect {
                             controller.popBackStack()
-                            snackbarState.showSnackbar("Продукт сохранён")
+                            snackbarState.showSnackbar(texts.getString(R.string.produkt_sokhranyon))
                         }
                     }
                     AddProductScreen(
@@ -364,7 +382,7 @@ fun FreshCookApp(
                                 popUpTo<RecipesRoute> { inclusive = false }
                                 launchSingleTop = true
                             }
-                            snackbarState.showSnackbar("Рецепт удалён", duration = SnackbarDuration.Short)
+                            snackbarState.showSnackbar(texts.getString(R.string.retsept_udalyon), duration = SnackbarDuration.Short)
                         }
                     }
                     RecipeDetailsScreen(
@@ -462,7 +480,7 @@ fun FreshCookApp(
                             controller.navigate(RecipeDetailsRoute(recipe.id)) {
                                 popUpTo<AddPersonalRecipeRoute> { inclusive = true }
                             }
-                            snackbarState.showSnackbar("Рецепт сохранён", duration = SnackbarDuration.Short)
+                            snackbarState.showSnackbar(texts.getString(R.string.retsept_sokhranyon), duration = SnackbarDuration.Short)
                         }
                     }
                     AddPersonalRecipeScreen(
@@ -488,7 +506,7 @@ fun FreshCookApp(
                             val myRecipesEntry = runCatching { controller.getBackStackEntry<MyRecipesRoute>() }.getOrNull()
                             myRecipesEntry?.savedStateHandle?.set("my_recipes_changed", true)
                             controller.popBackStack()
-                            snackbarState.showSnackbar("Рецепт изменён", duration = SnackbarDuration.Short)
+                            snackbarState.showSnackbar(texts.getString(R.string.retsept_izmenyon), duration = SnackbarDuration.Short)
                         }
                     }
                     val recipe = recipes.firstOrNull { it.id == id }
@@ -505,8 +523,8 @@ fun FreshCookApp(
                         )
                     } else {
                         com.example.freshcook.presentation.common.FreshCookScreenFrame(
-                            "Изменить рецепт",
-                            "Локальные данные",
+                            texts.getString(R.string.izmenit_retsept),
+                            texts.getString(R.string.lokalnye_dannye),
                             darkTheme,
                             themeViewModel::setDarkTheme,
                             back,
@@ -519,7 +537,12 @@ fun FreshCookApp(
                                     } else {
                                         com.example.freshcook.presentation.ui.components.FreshCookScreenState.EMPTY
                                     },
-                                    description = if (loading) "Загружаем рецепт" else "Рецепт не найден",
+                                    description =
+                                        if (loading) {
+                                            texts.getString(R.string.zagruzhaem_retsept)
+                                        } else {
+                                            texts.getString(R.string.retsept_ne_nayden)
+                                        },
                                 )
                             }
                         }
@@ -569,7 +592,7 @@ fun FreshCookApp(
                     LaunchedEffect(vm) {
                         vm.saved.collect {
                             controller.navigate(ProductsRoute) { popUpTo<ProductsRoute> { inclusive = false } }
-                            snackbarState.showSnackbar("Продукт сохранён", duration = SnackbarDuration.Short)
+                            snackbarState.showSnackbar(texts.getString(R.string.produkt_sokhranyon), duration = SnackbarDuration.Short)
                         }
                     }
                     AddProductScreen(

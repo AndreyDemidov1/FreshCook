@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -48,23 +49,24 @@ fun ProductDetailsScreen(
     onDelete: () -> Unit = {},
     deleting: Boolean = false,
 ) {
+    val texts = LocalResources.current
     var showDeleteConfirmation by rememberSaveable { mutableStateOf(false) }
     if (showDeleteConfirmation) {
         FreshCookDialog(
-            title = "Удалить продукт из запасов?",
-            confirmText = "Удалить",
+            title = texts.getString(R.string.udalit_produkt_iz_zapasov),
+            confirmText = texts.getString(R.string.delete),
             onDismiss = { showDeleteConfirmation = false },
             onConfirm = {
                 showDeleteConfirmation = false
                 onDelete()
             },
         ) {
-            Text("Эта партия будет удалена с устройства. Другие партии этого товара сохранятся.")
+            Text(texts.getString(R.string.eta_partiya_budet_udalena))
         }
     }
     FreshCookScreenFrame(
-        title = "Детали продукта",
-        subtitle = "Сведения о локальных запасах",
+        title = texts.getString(R.string.detali_produkta),
+        subtitle = texts.getString(R.string.svedeniya_o_lokalnykh_zapasakh),
         darkTheme = darkTheme,
         onThemeChange = onThemeChange,
         onBack = onBack,
@@ -76,19 +78,19 @@ fun ProductDetailsScreen(
             when (state) {
                 ProductDetailsUiState.Loading -> {
                     item {
-                        FreshCookStatePanel(FreshCookScreenState.LOADING, title = "Загружаем продукт")
+                        FreshCookStatePanel(FreshCookScreenState.LOADING, title = texts.getString(R.string.zagruzhaem_produkt))
                     }
                 }
 
                 ProductDetailsUiState.NotFound -> {
                     item {
-                        FreshCookStatePanel(FreshCookScreenState.EMPTY, title = "Продукт не найден")
+                        FreshCookStatePanel(FreshCookScreenState.EMPTY, title = texts.getString(R.string.produkt_ne_nayden))
                     }
                 }
 
                 ProductDetailsUiState.Error -> {
                     item {
-                        FreshCookStatePanel(FreshCookScreenState.ERROR, title = "Не удалось прочитать продукт")
+                        FreshCookStatePanel(FreshCookScreenState.ERROR, title = texts.getString(R.string.ne_udalos_prochitat_produkt))
                     }
                 }
 
@@ -106,14 +108,14 @@ fun ProductDetailsScreen(
                                 IconButton(onClick = onEdit) {
                                     Icon(
                                         painterResource(R.drawable.ic_pencil),
-                                        contentDescription = "Редактировать продукт",
+                                        contentDescription = texts.getString(R.string.edit_product),
                                         tint = MaterialTheme.colorScheme.primary,
                                     )
                                 }
                                 IconButton(onClick = { showDeleteConfirmation = true }, enabled = !deleting) {
                                     Icon(
                                         painterResource(R.drawable.ic_trash),
-                                        contentDescription = "Удалить продукт",
+                                        contentDescription = texts.getString(R.string.delete_product),
                                         tint = MaterialTheme.colorScheme.error,
                                     )
                                 }
@@ -137,14 +139,14 @@ fun ProductDetailsScreen(
                         )
                     }
                     item {
-                        DetailField("Категория", BuiltInProductCategories.nameOf(entry.product.categoryId))
+                        DetailField(texts.getString(R.string.category), BuiltInProductCategories.nameOf(entry.product.categoryId))
                     }
                     item {
                         val amount =
                             entry.batch.quantity
                                 .stripTrailingZeros()
                                 .toPlainString()
-                        DetailField("Остаток", "$amount ${entry.batch.unit.unitLabel()}")
+                        DetailField(texts.getString(R.string.ostatok), "$amount ${entry.batch.unit.unitLabel()}")
                     }
                     item {
                         val storage =
@@ -154,20 +156,20 @@ fun ProductDetailsScreen(
                                 "pantry" -> "Кладовая"
                                 else -> entry.batch.storageZoneId
                             }
-                        DetailField("Место хранения", storage)
+                        DetailField(texts.getString(R.string.storage_place), storage)
                     }
                     item {
                         val expiry =
                             entry.batch.expiryDate
                                 ?.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))
-                                ?: "Не указан"
-                        DetailField("Срок годности", expiry)
+                                ?: texts.getString(R.string.ne_ukazan)
+                        DetailField(texts.getString(R.string.expiry_date), expiry)
                     }
                     val gtin = entry.product.gtin
 
                     if (!gtin.isNullOrBlank()) {
                         item {
-                            DetailField("Штрихкод", gtin)
+                            DetailField(texts.getString(R.string.shtrikhkod_2), gtin)
                         }
                     }
                 }

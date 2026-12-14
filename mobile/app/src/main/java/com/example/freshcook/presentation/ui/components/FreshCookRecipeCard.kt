@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -39,32 +40,38 @@ fun FreshCookRecipeCard(
     isLoading: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
+    val texts = LocalResources.current
     val available = availableIngredients.coerceAtLeast(0)
     val details =
         when {
             isLoading -> {
-                "Подбираем рецепт"
+                texts.getString(R.string.podbiraem_retsept)
             }
 
             cookingMinutes <= 0 && totalIngredients > 0 -> {
-                "$servings порц. · $totalIngredients " +
-                    russianPlural(totalIngredients, "ингредиент", "ингредиента", "ингредиентов")
+                texts.getString(R.string.ports_2, servings, totalIngredients) +
+                    russianPlural(
+                        totalIngredients,
+                        texts.getString(R.string.ingredient_one),
+                        texts.getString(R.string.ingredient_few),
+                        texts.getString(R.string.ingredient_many),
+                    )
             }
 
             cookingMinutes <= 0 -> {
-                "Рецепт из каталога"
+                texts.getString(R.string.retsept_iz_kataloga)
             }
 
             totalIngredients > 0 && available >= totalIngredients -> {
-                "$cookingMinutes мин · всё есть"
+                texts.getString(R.string.min_vsyo_est, cookingMinutes)
             }
 
             totalIngredients > 0 -> {
-                "$cookingMinutes мин · $available из $totalIngredients ингредиентов"
+                texts.getString(R.string.min_iz_ingredientov, cookingMinutes, available, totalIngredients)
             }
 
             else -> {
-                "$cookingMinutes мин · $servings порц."
+                texts.getString(R.string.min_ports, cookingMinutes, servings)
             }
         }
     val content: @Composable () -> Unit = {

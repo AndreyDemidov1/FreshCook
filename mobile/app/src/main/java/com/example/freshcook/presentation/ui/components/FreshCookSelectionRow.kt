@@ -15,7 +15,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 
@@ -29,10 +32,12 @@ fun FreshCookSelectionRow(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val texts = LocalResources.current
+    val selectionDescription = if (checked) texts.getString(R.string.selected) else texts.getString(R.string.not_selected)
     Surface(
         onClick = { onCheckedChange(!checked) },
         enabled = enabled,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().semantics { stateDescription = selectionDescription },
         shape = RoundedCornerShape(13.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
@@ -60,7 +65,7 @@ fun FreshCookSelectionRow(
             Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Icon(
                 painter = painterResource(if (checked) R.drawable.ic_check_large else R.drawable.ic_circle_large),
-                contentDescription = if (checked) "Выбрано" else "Не выбрано",
+                contentDescription = null,
                 modifier = Modifier.size(19.dp),
                 tint =
                     if (checked) {

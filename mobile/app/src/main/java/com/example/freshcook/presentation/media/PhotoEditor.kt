@@ -20,12 +20,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.freshcook.R
 import com.example.freshcook.presentation.common.CameraPermissionAction
 import com.example.freshcook.presentation.common.cameraPermissionAction
 import com.example.freshcook.presentation.common.openCameraSettings
@@ -52,6 +54,7 @@ fun rememberPhotoEditor(
     key: String,
     initialUri: String?,
 ): PhotoEditorState {
+    val texts = LocalResources.current
     if (LocalInspectionMode.current) return PhotoEditorState(initialUri, false, null, {}, {}, {})
     val context = LocalContext.current
     val vm: PhotoEditorViewModel = hiltViewModel(key = "photo-editor-$key")
@@ -103,7 +106,7 @@ fun rememberPhotoEditor(
         } catch (_: Exception) {
             file?.delete()
             capturePath = null
-            error = "Камера недоступна. Можно выбрать фото из галереи."
+            error = texts.getString(R.string.kamera_nedostupna_mozhno_vybrat)
         }
     }
     val permission =
@@ -113,7 +116,7 @@ fun rememberPhotoEditor(
             if (granted) {
                 launchCamera()
             } else {
-                error = "Камера нужна для съёмки. Можно разрешить доступ или выбрать фото из галереи."
+                error = texts.getString(R.string.kamera_nuzhna_dlya_syomki)
             }
         }
     return PhotoEditorState(
@@ -126,7 +129,7 @@ fun rememberPhotoEditor(
             try {
                 picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
             } catch (_: Exception) {
-                error = "Не удалось открыть галерею"
+                error = texts.getString(R.string.ne_udalos_otkryt_galereyu)
             }
         },
         capture = {
@@ -138,12 +141,12 @@ fun rememberPhotoEditor(
                 }
 
                 CameraPermissionAction.UNAVAILABLE -> {
-                    error = "Камера недоступна. Можно выбрать фото из галереи."
+                    error = texts.getString(R.string.kamera_nedostupna_mozhno_vybrat)
                 }
 
                 CameraPermissionAction.OPEN_SETTINGS -> {
                     settingsNeeded = true
-                    error = "Доступ к камере запрещён. Его можно включить в системных настройках."
+                    error = texts.getString(R.string.dostup_k_kamere_zapreschyon)
                 }
 
                 CameraPermissionAction.REQUEST,
@@ -152,7 +155,7 @@ fun rememberPhotoEditor(
                     try {
                         permission.launch(Manifest.permission.CAMERA)
                     } catch (_: Exception) {
-                        error = "Не удалось запросить разрешение на камеру."
+                        error = texts.getString(R.string.ne_udalos_zaprosit_razreshenie)
                     }
                 }
             }
@@ -164,7 +167,7 @@ fun rememberPhotoEditor(
         openSettings =
             if (settingsNeeded) {
                 {
-                    if (!openCameraSettings(context)) error = "Не удалось открыть настройки устройства."
+                    if (!openCameraSettings(context)) error = texts.getString(R.string.ne_udalos_otkryt_nastroyki)
                 }
             } else {
                 null
@@ -180,12 +183,13 @@ fun PhotoEditorField(
     title: String = "Фотография",
     removeDescription: String = "Фотография будет удалена из карточки после сохранения изменений.",
 ) {
+    val texts = LocalResources.current
     val available = enabled && !state.busy
     var confirmRemove by rememberSaveable(state.imageUri) { mutableStateOf(false) }
     if (confirmRemove && state.imageUri != null && available) {
         FreshCookDialog(
-            title = "Удалить фотографию?",
-            confirmText = "Удалить",
+            title = texts.getString(R.string.udalit_fotografiyu),
+            confirmText = texts.getString(R.string.delete),
             onDismiss = { confirmRemove = false },
             onConfirm = {
                 confirmRemove = false
@@ -196,46 +200,52 @@ fun PhotoEditorField(
                 if (fallbackImage.isNullOrBlank()) {
                     removeDescription
                 } else {
-                    "После сохранения восстановится фотография из каталога."
+                    texts.getString(R.string.posle_sokhraneniya_vosstanovitsya_fotografi)
                 },
             )
-            Text("Исходный файл в галерее не изменится.")
+            Text(texts.getString(R.string.iskhodnyy_fayl_v_galeree))
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium)
         FreshCookCatalogImage(
             imageUrl = state.imageUri ?: fallbackImage,
-            contentDescription = "Фотография",
+            contentDescription = texts.getString(R.string.photo),
             modifier = Modifier.fillMaxWidth().height(200.dp),
             contentScale = FreshCookDetailImageScale,
             imagePadding = 8.dp,
             placeholderTint = MaterialTheme.colorScheme.primary,
             allowFullscreen = true,
         )
-        FreshCookButton("Сделать фото", state.capture, Modifier.fillMaxWidth(), enabled = available, style = FreshCookButtonStyle.SECONDARY)
         FreshCookButton(
-            "Выбрать из галереи",
+            texts.getString(R.string.sdelat_foto),
+            state.capture,
+            Modifier.fillMaxWidth(),
+            enabled = available,
+            style = FreshCookButtonStyle.SECONDARY,
+        )
+        FreshCookButton(
+            texts.getString(R.string.vybrat_iz_galerei),
             state.pick,
             Modifier.fillMaxWidth(),
             enabled = available,
             style = FreshCookButtonStyle.SECONDARY,
         )
         if (state.imageUri != null) {
-            FreshCookButton("Удалить своё фото", {
+            FreshCookButton(texts.getString(R.string.udalit_svoyo_foto), {
                 confirmRemove = true
             }, Modifier.fillMaxWidth(), enabled = available, style = FreshCookButtonStyle.SECONDARY)
         }
         state.openSettings?.let { openSettings ->
             FreshCookButton(
-                "Настройки разрешений",
+                texts.getString(R.string.permission_settings),
                 openSettings,
                 Modifier.fillMaxWidth(),
                 enabled = available,
                 style = FreshCookButtonStyle.SECONDARY,
             )
         }
-        if (state.busy) Text("Обработка фотографии…", style = MaterialTheme.typography.bodySmall)
+        if (state.busy) Text(texts.getString(R.string.obrabotka_fotografii), style = MaterialTheme.typography.bodySmall)
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
     }
 }

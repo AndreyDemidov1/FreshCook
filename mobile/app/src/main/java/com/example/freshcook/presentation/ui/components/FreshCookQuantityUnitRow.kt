@@ -15,11 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.freshcook.R
 
 /** При добавлении продукта: число и единица в одной строке, как в редакторе рецепта. */
 @Composable
@@ -33,6 +36,7 @@ fun FreshCookQuantityUnitRow(
     enabled: Boolean = true,
     quantityError: String? = null,
 ) {
+    val texts = LocalResources.current
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -46,7 +50,7 @@ fun FreshCookQuantityUnitRow(
                 enabled = enabled,
                 error = quantityError,
                 showSupportingText = false,
-                placeholder = "Например, 2",
+                placeholder = texts.getString(R.string.naprimer),
             )
             FreshCookUnitSelector(
                 unit = unit,
@@ -76,18 +80,19 @@ internal fun FreshCookQuantityInput(
     showSupportingText: Boolean = true,
     placeholder: String? = null,
 ) {
+    val texts = LocalResources.current
     val hasError = !error.isNullOrBlank()
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
 
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        FreshCookQuantityLabel("Количество")
+        FreshCookQuantityLabel(texts.getString(R.string.quantity))
         OutlinedTextField(
             value = quantity,
             onValueChange = { input ->
                 if (isValidQuantityText(input)) onQuantityChange(input)
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = texts.getString(R.string.quantity) },
             placeholder = placeholder?.let { hint -> { Text(hint) } },
             singleLine = true,
             enabled = enabled,
@@ -99,7 +104,7 @@ internal fun FreshCookQuantityInput(
                 }),
             supportingText =
                 if (showSupportingText) {
-                    error?.takeIf { it.isNotBlank() }?.let { message -> { Text(message, maxLines = 1) } }
+                    error?.takeIf { it.isNotBlank() }?.let { message -> { Text(message) } }
                 } else {
                     null
                 },
@@ -120,8 +125,6 @@ internal fun FreshCookFieldError(
         modifier = modifier,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.error,
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
     )
 }
 

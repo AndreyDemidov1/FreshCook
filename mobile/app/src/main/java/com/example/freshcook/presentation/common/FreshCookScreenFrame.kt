@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -30,10 +29,11 @@ fun FreshCookScreenFrame(
     snackbarHost: @Composable () -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
-    Scaffold(
+    FreshCookAdaptiveScaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = snackbarHost,
+        hasBottomNavigation = selectedTab != null,
         topBar = {
             FreshCookTopAppBar(
                 title = title,
@@ -56,7 +56,13 @@ fun FreshCookScreenFrame(
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().dismissKeyboardOnTap().padding(padding),
-            contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 24.dp, bottom = 32.dp),
+            contentPadding =
+                PaddingValues(
+                    start = 22.dp,
+                    end = 22.dp,
+                    top = if (LocalCompactHeight.current) 8.dp else 24.dp,
+                    bottom = if (LocalCompactHeight.current) 16.dp else 32.dp,
+                ),
             verticalArrangement = Arrangement.spacedBy(14.dp),
             content = content,
         )

@@ -15,8 +15,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.freshcook.R
 import com.example.freshcook.domain.model.AppThemeMode
 import com.example.freshcook.domain.model.UserSettings
 import com.example.freshcook.presentation.common.FreshCookScreenFrame
@@ -33,22 +37,23 @@ fun SettingsScreen(
     onExpiryNotifications: (Boolean) -> Unit,
     snackbarHost: @Composable () -> Unit,
 ) {
+    val texts = LocalResources.current
     val notifications = rememberExpiryNotificationControls(settings.expiryNotificationsEnabled, onExpiryNotifications)
     FreshCookScreenFrame(
-        title = "Настройки",
-        subtitle = "Приложение под тебя",
+        title = texts.getString(R.string.settings),
+        subtitle = texts.getString(R.string.prilozhenie_pod_tebya),
         darkTheme = darkTheme,
         onThemeChange = onThemeChange,
         onBack = onBack,
         snackbarHost = snackbarHost,
         content = {
-            item { SettingsHeading("Внешний вид") }
+            item { SettingsHeading(texts.getString(R.string.vneshniy_vid)) }
             item {
                 SettingsCard {
                     listOf(
-                        AppThemeMode.SYSTEM to "Как в системе",
-                        AppThemeMode.LIGHT to "Светлая",
-                        AppThemeMode.DARK to "Тёмная",
+                        AppThemeMode.SYSTEM to texts.getString(R.string.kak_v_sisteme),
+                        AppThemeMode.LIGHT to texts.getString(R.string.svetlaya),
+                        AppThemeMode.DARK to texts.getString(R.string.tyomnaya),
                     ).forEach { (mode, title) ->
                         Surface(onClick = { onModeChange(mode) }, color = MaterialTheme.colorScheme.surface) {
                             Row(
@@ -63,7 +68,7 @@ fun SettingsScreen(
                     }
                 }
             }
-            item { SettingsHeading("Уведомления") }
+            item { SettingsHeading(texts.getString(R.string.uvedomleniya)) }
             item {
                 SettingsCard {
                     Row(
@@ -72,24 +77,28 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("Напоминания о сроках", style = MaterialTheme.typography.bodyLarge)
+                            Text(texts.getString(R.string.napominaniya_o_srokakh), style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                "Проверка сроков примерно раз в сутки",
+                                texts.getString(R.string.proverka_srokov_primerno_raz),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        Switch(checked = notifications.checked, onCheckedChange = notifications.toggle)
+                        Switch(
+                            checked = notifications.checked,
+                            onCheckedChange = notifications.toggle,
+                            modifier = Modifier.semantics { contentDescription = texts.getString(R.string.napominaniya_o_srokakh) },
+                        )
                     }
                 }
             }
             item {
                 Text(
                     if (notifications.blocked) {
-                        "Разреши уведомления в системных настройках или включи переключатель."
+                        texts.getString(R.string.razreshi_uvedomleniya_v_sistemnykh)
                     } else {
-                        "Напоминания за 3 дня до срока и о просроченных продуктах. " +
-                            "Android может отложить фоновую проверку."
+                        texts.getString(R.string.napominaniya_za_dnya_do) +
+                            texts.getString(R.string.android_mozhet_otlozhit_fonovuyu)
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -98,7 +107,7 @@ fun SettingsScreen(
             if (notifications.blocked) {
                 item {
                     FreshCookButton(
-                        "Настройки уведомлений",
+                        texts.getString(R.string.nastroyki_uvedomleniy),
                         notifications.openSettings,
                         Modifier.fillMaxWidth(),
                         style = FreshCookButtonStyle.SECONDARY,
@@ -108,7 +117,7 @@ fun SettingsScreen(
             if (notifications.checked) {
                 item {
                     FreshCookButton(
-                        "Проверить сроки сейчас",
+                        texts.getString(R.string.proverit_sroki_seychas),
                         notifications.checkNow,
                         Modifier.fillMaxWidth(),
                         isLoading = notifications.checking,
@@ -121,11 +130,16 @@ fun SettingsScreen(
                     }
                 }
             }
-            item { SettingsHeading("Продукты") }
-            item { SettingsInfo("Единицы измерения", "Граммы, килограммы, миллилитры, литры и штуки") }
-            item { SettingsInfo("Места хранения", "Холодильник, морозилка, кладовая") }
-            item { SettingsHeading("Приложение") }
-            item { SettingsInfo("О FreshCook", "Продукты, рецепты и покупки — локально и офлайн") }
+            item { SettingsHeading(texts.getString(R.string.products)) }
+            item {
+                SettingsInfo(
+                    texts.getString(R.string.edinitsy_izmereniya),
+                    texts.getString(R.string.grammy_kilogrammy_millilitry_litry),
+                )
+            }
+            item { SettingsInfo(texts.getString(R.string.mesta_khraneniya), texts.getString(R.string.kholodilnik_morozilka_kladovaya)) }
+            item { SettingsHeading(texts.getString(R.string.prilozhenie)) }
+            item { SettingsInfo(texts.getString(R.string.o_freshcook), texts.getString(R.string.produkty_retsepty_i_pokupki)) }
         },
     )
 }

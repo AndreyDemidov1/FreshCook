@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,18 +29,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.freshcook.R
+import com.example.freshcook.presentation.common.LocalCompactHeight
 
 /** Общий выпадающий список единиц для добавления продуктов и рецептов. */
 @Composable
@@ -51,7 +52,7 @@ fun FreshCookUnitSelector(
     modifier: Modifier = Modifier,
     units: List<String> = listOf("г", "кг", "мл", "л", "шт."),
     enabled: Boolean = true,
-    label: String = "Ед. измерения",
+    label: String = stringResource(R.string.unit_short),
 ) {
     var expanded by remember { mutableStateOf(false) }
     val arrowRotation by animateFloatAsState(
@@ -61,6 +62,15 @@ fun FreshCookUnitSelector(
     )
     var selectorWidthPx by remember { mutableIntStateOf(0) }
     val selectorWidth = with(LocalDensity.current) { selectorWidthPx.toDp() }
+    val configuration = LocalConfiguration.current
+    val compactHeight = LocalCompactHeight.current || configuration.screenHeightDp < 480
+    val menuWidth =
+        if (compactHeight || configuration.screenWidthDp >= 600) {
+            selectorWidth.coerceIn(112.dp, 320.dp)
+        } else {
+            selectorWidth
+        }
+    val menuHeight = if (compactHeight) 192.dp else 300.dp
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val interactive = enabled && units.isNotEmpty()
@@ -95,14 +105,14 @@ fun FreshCookUnitSelector(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
+                        .heightIn(min = 56.dp)
                         .semantics { contentDescription = "$label: $unit" },
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surface,
                 border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -123,11 +133,11 @@ fun FreshCookUnitSelector(
                     )
                 }
             }
-            // Меню совпадает по ширине с полем выбора и содержит разделители.
+            // Ограничиваем ширину меню на широких экранах.
             DropdownMenu(
                 expanded = expanded && interactive,
                 onDismissRequest = { expanded = false },
-                modifier = (if (selectorWidthPx > 0) Modifier.width(selectorWidth) else Modifier).heightIn(max = 300.dp),
+                modifier = (if (selectorWidthPx > 0) Modifier.width(menuWidth) else Modifier).heightIn(max = menuHeight),
                 containerColor = MaterialTheme.colorScheme.surface,
             ) {
                 units.forEachIndexed { index, option ->
@@ -153,6 +163,5 @@ internal fun FreshCookQuantityLabel(text: String) {
         text = text,
         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 11.sp),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
     )
 }

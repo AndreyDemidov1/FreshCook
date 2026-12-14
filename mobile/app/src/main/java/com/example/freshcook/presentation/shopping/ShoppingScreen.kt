@@ -1,30 +1,34 @@
 package com.example.freshcook.presentation.shopping
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.freshcook.R
 import com.example.freshcook.domain.model.MeasurementUnit
 import com.example.freshcook.domain.model.ShoppingSource
+import com.example.freshcook.presentation.common.FreshCookAdaptiveScaffold
 import com.example.freshcook.presentation.common.dismissKeyboardOnTap
 import com.example.freshcook.presentation.ui.components.FreshCookBottomNavigation
 import com.example.freshcook.presentation.ui.components.FreshCookButton
@@ -51,16 +55,17 @@ fun ShoppingScreen(
     modifier: Modifier = Modifier,
     snackbarHost: @Composable () -> Unit = {},
 ) {
-    var showManualDialog by remember { mutableStateOf(false) }
+    val texts = LocalResources.current
+    var showManualDialog by rememberSaveable { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<Pair<String, String>?>(null) }
-    Scaffold(
+    FreshCookAdaptiveScaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = snackbarHost,
         topBar = {
             FreshCookTopAppBar(
-                title = "Список покупок",
-                subtitle = "Покупки на сегодня",
+                title = texts.getString(R.string.shopping_list),
+                subtitle = texts.getString(R.string.pokupki_na_segodnya),
                 darkTheme = darkTheme,
                 onThemeChange = onThemeChange,
                 onProfileClick = onProfileClick,
@@ -83,7 +88,7 @@ fun ShoppingScreen(
         ) {
             if (state.loading) {
                 item(key = "loading") {
-                    FreshCookStatePanel(state = FreshCookScreenState.LOADING, title = "Загружаем покупки")
+                    FreshCookStatePanel(state = FreshCookScreenState.LOADING, title = texts.getString(R.string.zagruzhaem_pokupki))
                 }
             } else if (state.error != null) {
                 item(key = "error") {
@@ -93,13 +98,13 @@ fun ShoppingScreen(
                 item(key = "empty") {
                     FreshCookStatePanel(
                         state = FreshCookScreenState.EMPTY,
-                        title = "Список покупок пуст",
-                        description = "Добавь товар вручную или выбери рецепты для приготовления",
+                        title = texts.getString(R.string.spisok_pokupok_pust),
+                        description = texts.getString(R.string.dobav_tovar_vruchnuyu_ili),
                     )
                 }
             }
             if (generated.isNotEmpty()) {
-                item(key = "generated-header") { ShoppingHeading("Из выбранных рецептов") }
+                item(key = "generated-header") { ShoppingHeading(texts.getString(R.string.iz_vybrannykh_retseptov)) }
                 items(generated, key = { "generated-${it.id}" }) { item ->
                     FreshCookShoppingItemRow(
                         name = item.name,
@@ -112,14 +117,14 @@ fun ShoppingScreen(
                 }
                 item(key = "generated-caption") {
                     Text(
-                        "Позиции из плана можно отмечать купленными; их состав меняется вместе с рецептом",
+                        texts.getString(R.string.pozitsii_iz_plana_mozhno),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             if (manual.isNotEmpty()) {
-                item(key = "manual-header") { ShoppingHeading("Добавлено вручную") }
+                item(key = "manual-header") { ShoppingHeading(texts.getString(R.string.dobavleno_vruchnuyu)) }
                 items(manual, key = { "manual-${it.id}" }) { item ->
                     FreshCookShoppingItemRow(
                         name = item.name,
@@ -134,7 +139,7 @@ fun ShoppingScreen(
             }
             item(key = "manual-add") {
                 FreshCookButton(
-                    text = "Добавить вручную",
+                    text = texts.getString(R.string.dobavit_vruchnuyu),
                     onClick = { showManualDialog = true },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !state.busy,
@@ -142,7 +147,7 @@ fun ShoppingScreen(
             }
             item(key = "generated-refresh") {
                 FreshCookButton(
-                    text = "Обновить из плана приготовления",
+                    text = texts.getString(R.string.obnovit_iz_plana_prigotovleniya),
                     onClick = onRefreshGenerated,
                     modifier = Modifier.fillMaxWidth(),
                     enabled = !state.busy,
@@ -162,8 +167,8 @@ fun ShoppingScreen(
     }
     pendingDelete?.let { (id, name) ->
         FreshCookDialog(
-            title = "Удалить покупку?",
-            confirmText = "Удалить",
+            title = texts.getString(R.string.udalit_pokupku),
+            confirmText = texts.getString(R.string.delete),
             onDismiss = { pendingDelete = null },
             onConfirm = {
                 pendingDelete = null
@@ -171,7 +176,7 @@ fun ShoppingScreen(
             },
         ) {
             Text(
-                "Удалить «$name» из списка покупок? Это действие нельзя отменить.",
+                texts.getString(R.string.udalit_iz_spiska_pokupok, name),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -190,10 +195,11 @@ private fun ManualShoppingDialog(
     onDismiss: () -> Unit,
     onConfirm: (String, String, MeasurementUnit) -> Unit,
 ) {
-    var name by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("1") }
-    var unit by remember { mutableStateOf(MeasurementUnit.PIECE) }
-    var submitted by remember { mutableStateOf(false) }
+    val texts = LocalResources.current
+    var name by rememberSaveable { mutableStateOf("") }
+    var amount by rememberSaveable { mutableStateOf("1") }
+    var unit by rememberSaveable { mutableStateOf(MeasurementUnit.PIECE) }
+    var submitted by rememberSaveable { mutableStateOf(false) }
 
     val selectableUnits =
         listOf(
@@ -208,8 +214,8 @@ private fun ManualShoppingDialog(
     val amountError = validation.amountError.takeIf { submitted || amount.isNotEmpty() }
 
     FreshCookDialog(
-        title = "Добавить покупку",
-        confirmText = "Добавить",
+        title = texts.getString(R.string.dobavit_pokupku),
+        confirmText = texts.getString(R.string.add),
         onDismiss = onDismiss,
         onConfirm = {
             submitted = true
@@ -217,31 +223,50 @@ private fun ManualShoppingDialog(
         },
     ) {
         Column(
-            modifier = Modifier.dismissKeyboardOnTap().verticalScroll(rememberScrollState()),
+            modifier = Modifier.dismissKeyboardOnTap(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             FreshCookTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = "Продукт",
-                placeholder = "Название продукта",
+                label = texts.getString(R.string.product),
+                placeholder = texts.getString(R.string.product_name),
                 error = nameError,
             )
-            FreshCookTextField(
-                value = amount,
-                onValueChange = { amount = it },
-                label = "Количество",
-                placeholder = "Например, 2 или 1,5",
-                error = amountError,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            )
-            FreshCookUnitSelector(
-                unit = selectableUnits.first { it.first == unit }.second,
-                onUnitChange = { label -> unit = selectableUnits.first { it.second == label }.first },
-                units = selectableUnits.map { it.second },
-                label = "Единица измерения",
-                modifier = Modifier.fillMaxWidth(),
-            )
+            val amountField: @Composable (Modifier) -> Unit = { fieldModifier ->
+                FreshCookTextField(
+                    value = amount,
+                    onValueChange = { amount = it },
+                    label = texts.getString(R.string.quantity),
+                    modifier = fieldModifier,
+                    placeholder = texts.getString(R.string.naprimer_ili),
+                    error = amountError,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                )
+            }
+            val unitField: @Composable (Modifier) -> Unit = { fieldModifier ->
+                FreshCookUnitSelector(
+                    unit = selectableUnits.first { it.first == unit }.second,
+                    onUnitChange = { label -> unit = selectableUnits.first { it.second == label }.first },
+                    units = selectableUnits.map { it.second },
+                    label = texts.getString(R.string.measurement_unit),
+                    modifier = fieldModifier,
+                )
+            }
+            val largeText = LocalDensity.current.fontScale >= 1.3f
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                if (maxWidth >= 340.dp && !largeText) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        amountField(Modifier.weight(1f))
+                        unitField(Modifier.weight(1f))
+                    }
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        amountField(Modifier.fillMaxWidth())
+                        unitField(Modifier.fillMaxWidth())
+                    }
+                }
+            }
         }
     }
 }

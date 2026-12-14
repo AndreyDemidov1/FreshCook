@@ -3,17 +3,16 @@ package com.example.freshcook.presentation.products
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,12 +20,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 import com.example.freshcook.domain.model.BuiltInProductCategories
+import com.example.freshcook.presentation.common.FreshCookAdaptiveScaffold
+import com.example.freshcook.presentation.common.LocalCompactHeight
 import com.example.freshcook.presentation.common.dismissKeyboardOnTap
+import com.example.freshcook.presentation.common.russianPlural
 import com.example.freshcook.presentation.ui.components.FreshCookBottomNavigation
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookCategoryChip
@@ -59,8 +62,9 @@ fun ProductsScreen(
     onShowCategories: () -> Unit = {},
     onCategoryClick: (String) -> Unit = {},
 ) {
+    val texts = LocalResources.current
     var category by rememberSaveable(selectedCategoryId) { mutableStateOf(selectedCategoryId.orEmpty()) }
-    Scaffold(
+    FreshCookAdaptiveScaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = snackbarHost,
@@ -70,15 +74,15 @@ fun ProductsScreen(
                     if (showAll && category.isNotBlank()) {
                         BuiltInProductCategories.nameOf(category)
                     } else if (showAll) {
-                        "Все продукты"
+                        texts.getString(R.string.all_products)
                     } else {
-                        "Мои продукты"
+                        texts.getString(R.string.my_products)
                     },
                 subtitle =
                     when {
-                        showAll -> "Продукты, сохранённые на устройстве"
-                        uiState == ProductsUiState.Empty -> "Список пока пуст"
-                        else -> "Все запасы под рукой"
+                        showAll -> texts.getString(R.string.produkty_sokhranyonnye_na_ustroystve)
+                        uiState == ProductsUiState.Empty -> texts.getString(R.string.spisok_poka_pust)
+                        else -> texts.getString(R.string.vse_zapasy_pod_rukoy)
                     },
                 darkTheme = darkTheme,
                 onThemeChange = onThemeChange,
@@ -105,8 +109,8 @@ fun ProductsScreen(
             ProductsUiState.Loading -> {
                 StateContent(
                     state = FreshCookScreenState.LOADING,
-                    title = "Загружаем продукты",
-                    description = "Читаем сохранённые запасы",
+                    title = texts.getString(R.string.zagruzhaem_produkty),
+                    description = texts.getString(R.string.chitaem_sokhranyonnye_zapasy),
                     padding = padding,
                 )
             }
@@ -120,15 +124,20 @@ fun ProductsScreen(
 
             is ProductsUiState.Error -> {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 22.dp, vertical = 16.dp),
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(padding)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = 22.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     FreshCookStatePanel(
                         state = FreshCookScreenState.ERROR,
-                        title = "Не удалось прочитать продукты",
+                        title = texts.getString(R.string.ne_udalos_prochitat_produkty),
                         description = uiState.message,
                     )
-                    FreshCookButton(text = "Повторить", onClick = onRetry, modifier = Modifier.fillMaxWidth())
+                    FreshCookButton(text = texts.getString(R.string.retry), onClick = onRetry, modifier = Modifier.fillMaxWidth())
                 }
             }
 
@@ -155,21 +164,29 @@ private fun EmptyProductsContent(
     padding: PaddingValues,
     onAddProduct: () -> Unit,
 ) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 22.dp)
-                .padding(top = 40.dp),
+    val texts = LocalResources.current
+    val compactHeight = LocalCompactHeight.current
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(padding),
+        contentPadding =
+            PaddingValues(
+                start = 22.dp,
+                end = 22.dp,
+                top = if (compactHeight) 8.dp else 40.dp,
+                bottom = 16.dp,
+            ),
+        verticalArrangement = Arrangement.spacedBy(if (compactHeight) 10.dp else 46.dp),
     ) {
-        FreshCookStatePanel(state = FreshCookScreenState.EMPTY)
-        Spacer(modifier = Modifier.height(46.dp))
-        FreshCookButton(
-            text = "Добавить продукт",
-            onClick = onAddProduct,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        item(key = "empty-state") {
+            FreshCookStatePanel(state = FreshCookScreenState.EMPTY)
+        }
+        item(key = "add-product") {
+            FreshCookButton(
+                text = texts.getString(R.string.add_product),
+                onClick = onAddProduct,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 
@@ -180,7 +197,14 @@ private fun StateContent(
     description: String,
     padding: PaddingValues,
 ) {
-    Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 22.dp, vertical = 16.dp)) {
+    Column(
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 22.dp, vertical = 16.dp),
+    ) {
         FreshCookStatePanel(state = state, title = title, description = description)
     }
 }
@@ -198,16 +222,23 @@ private fun ProductsContent(
     onShowCategories: () -> Unit,
     onCategoryClick: (String) -> Unit,
 ) {
+    val texts = LocalResources.current
     var query by rememberSaveable { mutableStateOf("") }
-    var filter by rememberSaveable { mutableStateOf("Все") }
+    var filter by rememberSaveable { mutableStateOf(0) }
+    val filterLabels =
+        listOf(
+            texts.getString(R.string.filter_all),
+            texts.getString(R.string.filter_expiring),
+            texts.getString(R.string.filter_expired),
+        )
     val filteredProducts =
         if (showAll) {
             state.products.filter { product ->
                 (category.isBlank() || product.categoryId == category) &&
                     product.name.contains(query.trim(), ignoreCase = true) &&
                     (
-                        filter == "Все" || (filter == "Скоро" && product.status == FreshnessStatus.EXPIRING) ||
-                            (filter == "Просрочено" && product.status == FreshnessStatus.EXPIRED)
+                        filter == 0 || (filter == 1 && product.status == FreshnessStatus.EXPIRING) ||
+                            (filter == 2 && product.status == FreshnessStatus.EXPIRED)
                     )
             }
         } else {
@@ -229,7 +260,7 @@ private fun ProductsContent(
                         value = query,
                         onValueChange = { query = it },
                         label = "",
-                        placeholder = "Поиск по названию продукта",
+                        placeholder = texts.getString(R.string.poisk_po_nazvaniyu_produkta),
                         leadingIcon = {
                             Icon(
                                 painter = painterResource(R.drawable.ic_search),
@@ -239,20 +270,21 @@ private fun ProductsContent(
                         },
                     )
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        items(listOf("Все", "Скоро", "Просрочено").size) { index ->
-                            val option = listOf("Все", "Скоро", "Просрочено")[index]
-                            FreshCookCategoryChip(option, filter == option, { filter = option })
+                        items(filterLabels.size) { index ->
+                            FreshCookCategoryChip(filterLabels[index], filter == index, { filter = index })
                         }
                     }
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                        item { FreshCookCategoryChip("Все категории", category.isEmpty(), { onCategoryChange("") }) }
+                        item {
+                            FreshCookCategoryChip(texts.getString(R.string.vse_kategorii), category.isEmpty(), { onCategoryChange("") })
+                        }
                         items(BuiltInProductCategories.entries.size) { index ->
                             val item = BuiltInProductCategories.entries[index]
                             FreshCookCategoryChip(item.name, category == item.id, { onCategoryChange(item.id) })
                         }
                     }
                     FreshCookButton(
-                        text = "Категории продуктов",
+                        text = texts.getString(R.string.kategorii_produktov),
                         onClick = onShowCategories,
                         modifier = Modifier.fillMaxWidth(),
                         style = com.example.freshcook.presentation.ui.components.FreshCookButtonStyle.SECONDARY,
@@ -264,22 +296,28 @@ private fun ProductsContent(
             item(key = "attention") {
                 val count = state.attentionProductCount
                 FreshCookInfoBanner(
-                    title = attentionTitle(count),
-                    description = "Проверь сроки годности, чтобы использовать продукты вовремя",
+                    title =
+                        russianPlural(
+                            count,
+                            texts.getString(R.string.attention_product_count_one, count),
+                            texts.getString(R.string.attention_product_count_few, count),
+                            texts.getString(R.string.attention_product_count_many, count),
+                        ),
+                    description = texts.getString(R.string.prover_sroki_godnosti_chtoby),
                 )
             }
         }
         if (!showAll && attention.isNotEmpty()) {
-            item(key = "expiring-heading") { SectionTitle("Требуют внимания") }
+            item(key = "expiring-heading") { SectionTitle(texts.getString(R.string.trebuyut_vnimaniya)) }
             items(attention.take(3), key = { "attention-${it.batchId}" }) { product ->
                 StockProductRow(product, onProductClick)
             }
         }
         if (showAll) {
-            item(key = "all-heading") { SectionTitle("Найдено партий: ${visible.size}") }
+            item(key = "all-heading") { SectionTitle(texts.getString(R.string.naydeno_partiy, visible.size)) }
             if (visible.isEmpty()) {
                 item(key = "filtered-empty") {
-                    Text("По выбранным фильтрам продуктов нет", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(texts.getString(R.string.po_vybrannym_filtram_produktov), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             visible.groupBy { BuiltInProductCategories.nameOf(it.categoryId) }.forEach { (name, products) ->
@@ -296,18 +334,18 @@ private fun ProductsContent(
                 }
             }
         } else {
-            if (visible.isNotEmpty()) item(key = "all-heading") { SectionTitle("Остальные продукты") }
+            if (visible.isNotEmpty()) item(key = "all-heading") { SectionTitle(texts.getString(R.string.ostalnye_produkty)) }
             items(visible, key = { "product-${it.batchId}" }) { product ->
                 StockProductRow(product, onProductClick)
             }
         }
         item(key = "add-product") {
-            FreshCookButton(text = "Добавить продукт", onClick = onAddProduct, modifier = Modifier.fillMaxWidth())
+            FreshCookButton(text = texts.getString(R.string.add_product), onClick = onAddProduct, modifier = Modifier.fillMaxWidth())
         }
         if (!showAll) {
             item(key = "all-button") {
                 FreshCookButton(
-                    text = "Все продукты",
+                    text = texts.getString(R.string.all_products),
                     onClick = onShowAll,
                     modifier = Modifier.fillMaxWidth(),
                     style = com.example.freshcook.presentation.ui.components.FreshCookButtonStyle.SECONDARY,
@@ -343,10 +381,3 @@ private fun StockProductRow(
         onClick = { onProductClick(product.batchId) },
     )
 }
-
-private fun attentionTitle(count: Int): String =
-    when {
-        count % 10 == 1 && count % 100 != 11 -> "$count продукт требует внимания"
-        count % 10 in 2..4 && count % 100 !in 12..14 -> "$count продукта требуют внимания"
-        else -> "$count продуктов требуют внимания"
-    }

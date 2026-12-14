@@ -19,10 +19,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.LocalResources
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.example.freshcook.R
 import com.example.freshcook.di.HardwareDependencies
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CancellationException
@@ -42,6 +44,7 @@ fun rememberExpiryNotificationControls(
     enabled: Boolean,
     onEnabled: (Boolean) -> Unit,
 ): ExpiryNotificationControls {
+    val texts = LocalResources.current
     if (LocalInspectionMode.current) return ExpiryNotificationControls(enabled, false, onEnabled, {}, {})
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current
@@ -87,11 +90,11 @@ fun rememberExpiryNotificationControls(
     LaunchedEffect(checkId) {
         val id = checkId ?: return@LaunchedEffect
         try {
-            message = reminders.awaitCheck(id) ?: "Проверка запланирована. Android может отложить её выполнение."
+            message = reminders.awaitCheck(id) ?: texts.getString(R.string.proverka_zaplanirovana_android_mozhet)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            message = "Не удалось проверить сроки. Попробуй ещё раз."
+            message = texts.getString(R.string.ne_udalos_proverit_sroki)
         }
         checkId = null
     }
@@ -114,7 +117,7 @@ fun rememberExpiryNotificationControls(
             try {
                 checkId = reminders.requestCheck()
             } catch (_: Exception) {
-                message = "Не удалось запустить проверку. Попробуй ещё раз."
+                message = texts.getString(R.string.ne_udalos_zapustit_proverku)
             }
         }
     }, checking = checkId != null, message = message)

@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -64,6 +65,7 @@ internal fun PasswordFieldContent(
     passwordVisible: Boolean,
     onVisibilityChange: (Boolean) -> Unit,
 ) {
+    val texts = LocalResources.current
     FreshCookTextField(
         value = value,
         onValueChange = onValueChange,
@@ -81,8 +83,10 @@ internal fun PasswordFieldContent(
                 enabled = enabled,
                 modifier =
                     Modifier.semantics {
-                        contentDescription = if (passwordVisible) "Скрыть пароль" else "Показать пароль"
-                        stateDescription = if (passwordVisible) "Пароль виден" else "Пароль скрыт"
+                        contentDescription =
+                            if (passwordVisible) texts.getString(R.string.hide_password) else texts.getString(R.string.show_password)
+                        stateDescription =
+                            if (passwordVisible) texts.getString(R.string.password_visible) else texts.getString(R.string.password_hidden)
                     },
             ) {
                 Icon(

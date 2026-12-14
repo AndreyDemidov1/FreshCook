@@ -3,6 +3,7 @@ package com.example.freshcook.presentation.products
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -14,8 +15,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.example.freshcook.R
 import com.example.freshcook.domain.common.gtinValidationError
 import com.example.freshcook.domain.model.BuiltInProductCategories
 import com.example.freshcook.domain.model.MeasurementUnit
@@ -41,6 +45,7 @@ fun EditProductScreen(
     errors: Map<String, String>,
     snackbarHost: @Composable () -> Unit,
 ) {
+    val texts = LocalResources.current
     val photo = rememberPhotoEditor(entry.product.id, entry.product.customImageUri)
     val units =
         mapOf(
@@ -90,8 +95,8 @@ fun EditProductScreen(
         })
     }
     FreshCookScreenFrame(
-        "Изменить продукт",
-        "Редактирование партии и карточки товара",
+        texts.getString(R.string.izmenit_produkt),
+        texts.getString(R.string.redaktirovanie_partii_i_kartochki),
         darkTheme,
         onThemeChange,
         onBack,
@@ -102,7 +107,7 @@ fun EditProductScreen(
                 FreshCookTextField(
                     name,
                     { name = it },
-                    "Название продукта",
+                    texts.getString(R.string.product_name),
                     error = errors["name"],
                     singleLine = false,
                     maxLines = 4,
@@ -115,20 +120,20 @@ fun EditProductScreen(
                         gtin = it
                         submittedGtin = null
                     },
-                    label = "Штрихкод (необязательно)",
-                    placeholder = "8, 12, 13 или 14 цифр",
+                    label = texts.getString(R.string.shtrikhkod_neobyazatelno),
+                    placeholder = texts.getString(R.string.ili_tsifr),
                     error = gtinError,
                     enabled = !saving,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
                 Text(
-                    "Штрихкод относится ко всем партиям этой карточки. Чтобы удалить его, очисти поле.",
+                    texts.getString(R.string.shtrikhkod_otnositsya_ko_vsem),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             item {
-                FreshCookButton("Сканировать штрихкод", {
+                FreshCookButton(texts.getString(R.string.skanirovat_shtrikhkod), {
                     showCamera = true
                 }, Modifier.fillMaxWidth(), enabled = !saving, style = FreshCookButtonStyle.SECONDARY)
             }
@@ -136,18 +141,25 @@ fun EditProductScreen(
                 FreshCookTextField(
                     quantity,
                     { quantity = it },
-                    "Количество",
+                    texts.getString(R.string.quantity),
                     error = errors["quantity"],
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 )
             }
-            item { FreshCookUnitSelector(unit, { unit = it }, units = units.keys.toList(), label = "Единица измерения") }
+            item {
+                FreshCookUnitSelector(
+                    unit,
+                    { unit = it },
+                    units = units.keys.toList(),
+                    label = texts.getString(R.string.measurement_unit),
+                )
+            }
             item {
                 FreshCookUnitSelector(
                     categoryLabel,
                     { categoryLabel = it },
-                    units = listOf("Без категории") + BuiltInProductCategories.entries.map { it.name },
-                    label = "Категория",
+                    units = listOf(texts.getString(R.string.bez_kategorii)) + BuiltInProductCategories.entries.map { it.name },
+                    label = texts.getString(R.string.category),
                 )
             }
             item {
@@ -155,29 +167,35 @@ fun EditProductScreen(
                     storageLabel,
                     { storageLabel = it },
                     units = storage.keys.toList(),
-                    label = "Место хранения",
+                    label = texts.getString(R.string.storage_place),
                 )
             }
             item {
                 FreshCookTextField(
                     expiry,
                     { expiry = it },
-                    "Срок годности (ДД.ММ.ГГГГ)",
+                    texts.getString(R.string.srok_godnosti_dd_mm),
                     enabled = !withoutExpiry,
                     error = errors["expiry"],
                 )
             }
             item {
                 Row(
+                    modifier =
+                        Modifier.fillMaxWidth().toggleable(
+                            value = withoutExpiry,
+                            role = Role.Checkbox,
+                            onValueChange = { withoutExpiry = it },
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Checkbox(withoutExpiry, onCheckedChange = { withoutExpiry = it })
-                    Text("Срок неизвестен — подтверждаю пригодность", style = MaterialTheme.typography.bodyMedium)
+                    Checkbox(withoutExpiry, onCheckedChange = null)
+                    Text(texts.getString(R.string.srok_neizvesten_podtverzhdayu_prigodnost), style = MaterialTheme.typography.bodyMedium)
                 }
             }
             item {
-                FreshCookButton("Сохранить изменения", onClick = {
+                FreshCookButton(texts.getString(R.string.save_changes), onClick = {
                     submittedGtin = gtin
                     onSave(
                         name,

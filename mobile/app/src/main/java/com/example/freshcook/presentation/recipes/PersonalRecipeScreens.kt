@@ -16,8 +16,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.freshcook.R
 import com.example.freshcook.domain.model.MeasurementUnit
 import com.example.freshcook.domain.model.Recipe
 import com.example.freshcook.domain.usecase.PersonalRecipeIngredientInput
@@ -50,9 +52,10 @@ fun MyRecipesScreen(
     snackbarHost: @Composable () -> Unit,
     onTabSelected: (FreshCookTab) -> Unit,
 ) {
+    val texts = LocalResources.current
     FreshCookScreenFrame(
-        "Мои рецепты",
-        "Рецепты, созданные тобой и сохранённые на устройстве",
+        texts.getString(R.string.my_recipes),
+        texts.getString(R.string.retsepty_sozdannye_toboy_i),
         darkTheme,
         onThemeChange,
         onBack,
@@ -67,15 +70,15 @@ fun MyRecipesScreen(
 
                 error != null -> {
                     item { FreshCookStatePanel(FreshCookScreenState.ERROR, description = error) }
-                    item { FreshCookButton("Повторить", onRetry, Modifier.fillMaxWidth()) }
+                    item { FreshCookButton(texts.getString(R.string.retry), onRetry, Modifier.fillMaxWidth()) }
                 }
 
                 recipes.isEmpty() -> {
                     item {
                         FreshCookStatePanel(
                             state = FreshCookScreenState.EMPTY,
-                            title = "Своих рецептов пока нет",
-                            description = "Сохрани первый рецепт, чтобы готовить его без интернета",
+                            title = texts.getString(R.string.svoikh_retseptov_poka_net),
+                            description = texts.getString(R.string.sokhrani_pervyy_retsept_chtoby),
                         )
                     }
                 }
@@ -85,7 +88,7 @@ fun MyRecipesScreen(
                         val recipe = recipes[index]
                         FreshCookPersonalRecipeRow(
                             name = recipe.title,
-                            description = "Порций: ${recipe.baseServings} · ингредиентов: ${recipe.ingredients.size}",
+                            description = texts.getString(R.string.portsiy_ingredientov, recipe.baseServings, recipe.ingredients.size),
                             imageUrl = recipe.imageUrl,
                             onClick = { onOpenRecipe(recipe.id) },
                         )
@@ -93,7 +96,7 @@ fun MyRecipesScreen(
                 }
             }
             item(key = "add-personal-recipe") {
-                FreshCookButton("Добавить рецепт", onAddRecipe, Modifier.fillMaxWidth())
+                FreshCookButton(texts.getString(R.string.dobavit_retsept), onAddRecipe, Modifier.fillMaxWidth())
             }
         },
     )
@@ -110,6 +113,7 @@ fun AddPersonalRecipeScreen(
     snackbarHost: @Composable () -> Unit,
     initialRecipe: Recipe? = null,
 ) {
+    val texts = LocalResources.current
     val photo = rememberPhotoEditor(initialRecipe?.id.orEmpty(), initialRecipe?.imageUrl)
     var title by rememberSaveable(initialRecipe?.id) { mutableStateOf(initialRecipe?.title.orEmpty()) }
     var servings by rememberSaveable(initialRecipe?.id) {
@@ -159,28 +163,28 @@ fun AddPersonalRecipeScreen(
     var pendingStep by rememberSaveable(initialRecipe?.id) { mutableStateOf<Int?>(null) }
     pendingIngredient?.let { index ->
         FreshCookDialog(
-            title = "Удалить ингредиент?",
-            confirmText = "Удалить",
+            title = texts.getString(R.string.udalit_ingredient),
+            confirmText = texts.getString(R.string.delete),
             onDismiss = { pendingIngredient = null },
             onConfirm = {
                 if (ingredients.size > 1 && index in ingredients.indices) ingredients.removeAt(index)
                 pendingIngredient = null
             },
         ) {
-            Text("Ингредиент будет удалён из формы рецепта.")
+            Text(texts.getString(R.string.ingredient_budet_udalyon_iz))
         }
     }
     pendingStep?.let { index ->
         FreshCookDialog(
-            title = "Удалить шаг?",
-            confirmText = "Удалить",
+            title = texts.getString(R.string.udalit_shag),
+            confirmText = texts.getString(R.string.delete),
             onDismiss = { pendingStep = null },
             onConfirm = {
                 if (steps.size > 1 && index in steps.indices) steps.removeAt(index)
                 pendingStep = null
             },
         ) {
-            Text("Шаг приготовления будет удалён из формы рецепта.")
+            Text(texts.getString(R.string.shag_prigotovleniya_budet_udalyon))
         }
     }
     val units =
@@ -192,8 +196,8 @@ fun AddPersonalRecipeScreen(
             "л" to MeasurementUnit.LITER,
         )
     FreshCookScreenFrame(
-        if (initialRecipe == null) "Добавить рецепт" else "Изменить рецепт",
-        "Рецепт сохраняется на устройстве",
+        if (initialRecipe == null) texts.getString(R.string.dobavit_retsept) else texts.getString(R.string.izmenit_retsept),
+        texts.getString(R.string.retsept_sokhranyaetsya_na_ustroystve),
         darkTheme,
         onThemeChange,
         onBack,
@@ -201,10 +205,17 @@ fun AddPersonalRecipeScreen(
         snackbarHost = snackbarHost,
         content = {
             item { PhotoEditorField(photo, enabled = !saving) }
-            item { FreshCookTextField(title, { title = it }, "Название рецепта", placeholder = "Например, овощной салат") }
-            item { FreshCookTextField(servings, { servings = it }, "Количество порций") }
             item {
-                Text("Ингредиенты", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                FreshCookTextField(
+                    title,
+                    { title = it },
+                    texts.getString(R.string.nazvanie_retsepta),
+                    placeholder = texts.getString(R.string.naprimer_ovoschnoy_salat),
+                )
+            }
+            item { FreshCookTextField(servings, { servings = it }, texts.getString(R.string.kolichestvo_portsiy)) }
+            item {
+                Text(texts.getString(R.string.ingredienty), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
             items(ingredients.size) { index ->
                 val item = ingredients[index]
@@ -225,7 +236,7 @@ fun AddPersonalRecipeScreen(
             }
             item {
                 FreshCookButton(
-                    "Добавить ингредиент",
+                    texts.getString(R.string.dobavit_ingredient),
                     { ingredients.add(IngredientField()) },
                     Modifier.fillMaxWidth(),
                     enabled = ingredients.size < 30,
@@ -233,25 +244,29 @@ fun AddPersonalRecipeScreen(
                 )
             }
             item {
-                Text("Шаги приготовления", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(
+                    texts.getString(R.string.shagi_prigotovleniya),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
             }
             items(steps.size) { index ->
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     FreshCookTextField(
                         value = steps[index],
                         onValueChange = { steps[index] = it },
-                        label = "Шаг ${index + 1}",
-                        placeholder = "Опиши действие",
+                        label = texts.getString(R.string.shag, index + 1),
+                        placeholder = texts.getString(R.string.opishi_deystvie),
                         singleLine = false,
                     )
                     if (steps.size > 1) {
-                        FreshCookRemoveFieldAction("Удалить шаг", { pendingStep = index })
+                        FreshCookRemoveFieldAction(texts.getString(R.string.udalit_shag_2), { pendingStep = index })
                     }
                 }
             }
             item {
                 FreshCookButton(
-                    "Добавить шаг",
+                    texts.getString(R.string.dobavit_shag),
                     { steps.add("") },
                     Modifier.fillMaxWidth(),
                     enabled = steps.size < 30,
@@ -265,7 +280,8 @@ fun AddPersonalRecipeScreen(
             }
             item {
                 FreshCookButton(
-                    text = if (initialRecipe == null) "Сохранить рецепт" else "Сохранить изменения",
+                    text =
+                        if (initialRecipe == null) texts.getString(R.string.sokhranit_retsept) else texts.getString(R.string.save_changes),
                     onClick = {
                         onSave(
                             PersonalRecipeInput(

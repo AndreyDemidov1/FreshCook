@@ -1,8 +1,11 @@
 package com.example.freshcook.presentation.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -20,21 +23,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
+import com.example.freshcook.presentation.common.LocalCompactHeight
 
 enum class FreshCookScreenState(
-    val title: String,
-    val description: String,
+    @StringRes val titleRes: Int,
+    @StringRes val descriptionRes: Int,
     @DrawableRes val iconRes: Int,
 ) {
-    EMPTY("Добавь первый продукт", "Начни с ручного ввода или сканирования", R.drawable.ic_plus_large),
-    LOADING("Подбираем рецепты", "Проверяем доступные ингредиенты", R.drawable.ic_recipe_large),
-    OFFLINE("Нет соединения", "Локальные данные сохранены", R.drawable.ic_wifi),
-    ERROR("Ошибка сервера", "Проверь соединение и повтори запрос", R.drawable.ic_exclamation),
-    NO_CAMERA("Камера недоступна", "Разреши доступ или введи вручную", R.drawable.ic_camera),
+    EMPTY(R.string.dobav_pervyy_produkt, R.string.nachni_s_ruchnogo_vvoda, R.drawable.ic_plus_large),
+    LOADING(R.string.podbiraem_retsepty, R.string.proveryaem_dostupnye_ingredienty, R.drawable.ic_recipe_large),
+    OFFLINE(R.string.net_soedineniya, R.string.lokalnye_dannye_sokhraneny, R.drawable.ic_wifi),
+    ERROR(R.string.oshibka_servera, R.string.prover_soedinenie_i_povtori, R.drawable.ic_exclamation),
+    NO_CAMERA(R.string.kamera_nedostupna, R.string.razreshi_dostup_ili_vvedi, R.drawable.ic_camera),
 }
 
 /** Содержимое карточек пустых состояний, ошибок и загрузки из макетов. */
@@ -42,58 +47,81 @@ enum class FreshCookScreenState(
 fun FreshCookStatePanel(
     state: FreshCookScreenState,
     modifier: Modifier = Modifier,
-    title: String = state.title,
-    description: String = state.description,
+    title: String = stringResource(state.titleRes),
+    description: String = stringResource(state.descriptionRes),
 ) {
+    val compactHeight = LocalCompactHeight.current
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(18.dp),
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 328.dp)
-                    .padding(horizontal = 24.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Surface(
-                modifier = Modifier.size(132.dp),
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceVariant,
+        if (compactHeight) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                androidx.compose.foundation.layout.Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(state.iconRes),
-                        contentDescription = null,
-                        modifier = Modifier.size(58.dp),
-                        tint = freshCookIconTintForTheme(state.iconRes),
+                StatePanelIcon(state, compact = true)
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                    Text(
+                        description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (state == FreshCookScreenState.LOADING) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(92.dp),
-                            color = MaterialTheme.colorScheme.primary,
-                            strokeWidth = 3.dp,
-                        )
-                    }
                 }
             }
-            Text(
-                text = title,
-                modifier = Modifier.padding(top = 22.dp),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
+        } else {
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 328.dp).padding(24.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                StatePanelIcon(state, compact = false)
+                Text(
+                    text = title,
+                    modifier = Modifier.padding(top = 22.dp),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = description,
+                    modifier = Modifier.padding(top = 12.dp).heightIn(min = 40.dp),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatePanelIcon(
+    state: FreshCookScreenState,
+    compact: Boolean,
+) {
+    Surface(
+        modifier = Modifier.size(if (compact) 56.dp else 132.dp),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                painter = painterResource(state.iconRes),
+                contentDescription = null,
+                modifier = Modifier.size(if (compact) 28.dp else 58.dp),
+                tint = freshCookIconTintForTheme(state.iconRes),
             )
-            Text(
-                text = description,
-                modifier = Modifier.padding(top = 12.dp).heightIn(min = 40.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            if (state == FreshCookScreenState.LOADING) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(if (compact) 44.dp else 92.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    strokeWidth = 3.dp,
+                )
+            }
         }
     }
 }

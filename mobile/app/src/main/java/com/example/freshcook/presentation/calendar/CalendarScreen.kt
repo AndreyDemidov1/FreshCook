@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -23,8 +24,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 import com.example.freshcook.domain.model.StockEntry
@@ -47,6 +53,7 @@ fun CalendarScreen(
     onPlanClick: () -> Unit,
     snackbarHost: @Composable () -> Unit,
 ) {
+    val texts = LocalResources.current
     var monthText by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     var selectedText by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
     val month = YearMonth.parse(monthText)
@@ -55,8 +62,8 @@ fun CalendarScreen(
     val dates = withDates.mapNotNull { it.batch.expiryDate }.toSet()
     val formatter = DateTimeFormatter.ofPattern("LLLL yyyy", Locale.forLanguageTag("ru"))
     FreshCookScreenFrame(
-        "Сроки годности",
-        "Ничего не забудется",
+        texts.getString(R.string.sroki_godnosti),
+        texts.getString(R.string.nichego_ne_zabudetsya),
         darkTheme,
         onThemeChange,
         null,
@@ -72,17 +79,19 @@ fun CalendarScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     IconButton(onClick = { monthText = month.minusMonths(1).toString() }) {
-                        Icon(painterResource(R.drawable.ic_chevron_left), "Предыдущий месяц")
+                        Icon(painterResource(R.drawable.ic_chevron_left), texts.getString(R.string.previous_month))
                     }
                     Text(
                         month.format(formatter).replaceFirstChar { it.titlecase(Locale.forLanguageTag("ru")) },
+                        modifier = Modifier.weight(1f),
+                        textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
                     IconButton(onClick = { monthText = month.plusMonths(1).toString() }) {
                         Icon(
                             painterResource(R.drawable.ic_chevron_left),
-                            "Следующий месяц",
+                            texts.getString(R.string.next_month),
                             modifier = Modifier.size(24.dp).rotate(180f),
                         )
                     }
@@ -91,10 +100,20 @@ fun CalendarScreen(
             item {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Row {
-                        listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс").forEach { day ->
+                        val weekdays =
+                            listOf(
+                                R.string.pn,
+                                R.string.vt,
+                                R.string.sr,
+                                R.string.cht,
+                                R.string.pt,
+                                R.string.sb,
+                                R.string.vs,
+                            )
+                        weekdays.forEach { day ->
                             androidx.compose.foundation.layout.Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                                 Text(
-                                    day,
+                                    texts.getString(day),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -119,14 +138,24 @@ fun CalendarScreen(
                                         },
                                     label = "calendar-day-background",
                                 )
+                                val dateLabel = date?.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.forLanguageTag("ru")))
                                 Surface(
-                                    modifier = Modifier.weight(1f),
+                                    modifier =
+                                        Modifier.weight(1f).semantics {
+                                            if (dateLabel != null) {
+                                                contentDescription = dateLabel
+                                                this.selected = active
+                                            }
+                                        },
                                     shape = CircleShape,
                                     color = dateBackground,
                                     onClick = { if (date != null) selectedText = date.toString() },
                                     enabled = date != null,
                                 ) {
-                                    androidx.compose.foundation.layout.Box(Modifier.size(42.dp), contentAlignment = Alignment.Center) {
+                                    androidx.compose.foundation.layout.Box(
+                                        Modifier.heightIn(min = 48.dp).padding(vertical = 4.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
                                         Text(
                                             if (date == null) "" else number.toString(),
                                             color =
@@ -146,23 +175,23 @@ fun CalendarScreen(
             }
             item {
                 Text(
-                    "Продукты на ${selected.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))}",
+                    texts.getString(R.string.produkty_na, selected.format(DateTimeFormatter.ofPattern("dd.MM.yyyy"))),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
             val onDay = withDates.filter { it.batch.expiryDate == selected }
             if (onDay.isEmpty()) {
-                item { Text("На выбранную дату сроков годности нет", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                item { Text(texts.getString(R.string.na_vybrannuyu_datu_srokov), color = MaterialTheme.colorScheme.onSurfaceVariant) }
             } else {
                 onDay.forEach { entry ->
                     item(key = entry.batch.id) { CalendarEntryRow(entry) }
                 }
             }
-            item { FreshCookButton("План приготовления", onPlanClick, Modifier.fillMaxWidth()) }
+            item { FreshCookButton(texts.getString(R.string.meal_plan), onPlanClick, Modifier.fillMaxWidth()) }
             item {
                 Text(
-                    "Всего партий со сроком годности: ${withDates.size}",
+                    texts.getString(R.string.vsego_partiy_so_srokom, withDates.size),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

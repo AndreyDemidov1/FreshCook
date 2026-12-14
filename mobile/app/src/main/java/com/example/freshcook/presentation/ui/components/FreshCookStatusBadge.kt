@@ -1,5 +1,6 @@
 package com.example.freshcook.presentation.ui.components
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,7 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.example.freshcook.R
 import com.example.freshcook.presentation.ui.theme.DarkSuccess
 import com.example.freshcook.presentation.ui.theme.DarkSuccessContainer
 import com.example.freshcook.presentation.ui.theme.DarkWarning
@@ -26,12 +29,12 @@ import com.example.freshcook.presentation.ui.theme.LightWarning
 import com.example.freshcook.presentation.ui.theme.LightWarningContainer
 
 enum class FreshnessStatus(
-    val label: String,
+    @StringRes val labelRes: Int,
 ) {
-    FRESH("Свежий продукт"),
-    EXPIRING("Скоро истечёт"),
-    EXPIRED("Просрочено"),
-    UNKNOWN("Срок не указан"),
+    FRESH(R.string.svezhiy_produkt),
+    EXPIRING(R.string.skoro_istechyot),
+    EXPIRED(R.string.filter_expired),
+    UNKNOWN(R.string.srok_ne_ukazan),
 }
 
 /** Общий цвет успеха: точка свежего продукта и галочка резервной копии. */
@@ -83,6 +86,6 @@ fun FreshCookStatusBadge(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Canvas(modifier = Modifier.size(8.dp)) { drawCircle(foreground) }
-        Text(text = status.label, color = foreground, style = MaterialTheme.typography.bodyMedium)
+        Text(text = stringResource(status.labelRes), color = foreground, style = MaterialTheme.typography.bodyMedium)
     }
 }

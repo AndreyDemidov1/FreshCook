@@ -10,7 +10,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.input.KeyboardType
+import com.example.freshcook.R
 import com.example.freshcook.domain.model.EMAIL_CODE_LENGTH
 import com.example.freshcook.domain.model.EmailAuthPurpose
 import com.example.freshcook.presentation.common.FreshCookScreenFrame
@@ -33,19 +35,20 @@ fun EmailCodeScreen(
     onLogin: () -> Unit,
     snackbarHost: @Composable () -> Unit,
 ) {
+    val texts = LocalResources.current
     var code by remember(state.stage, state.email) { mutableStateOf("") }
     var password by remember(state.stage) { mutableStateOf("") }
     var confirmation by remember(state.stage) { mutableStateOf("") }
     val recovery = state.purpose == EmailAuthPurpose.RECOVERY
     FreshCookScreenFrame(
         if (state.stage == EmailCodeStage.RECOVERY) {
-            "Новый пароль"
+            texts.getString(R.string.new_password)
         } else if (recovery) {
-            "Восстановление"
+            texts.getString(R.string.recovery)
         } else {
-            "Подтверждение"
+            texts.getString(R.string.confirmation)
         },
-        "Безопасность аккаунта",
+        texts.getString(R.string.bezopasnost_akkaunta),
         darkTheme,
         onThemeChange,
         if (state.busy) null else onBack,
@@ -53,15 +56,15 @@ fun EmailCodeScreen(
         content = {
             when (state.stage) {
                 EmailCodeStage.CODE -> {
-                    item { Text("Введи код из письма", style = MaterialTheme.typography.titleLarge) }
+                    item { Text(texts.getString(R.string.vvedi_kod_iz_pisma), style = MaterialTheme.typography.titleLarge) }
                     item {
-                        Text("Письмо можно открыть на любом устройстве. Если его нет, проверь папку «Спам».")
+                        Text(texts.getString(R.string.pismo_mozhno_otkryt_na))
                     }
                     item {
                         FreshCookTextField(
                             state.email,
                             onEmailChange,
-                            "Электронная почта",
+                            texts.getString(R.string.email),
                             error = state.fieldErrors["email"],
                             enabled = !state.busy,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -77,7 +80,7 @@ fun EmailCodeScreen(
                     }
                     item {
                         FreshCookButton(
-                            if (state.retry) "Повторить" else "Подтвердить",
+                            if (state.retry) texts.getString(R.string.retry) else texts.getString(R.string.confirm),
                             { onVerify(code) },
                             Modifier.fillMaxWidth(),
                             enabled = !state.busy && code.length == EMAIL_CODE_LENGTH && state.email.isNotBlank(),
@@ -87,9 +90,9 @@ fun EmailCodeScreen(
                     item {
                         val label =
                             when {
-                                state.secondsUntilResend > 0 -> "Отправить код через ${state.secondsUntilResend} с"
-                                state.retryResend -> "Повторить отправку"
-                                else -> "Отправить код повторно"
+                                state.secondsUntilResend > 0 -> texts.getString(R.string.otpravit_kod_cherez_s, state.secondsUntilResend)
+                                state.retryResend -> texts.getString(R.string.povtorit_otpravku)
+                                else -> texts.getString(R.string.resend_code)
                             }
                         FreshCookButton(
                             label,
@@ -103,20 +106,20 @@ fun EmailCodeScreen(
                 }
 
                 EmailCodeStage.CONFIRMED -> {
-                    item { Text("Почта подтверждена", style = MaterialTheme.typography.titleLarge) }
-                    item { Text("Адрес ${state.email} подтверждён. Теперь можно войти в аккаунт.") }
-                    item { FreshCookButton("Перейти ко входу", onLogin, Modifier.fillMaxWidth()) }
+                    item { Text(texts.getString(R.string.pochta_podtverzhdena), style = MaterialTheme.typography.titleLarge) }
+                    item { Text(texts.getString(R.string.adres_podtverzhdyon_teper_mozhno, state.email)) }
+                    item { FreshCookButton(texts.getString(R.string.pereyti_ko_vkhodu), onLogin, Modifier.fillMaxWidth()) }
                 }
 
                 EmailCodeStage.RECOVERY -> {
-                    item { Text("Задай новый пароль", style = MaterialTheme.typography.titleLarge) }
-                    item { Text("Смена пароля для ${state.email}.") }
+                    item { Text(texts.getString(R.string.zaday_novyy_parol), style = MaterialTheme.typography.titleLarge) }
+                    item { Text(texts.getString(R.string.smena_parolya_dlya, state.email)) }
                     item {
                         FreshCookPasswordField(
                             password,
                             { password = it },
-                            "Новый пароль",
-                            placeholder = "Не менее 8 символов",
+                            texts.getString(R.string.new_password),
+                            placeholder = texts.getString(R.string.ne_menee_simvolov),
                             error = state.fieldErrors["password"],
                             enabled = !state.busy,
                         )
@@ -125,14 +128,14 @@ fun EmailCodeScreen(
                         FreshCookPasswordField(
                             confirmation,
                             { confirmation = it },
-                            "Повтори пароль",
+                            texts.getString(R.string.povtori_parol),
                             error = state.fieldErrors["confirmation"],
                             enabled = !state.busy,
                         )
                     }
                     item {
                         FreshCookButton(
-                            if (state.retry) "Повторить" else "Сохранить пароль",
+                            if (state.retry) texts.getString(R.string.retry) else texts.getString(R.string.save_password),
                             { onSave(password, confirmation) },
                             Modifier.fillMaxWidth(),
                             isLoading = state.busy,
@@ -141,9 +144,9 @@ fun EmailCodeScreen(
                 }
 
                 EmailCodeStage.PASSWORD_CHANGED -> {
-                    item { Text("Пароль изменён", style = MaterialTheme.typography.titleLarge) }
-                    item { Text("Теперь для входа в аккаунт ${state.email} используй новый пароль.") }
-                    item { FreshCookButton("Перейти ко входу", onLogin, Modifier.fillMaxWidth()) }
+                    item { Text(texts.getString(R.string.parol_izmenyon), style = MaterialTheme.typography.titleLarge) }
+                    item { Text(texts.getString(R.string.teper_dlya_vkhoda_v, state.email)) }
+                    item { FreshCookButton(texts.getString(R.string.pereyti_ko_vkhodu), onLogin, Modifier.fillMaxWidth()) }
                 }
             }
         },

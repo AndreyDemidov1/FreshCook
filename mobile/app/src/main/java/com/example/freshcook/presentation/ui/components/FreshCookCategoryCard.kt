@@ -14,9 +14,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.freshcook.R
+import com.example.freshcook.presentation.common.russianPlural
 
 @Composable
 fun FreshCookCategoryCard(
@@ -26,12 +29,7 @@ fun FreshCookCategoryCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val suffix =
-        when {
-            itemCount % 10 == 1 && itemCount % 100 != 11 -> "продукт"
-            itemCount % 10 in 2..4 && itemCount % 100 !in 12..14 -> "продукта"
-            else -> "продуктов"
-        }
+    val texts = LocalResources.current
     Card(
         onClick = onClick,
         modifier = modifier.heightIn(min = 104.dp),
@@ -50,7 +48,13 @@ fun FreshCookCategoryCard(
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = "$itemCount $suffix",
+                text =
+                    russianPlural(
+                        itemCount,
+                        texts.getString(R.string.product_count_one, itemCount),
+                        texts.getString(R.string.product_count_few, itemCount),
+                        texts.getString(R.string.product_count_many, itemCount),
+                    ),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
             )
