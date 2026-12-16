@@ -22,8 +22,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Regression tests for recipes view model. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipesViewModelTest {
+    /** Test case: network failures stay visible and retry keeps saved recipes. */
     @Test fun networkFailuresStayVisibleAndRetryKeepsSavedRecipes() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -65,6 +67,7 @@ class RecipesViewModelTest {
             }
         }
 
+    /** Test case: editing query cancels old request and clears error. */
     @Test fun editingQueryCancelsOldRequestAndClearsError() =
         runTest {
             Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -105,24 +108,30 @@ class RecipesViewModelTest {
             }
         }
 
+    /** Test recipe repository with configurable results and recorded search queries. */
     private class TestRecipeRepository : RecipeRepository {
         var result: DomainResult<List<CatalogRecipeSummary>> = DomainResult.Failure(DomainError.Offline)
         val queries = mutableListOf<String>()
         var slow = false
 
+        /** Searches the recipe catalog using the supplied query. */
         override suspend fun searchRecipes(query: String): DomainResult<List<CatalogRecipeSummary>> {
             queries.add(query)
             if (slow) delay(10_000)
             return result
         }
 
+        /** Loads recipe details for the specified identifier. */
         override suspend fun getDetails(recipeId: String): DomainResult<Recipe?> = DomainResult.Success(null)
 
+        /** Loads recipe candidates for recommendation calculations. */
         override suspend fun getRecommendationCandidates(): DomainResult<List<Recipe>> =
             DomainResult.Success(listOf(Recipe("saved", "Saved", 1, emptyList(), emptyList())))
 
+        /** Caches recipe data for later use. */
         override suspend fun cacheViewed(recipe: Recipe): DomainResult<Unit> = DomainResult.Success(Unit)
 
+        /** Deletes a personal recipe by identifier. */
         override suspend fun deletePersonal(recipeId: String): DomainResult<Unit> = DomainResult.Success(Unit)
     }
 }

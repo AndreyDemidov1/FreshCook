@@ -9,6 +9,7 @@ import com.example.freshcook.domain.repository.RecipeRepository
 class CacheViewedRecipeUseCase(
     private val repository: RecipeRepository,
 ) {
+    /** Caches a viewed recipe through the repository. */
     suspend operator fun invoke(recipe: Recipe): DomainResult<Unit> {
         if (recipe.id.isBlank() || recipe.title.isBlank() || recipe.baseServings <= 0) {
             return DomainResult.Failure(DomainError.InvalidInput("recipe", "Некорректные данные рецепта"))

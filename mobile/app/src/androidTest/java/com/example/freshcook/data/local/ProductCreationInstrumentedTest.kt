@@ -21,10 +21,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.math.BigDecimal
 
+/** Regression tests for product creation instrumented. */
 @RunWith(AndroidJUnit4::class)
 class ProductCreationInstrumentedTest {
     private lateinit var db: FreshCookDatabase
 
+    /** Initializes the product creation instrumented test fixture. */
     @Before fun init() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         db =
@@ -34,10 +36,12 @@ class ProductCreationInstrumentedTest {
                 .build()
     }
 
+    /** Releases resources created for the test. */
     @After fun close() {
         db.close()
     }
 
+    /** Test case: saves product and batch together. */
     @Test fun savesProductAndBatchTogether() =
         runBlocking {
             val writer = RoomProductStockWriter(db, db.products(), db.stock())
@@ -51,6 +55,7 @@ class ProductCreationInstrumentedTest {
             assertEquals("1.5", db.stock().getById("b1")?.quantity)
         }
 
+    /** Test case: repeated barcode creates another batch without duplicate product. */
     @Test fun repeatedBarcodeCreatesAnotherBatchWithoutDuplicateProduct() =
         runBlocking {
             val writer = RoomProductStockWriter(db, db.products(), db.stock())
@@ -72,6 +77,7 @@ class ProductCreationInstrumentedTest {
             assertEquals(2, db.stock().getAll().size)
         }
 
+    /** Test case: transaction does not save invalid pair. */
     @Test fun transactionDoesNotSaveInvalidPair() =
         runBlocking {
             val writer = RoomProductStockWriter(db, db.products(), db.stock())
@@ -85,6 +91,7 @@ class ProductCreationInstrumentedTest {
             assertNull(db.stock().getById("b1"))
         }
 
+    /** Test case: changing product and batch is atomic. */
     @Test fun changingProductAndBatchIsAtomic() =
         runBlocking {
             val writer = RoomProductStockWriter(db, db.products(), db.stock())
@@ -102,6 +109,7 @@ class ProductCreationInstrumentedTest {
             assertEquals("1.5", db.stock().getById("b1")?.quantity)
         }
 
+    /** Test case: barcode conflict does not change either product or batch. */
     @Test fun barcodeConflictDoesNotChangeEitherProductOrBatch() =
         runBlocking {
             val writer = RoomProductStockWriter(db, db.products(), db.stock())
@@ -129,6 +137,7 @@ class ProductCreationInstrumentedTest {
             assertEquals("p1", db.stock().getById("b1")?.productId)
         }
 
+    /** Test case: removing one batch keeps other batch and removes product only when last. */
     @Test fun removingOneBatchKeepsOtherBatchAndRemovesProductOnlyWhenLast() =
         runBlocking {
             val writer = RoomProductStockWriter(db, db.products(), db.stock())

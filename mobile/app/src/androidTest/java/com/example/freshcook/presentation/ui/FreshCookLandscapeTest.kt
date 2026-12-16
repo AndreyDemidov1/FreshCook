@@ -30,10 +30,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+/** Regression tests for fresh cook landscape. */
 class FreshCookLandscapeTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    /** Test case: empty products allows adding even in short window. */
     @Test
     fun emptyProductsAllowsAddingEvenInShortWindow() {
         var clicked = false
@@ -59,6 +61,7 @@ class FreshCookLandscapeTest {
         composeRule.runOnIdle { assertTrue(clicked) }
     }
 
+    /** Test case: long dialog allows scrolling to confirm. */
     @Test
     fun longDialogAllowsScrollingToConfirm() {
         var clicked = false
@@ -77,6 +80,7 @@ class FreshCookLandscapeTest {
         composeRule.runOnIdle { assertTrue(clicked) }
     }
 
+    /** Test case: compact menu allows selecting last option. */
     @Test
     fun compactMenuAllowsSelectingLastOption() {
         composeRule.setContent {

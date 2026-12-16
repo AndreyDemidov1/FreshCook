@@ -9,12 +9,14 @@ import com.example.freshcook.domain.model.UnitFamily
 import com.example.freshcook.domain.repository.RecipeRepository
 import java.util.UUID
 
+/** Input values for one ingredient of a personal recipe. */
 data class PersonalRecipeIngredientInput(
     val name: String,
     val quantity: String,
     val unit: MeasurementUnit,
 )
 
+/** Input values required to create or edit a personal recipe. */
 data class PersonalRecipeInput(
     val title: String,
     val servings: String,
@@ -28,6 +30,7 @@ data class PersonalRecipeInput(
 class CreatePersonalRecipeUseCase(
     private val recipes: RecipeRepository,
 ) {
+    /** Validates recipe input and persists a personal recipe. */
     suspend operator fun invoke(input: PersonalRecipeInput): DomainResult<Recipe> {
         val title = input.title.trim()
         if (title.length !in 2..120) {

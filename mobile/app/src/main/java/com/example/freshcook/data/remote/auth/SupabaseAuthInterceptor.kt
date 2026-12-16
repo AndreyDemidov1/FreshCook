@@ -8,6 +8,7 @@ class SupabaseAuthInterceptor(
     private val publishableKey: String,
     private val tokenProvider: AccessTokenProvider,
 ) : Interceptor {
+    /** Adds the API key and, where appropriate, the current user token without replacing explicit authorization. */
     override fun intercept(chain: Interceptor.Chain): Response {
         val path = chain.request().url.encodedPath
         val request = chain.request().newBuilder()

@@ -6,9 +6,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+/** Regression tests for supabase auth DTO. */
 class SupabaseAuthDtoTest {
     private val json = Json { ignoreUnknownKeys = true }
 
+    /** Test case: parses password grant and metadata. */
     @Test fun parsesPasswordGrantAndMetadata() {
         val response =
             json.decodeFromString<AuthResponseDto>(
@@ -24,6 +26,7 @@ class SupabaseAuthDtoTest {
         )
     }
 
+    /** Test case: signup may require email confirmation. */
     @Test fun signupMayRequireEmailConfirmation() {
         val response = json.decodeFromString<AuthResponseDto>("""{"id":"u2","email":"a@example.org"}""")
         assertNull(response.accessToken)

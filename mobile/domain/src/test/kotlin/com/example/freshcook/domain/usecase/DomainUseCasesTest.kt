@@ -28,6 +28,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
+/** Regression tests for domain use cases. */
 class DomainUseCasesTest {
     private val today = LocalDate.of(2026, 12, 13)
     private val clock = Clock.fixed(Instant.parse("2026-12-13T10:00:00Z"), ZoneOffset.UTC)
@@ -80,6 +81,7 @@ class DomainUseCasesTest {
         stockRepo: FakeStockRepository,
     ) = CalculateMissingIngredientsUseCase(planRepo, GetRecipeDetailsUseCase(recipeRepo), stockRepo, clock)
 
+    /** Test case: lookup product prefers cache and avoids network. */
     @Test fun lookupProductPrefersCacheAndAvoidsNetwork() =
         runBlocking {
             val repo = FakeProductRepository()
@@ -89,6 +91,7 @@ class DomainUseCasesTest {
             assertEquals(0, repo.remoteCalls)
         }
 
+    /** Test case: lookup product fetches and caches remote result. */
     @Test fun lookupProductFetchesAndCachesRemoteResult() =
         runBlocking {
             val repo = FakeProductRepository()
@@ -99,6 +102,7 @@ class DomainUseCasesTest {
             assertEquals(1, repo.saveCalls)
         }
 
+    /** Test case: lookup product offline does not invent product. */
     @Test fun lookupProductOfflineDoesNotInventProduct() =
         runBlocking {
             val repo = FakeProductRepository()
@@ -106,6 +110,7 @@ class DomainUseCasesTest {
             assertEquals(DomainError.Offline, error(LookupProductUseCase(repo)("4601234567893")))
         }
 
+    /** Test case: add stock batch validates and saves. */
     @Test fun addStockBatchValidatesAndSaves() =
         runBlocking {
             val products = FakeProductRepository()
@@ -118,6 +123,7 @@ class DomainUseCasesTest {
             assertTrue(error(useCase(valid.copy(id = "bad", quantity = num("-1")))) is DomainError.InvalidInput)
         }
 
+    /** Test case: update stock batch allows zero but not negative. */
     @Test fun updateStockBatchAllowsZeroButNotNegative() =
         runBlocking {
             val stock = FakeStockRepository()
@@ -134,6 +140,7 @@ class DomainUseCasesTest {
             assertTrue(error(useCase(stock.batches.getValue("b").copy(quantity = num("-1")))) is DomainError.InvalidInput)
         }
 
+    /** Test case: get expiring products separates expired and expiring. */
     @Test fun getExpiringProductsSeparatesExpiredAndExpiring() =
         runBlocking {
             val stock = FakeStockRepository()
@@ -147,6 +154,7 @@ class DomainUseCasesTest {
             assertEquals(3, result.calendar.size)
         }
 
+    /** Test case: search recipes does not depend on stock. */
     @Test fun searchRecipesDoesNotDependOnStock() =
         runBlocking {
             val recipes = FakeRecipeRepository()
@@ -155,11 +163,13 @@ class DomainUseCasesTest {
             assertTrue(error(SearchRecipesUseCase(recipes)("   ")) is DomainError.InvalidInput)
         }
 
+    /** Test case: get recipe details returns not found. */
     @Test fun getRecipeDetailsReturnsNotFound() =
         runBlocking {
             assertTrue(error(GetRecipeDetailsUseCase(FakeRecipeRepository())("missing")) is DomainError.NotFound)
         }
 
+    /** Test case: select recipe saves one selection and reuses it. */
     @Test fun selectRecipeSavesOneSelectionAndReusesIt() =
         runBlocking {
             val repo = FakeRecipeRepository().apply { recipes["pasta"] = recipe("pasta") }
@@ -171,6 +181,7 @@ class DomainUseCasesTest {
             assertTrue(error(useCase("pasta", 0)) is DomainError.InvalidInput)
         }
 
+    /** Test case: saved portions are reloaded and purchases recalculated. */
     @Test fun savedPortionsAreReloadedAndPurchasesRecalculated() =
         runBlocking {
             val recipes =
@@ -199,6 +210,7 @@ class DomainUseCasesTest {
             assertEquals(null, getPortions("salad"))
         }
 
+    /** Test case: calculate missing aggregates recipes without double subtracting stock. */
     @Test fun calculateMissingAggregatesRecipesWithoutDoubleSubtractingStock() =
         runBlocking {
             val products = FakeStockRepository()
@@ -235,6 +247,7 @@ class DomainUseCasesTest {
             assertEquals(2, missing.size)
         }
 
+    /** Test case: calculate missing converts kilograms to grams and liters to milliliters. */
     @Test fun calculateMissingConvertsKilogramsToGramsAndLitersToMilliliters() =
         runBlocking {
             val stock =
@@ -260,6 +273,7 @@ class DomainUseCasesTest {
             assertEquals(0, result.getValue("Молоко").quantity.compareTo(num("500")))
         }
 
+    /** Test case: calculate missing scales portions and ignores expired and unconfirmed stock. */
     @Test fun calculateMissingScalesPortionsAndIgnoresExpiredAndUnconfirmedStock() =
         runBlocking {
             val stock =
@@ -285,6 +299,7 @@ class DomainUseCasesTest {
             assertTrue(success(calculation(repo, plan, stock)()).missing.isEmpty())
         }
 
+    /** Test case: calculate missing requests clarification instead of guessing conversions. */
     @Test fun calculateMissingRequestsClarificationInsteadOfGuessingConversions() =
         runBlocking {
             val repo =
@@ -307,6 +322,7 @@ class DomainUseCasesTest {
             assertTrue(error(calculation(repo, plan, stock)()) is DomainError.ClarificationRequired)
         }
 
+    /** Test case: calculate missing does not produce item when enough stock. */
     @Test fun calculateMissingDoesNotProduceItemWhenEnoughStock() =
         runBlocking {
             val stock =
@@ -327,6 +343,7 @@ class DomainUseCasesTest {
             assertTrue(success(calculation(repo, plan, stock)()).missing.isEmpty())
         }
 
+    /** Test case: recommend recipes separates available and missing and prioritizes expiry. */
     @Test fun recommendRecipesSeparatesAvailableAndMissingAndPrioritizesExpiry() =
         runBlocking {
             val stock =
@@ -347,6 +364,7 @@ class DomainUseCasesTest {
             assertEquals(listOf("pasta"), result.needToBuy.map { it.recipe.id })
         }
 
+    /** Test case: generate shopping list updates only generated items. */
     @Test fun generateShoppingListUpdatesOnlyGeneratedItems() =
         runBlocking {
             val repo =
@@ -376,6 +394,7 @@ class DomainUseCasesTest {
             assertEquals(listOf("manual"), shopping.items.map { it.id })
         }
 
+    /** Test case: update recipe portions recalculates shopping but does not spend stock. */
     @Test fun updateRecipePortionsRecalculatesShoppingButDoesNotSpendStock() =
         runBlocking {
             val repo =
@@ -417,6 +436,7 @@ class DomainUseCasesTest {
             )
         }
 
+    /** Test case: manage manual shopping adds checks and removes but protects generated. */
     @Test fun manageManualShoppingAddsChecksAndRemovesButProtectsGenerated() =
         runBlocking {
             val shopping =
@@ -433,6 +453,7 @@ class DomainUseCasesTest {
             assertEquals(listOf("generated:milk"), shopping.items.map { it.id })
         }
 
+    /** Test case: confirm cooking requires explicit confirmation and atomic check. */
     @Test fun confirmCookingRequiresExplicitConfirmationAndAtomicCheck() =
         runBlocking {
             val stock =
@@ -470,6 +491,7 @@ class DomainUseCasesTest {
             )
         }
 
+    /** Test case: cache viewed recipe preserves ingredients for offline open. */
     @Test fun cacheViewedRecipePreservesIngredientsForOfflineOpen() =
         runBlocking {
             val repo = FakeRecipeRepository()
@@ -478,6 +500,7 @@ class DomainUseCasesTest {
             assertEquals(original, success(GetRecipeDetailsUseCase(repo)("r")))
         }
 
+    /** Test case: scan product code handles result without android. */
     @Test fun scanProductCodeHandlesResultWithoutAndroid() =
         runBlocking {
             val scanned = ScanProductCodeUseCase(CodeScanner { ScanResult.Detected("4601234567893") })

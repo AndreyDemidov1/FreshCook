@@ -33,10 +33,12 @@ import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 import java.math.BigDecimal
 
+/** Regression tests for products view model. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProductsViewModelTest {
     @get:Rule val mainDispatcherRule: TestWatcher = MainDispatcherRule()
 
+    /** Test case: loading empty and content are emitted. */
     @Test fun loadingEmptyAndContentAreEmitted() =
         runTest {
             val viewModelStore = ViewModelStore()
@@ -62,6 +64,7 @@ class ProductsViewModelTest {
             }
         }
 
+    /** Test case: repository error is shown and retry works. */
     @Test fun repositoryErrorIsShownAndRetryWorks() =
         runTest {
             val viewModelStore = ViewModelStore()
@@ -93,34 +96,46 @@ class ProductsViewModelTest {
 private class MainDispatcherRule(
     private val dispatcher: TestDispatcher = StandardTestDispatcher(),
 ) : TestWatcher() {
+    /** Implements starting for the test double without production services. */
     override fun starting(description: Description) {
         Dispatchers.setMain(dispatcher)
     }
 
+    /** Implements finished for the test double without production services. */
     override fun finished(description: Description) {
         Dispatchers.resetMain()
     }
 }
 
+/** Test stock repository used to drive pantry state updates. */
 private class TestStockRepository(
     private val entries: Flow<List<StockEntry>>,
 ) : StockRepository {
+    /** Observes stock entries together with their product information. */
     override fun observeEntries(): Flow<List<StockEntry>> = entries
 
+    /** Observes changes to stored stock batches. */
     override fun observeBatches(): Flow<List<StockBatch>> = entries.map { list -> list.map { it.batch } }
 
+    /** Reads the current stock entries with product information. */
     override suspend fun getEntries(): List<StockEntry> = emptyList()
 
+    /** Reads the current stock batches. */
     override suspend fun getBatches(): List<StockBatch> = emptyList()
 
+    /** Reads a stock batch by identifier, or null when absent. */
     override suspend fun getBatch(id: String): StockBatch? = null
 
+    /** Adds a stock batch. */
     override suspend fun addBatch(batch: StockBatch): DomainResult<Unit> = unsupported()
 
+    /** Persists changes to a stock batch. */
     override suspend fun updateBatch(batch: StockBatch): DomainResult<Unit> = unsupported()
 
+    /** Deletes a stock batch by identifier. */
     override suspend fun deleteBatch(id: String): DomainResult<Unit> = unsupported()
 
+    /** Applies stock deductions as one atomic operation. */
     override suspend fun deductAtomically(deductions: List<BatchDeduction>): DomainResult<Unit> = unsupported()
 
     private fun unsupported() = DomainResult.Failure(DomainError.StorageFailure("Операция недоступна в тесте чтения"))

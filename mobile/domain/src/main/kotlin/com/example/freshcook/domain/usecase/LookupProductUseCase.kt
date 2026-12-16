@@ -6,9 +6,11 @@ import com.example.freshcook.domain.common.isValidGtin
 import com.example.freshcook.domain.model.Product
 import com.example.freshcook.domain.repository.ProductRepository
 
+/** Validates GTIN, checks local storage first and caches a successful remote lookup. */
 class LookupProductUseCase(
     private val repository: ProductRepository,
 ) {
+    /** Validates GTIN, checks local storage first and caches a successful remote lookup. */
     suspend operator fun invoke(gtin: String): DomainResult<Product> {
         val code = gtin.trim()
         if (!isValidGtin(code)) {

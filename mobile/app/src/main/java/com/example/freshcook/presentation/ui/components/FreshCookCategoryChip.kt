@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+/** Renders the category chip component using the supplied values and callbacks. */
 @Composable
 fun FreshCookCategoryChip(
     label: String,

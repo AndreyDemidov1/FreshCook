@@ -17,6 +17,7 @@ import java.net.UnknownHostException
 class NetworkErrorHandler(
     private val json: Json,
 ) {
+    /** Classifies an HTTP failure using its status and response body. */
     fun fromHttp(
         status: Int,
         body: ResponseBody?,
@@ -41,6 +42,7 @@ class NetworkErrorHandler(
         return NetworkFailure.Http(status = status, code = pair?.first, detail = pair?.second)
     }
 
+    /** Classifies an exception raised during a network operation. */
     fun fromThrowable(throwable: Throwable): NetworkFailure =
         when (throwable) {
             is SocketTimeoutException -> NetworkFailure.Timeout

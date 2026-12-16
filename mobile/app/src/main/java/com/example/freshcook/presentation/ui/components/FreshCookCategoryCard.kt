@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.sp
 import com.example.freshcook.R
 import com.example.freshcook.presentation.common.russianPlural
 
+/** Renders the category card component using the supplied values and callbacks. */
 @Composable
 fun FreshCookCategoryCard(
     name: String,

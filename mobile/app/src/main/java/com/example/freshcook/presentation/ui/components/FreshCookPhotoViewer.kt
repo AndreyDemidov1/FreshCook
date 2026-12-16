@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -42,7 +43,7 @@ internal fun FreshCookPhotoViewer(
     onDismiss: () -> Unit,
 ) {
     val texts = LocalResources.current
-    var scale by remember(imageUrl) { mutableStateOf(1f) }
+    var scale by remember(imageUrl) { mutableFloatStateOf(1f) }
     var offset by remember(imageUrl) { mutableStateOf(Offset.Zero) }
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     var imageSize by remember(imageUrl) { mutableStateOf(IntSize.Zero) }
@@ -118,6 +119,7 @@ internal fun FreshCookPhotoViewer(
     }
 }
 
+/** Constrains the photo pan offset to the scaled image and viewport bounds. */
 internal fun clampPhotoOffset(
     offset: Offset,
     scale: Float,

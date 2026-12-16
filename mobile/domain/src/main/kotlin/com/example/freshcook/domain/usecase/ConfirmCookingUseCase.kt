@@ -9,6 +9,7 @@ import com.example.freshcook.domain.repository.StockRepository
 class ConfirmCookingUseCase(
     private val stock: StockRepository,
 ) {
+    /** Requires explicit confirmation before applying the requested stock deductions. */
     suspend operator fun invoke(
         deductions: List<BatchDeduction>,
         confirmed: Boolean,

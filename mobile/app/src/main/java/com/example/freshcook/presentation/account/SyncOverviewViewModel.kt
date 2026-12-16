@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Manages sync overview UI state and delegates operations to domain use cases. */
 @HiltViewModel
 class SyncOverviewViewModel
     @Inject

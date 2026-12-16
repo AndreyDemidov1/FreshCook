@@ -42,6 +42,7 @@ private fun OutlineAction(
     )
 }
 
+/** Renders the login screen from the supplied state and event callbacks. */
 @Composable
 fun LoginScreen(
     darkTheme: Boolean,
@@ -122,6 +123,7 @@ fun LoginScreen(
     )
 }
 
+/** Renders the register screen from the supplied state and event callbacks. */
 @Composable
 fun RegisterScreen(
     darkTheme: Boolean,
@@ -193,6 +195,7 @@ fun RegisterScreen(
     )
 }
 
+/** Renders the recover screen from the supplied state and event callbacks. */
 @Composable
 fun RecoverScreen(
     darkTheme: Boolean,
@@ -238,6 +241,7 @@ fun RecoverScreen(
     )
 }
 
+/** Renders the profile screen from the supplied state and event callbacks. */
 @Composable
 fun ProfileScreen(
     user: AuthUser?,
@@ -349,6 +353,7 @@ fun ProfileScreen(
     )
 }
 
+/** Renders the edit profile screen from the supplied state and event callbacks. */
 @Composable
 fun EditProfileScreen(
     user: AuthUser?,
@@ -437,6 +442,7 @@ fun EditProfileScreen(
     )
 }
 
+/** Renders the security screen from the supplied state and event callbacks. */
 @Composable
 fun SecurityScreen(
     user: AuthUser?,

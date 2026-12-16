@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Manages add product UI state and delegates operations to domain use cases. */
 @HiltViewModel
 class AddProductViewModel
     @Inject
@@ -28,10 +29,12 @@ class AddProductViewModel
         private val savedFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
         val saved = savedFlow.asSharedFlow()
 
+        /** Clears the current form validation and request errors. */
         fun clearErrors() {
             errors.value = emptyMap()
         }
 
+        /** Validates and submits new product and stock information. */
         fun save(
             name: String,
             quantity: String,

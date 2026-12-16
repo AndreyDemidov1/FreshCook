@@ -27,6 +27,7 @@ import com.example.freshcook.presentation.common.FreshCookScreenFrame
 import com.example.freshcook.presentation.ui.components.FreshCookButton
 import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
 
+/** Renders the settings screen from the supplied state and event callbacks. */
 @Composable
 fun SettingsScreen(
     settings: UserSettings,

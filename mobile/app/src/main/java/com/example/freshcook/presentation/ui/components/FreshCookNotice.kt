@@ -23,6 +23,7 @@ import com.example.freshcook.presentation.ui.theme.LightWarningContainer
 /** Короткое пояснение без заголовка; не заменяет FreshCookInfoBanner. */
 enum class FreshCookNoticeType { INFO, WARNING, SUCCESS, ERROR }
 
+/** Renders the notice component using the supplied values and callbacks. */
 @Composable
 fun FreshCookNotice(
     message: String,

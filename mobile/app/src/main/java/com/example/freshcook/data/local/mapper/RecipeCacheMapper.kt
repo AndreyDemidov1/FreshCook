@@ -11,6 +11,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.math.BigDecimal
 
+/** Serialized ingredient representation used by the local recipe cache. */
 @Serializable
 private data class StoredIngredient(
     val name: String,
@@ -20,6 +21,7 @@ private data class StoredIngredient(
     val originalMeasureText: String?,
 )
 
+/** Serialized recipe summary used by the local search cache. */
 @Serializable
 private data class StoredSummary(
     val id: String,
@@ -27,6 +29,7 @@ private data class StoredSummary(
     val imageUrl: String?,
 )
 
+/** Maps the receiver to its local persistence representation. */
 fun Recipe.toEntity(json: Json): RecipeEntity =
     RecipeEntity(
         id = id,
@@ -42,6 +45,7 @@ fun Recipe.toEntity(json: Json): RecipeEntity =
         imageUrl = imageUrl,
     )
 
+/** Maps the receiver to the corresponding domain model. */
 fun RecipeEntity.toDomain(json: Json): Recipe =
     Recipe(
         id = id,
@@ -61,6 +65,7 @@ fun RecipeEntity.toDomain(json: Json): Recipe =
         imageUrl = imageUrl,
     )
 
+/** Serializes recipe search results with the query and cache timestamp. */
 fun List<CatalogRecipeSummary>.toSearchCache(
     query: String,
     nowMillis: Long,
@@ -72,6 +77,7 @@ fun List<CatalogRecipeSummary>.toSearchCache(
         updatedAtEpochMillis = nowMillis,
     )
 
+/** Decodes the cached recipe summaries. */
 fun RecipeSearchEntity.toSummaries(json: Json): List<CatalogRecipeSummary> =
     json.decodeFromString<List<StoredSummary>>(summariesJson).map {
         CatalogRecipeSummary(it.id, it.title, it.imageUrl)

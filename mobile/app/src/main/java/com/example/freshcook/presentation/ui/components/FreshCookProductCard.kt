@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 
+/** Renders the product card component using the supplied values and callbacks. */
 @Composable
 fun FreshCookProductCard(
     name: String,

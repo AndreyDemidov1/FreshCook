@@ -48,6 +48,7 @@ private val DarkColorScheme =
         errorContainer = DarkErrorContainer,
     )
 
+/** Renders the theme component using the supplied values and callbacks. */
 @Composable
 fun FreshCookTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

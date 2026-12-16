@@ -11,6 +11,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.time.format.ResolverStyle
 
+/** Normalized product input returned after successful validation. */
 data class ValidProductInput(
     val name: String,
     val quantity: BigDecimal,
@@ -21,7 +22,11 @@ data class ValidProductInput(
     val confirmedWithoutExpiry: Boolean,
 )
 
+/** Validates product fields before stock persistence. */
 class ValidateProductInputUseCase {
+    private val dottedDateFormatter = DateTimeFormatter.ofPattern("dd.MM.uuuu").withResolverStyle(ResolverStyle.STRICT)
+
+    /** Validates and normalizes product input for stock operations. */
     operator fun invoke(
         name: String,
         quantity: String,
@@ -49,13 +54,7 @@ class ValidateProductInputUseCase {
         // но UI сохраняет её для восстановления после снятия флажка.
         val day =
             try {
-                expiry.takeUnless { confirmedWithoutExpiry }?.trim()?.takeIf { it.isNotEmpty() }?.let { text ->
-                    if ('.' in text) {
-                        LocalDate.parse(text, DateTimeFormatter.ofPattern("dd.MM.uuuu").withResolverStyle(ResolverStyle.STRICT))
-                    } else {
-                        LocalDate.parse(text)
-                    }
-                }
+                parseExpiry(expiry, confirmedWithoutExpiry)
             } catch (_: DateTimeParseException) {
                 return DomainResult.Failure(DomainError.InvalidInput("expiry", "Дата: ДД.ММ.ГГГГ или ГГГГ-ММ-ДД"))
             }
@@ -72,5 +71,14 @@ class ValidateProductInputUseCase {
         return DomainResult.Success(
             ValidProductInput(productName, amount, unit, storageZoneId, day, code, confirmedWithoutExpiry),
         )
+    }
+
+    private fun parseExpiry(
+        expiry: String,
+        confirmedWithoutExpiry: Boolean,
+    ): LocalDate? {
+        if (confirmedWithoutExpiry) return null
+        val text = expiry.trim().takeIf { it.isNotEmpty() } ?: return null
+        return if ('.' in text) LocalDate.parse(text, dottedDateFormatter) else LocalDate.parse(text)
     }
 }

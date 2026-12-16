@@ -16,6 +16,7 @@ class RemoteCatalogDataSource
         private val api: CatalogApi,
         private val executor: RemoteCallExecutor,
     ) {
+        /** Looks up product information by GTIN. */
         suspend fun findProduct(gtin: String): DomainResult<Product> {
             if (!gtin.matches(Regex("[0-9]{8,14}"))) {
                 return DomainResult.Failure(DomainError.InvalidInput("gtin", "Введите 8–14 цифр"))
@@ -26,6 +27,7 @@ class RemoteCatalogDataSource
             })
         }
 
+        /** Searches the recipe catalog using the supplied query. */
         suspend fun searchRecipes(query: String): DomainResult<List<CatalogRecipeSummary>> {
             val normalized = query.trim()
             if (normalized.isEmpty() || normalized.length > 100) {
@@ -34,6 +36,7 @@ class RemoteCatalogDataSource
             return executor.execute({ api.searchRecipes(normalized) }) { it.items.map { dto -> dto.toDomain() } }
         }
 
+        /** Loads details for the specified recipe. */
         suspend fun recipeDetails(id: String): DomainResult<Recipe> {
             if (!id.matches(Regex("[0-9]{1,20}"))) {
                 return DomainResult.Failure(DomainError.InvalidInput("id", "Некорректный идентификатор рецепта"))
@@ -41,6 +44,7 @@ class RemoteCatalogDataSource
             return executor.execute({ api.recipeDetails(id) }) { it.toDomain() }
         }
 
+        /** Searches recipes using an ingredient as the query. */
         suspend fun recipesByIngredient(ingredient: String): DomainResult<List<CatalogRecipeSummary>> {
             val normalized = ingredient.trim()
             if (!normalized.matches(Regex("""[\p{L}\p{N} _-]{1,80}"""))) {

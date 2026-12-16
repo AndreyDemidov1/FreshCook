@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 import javax.inject.Inject
 
+/** Manages products UI state and delegates operations to domain use cases. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ProductsViewModel
@@ -38,6 +39,7 @@ class ProductsViewModel
                         }
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProductsUiState.Loading)
 
+        /** Restarts observation of stock entries after a loading failure. */
         fun retry() {
             refreshCounter.value++
         }

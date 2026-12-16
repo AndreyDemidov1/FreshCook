@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 
+/** Renders the profile menu row component using the supplied values and callbacks. */
 @Composable
 fun FreshCookProfileMenuRow(
     title: String,

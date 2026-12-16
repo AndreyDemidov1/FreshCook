@@ -9,6 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Regression tests for create personal recipe use case. */
 class CreatePersonalRecipeUseCaseTest {
     private val repository = FakeRecipeRepository()
     private val create = CreatePersonalRecipeUseCase(repository)
@@ -21,6 +22,7 @@ class CreatePersonalRecipeUseCaseTest {
             steps = listOf("Нарезать овощи", "Перемешать"),
         )
 
+    /** Test case: saves recipe to repository. */
     @Test
     fun savesRecipeToRepository() =
         runBlocking {
@@ -39,6 +41,7 @@ class CreatePersonalRecipeUseCaseTest {
             assertEquals(recipe, repository.cache[recipe.id])
         }
 
+    /** Test case: invalid quantity does not save. */
     @Test
     fun invalidQuantityDoesNotSave() =
         runBlocking {
@@ -53,6 +56,7 @@ class CreatePersonalRecipeUseCaseTest {
             assertTrue(repository.cache.isEmpty())
         }
 
+    /** Test case: empty steps do not save. */
     @Test
     fun emptyStepsDoNotSave() =
         runBlocking {
@@ -61,6 +65,7 @@ class CreatePersonalRecipeUseCaseTest {
             assertTrue(repository.cache.isEmpty())
         }
 
+    /** Test case: unresolved unit cannot be used for calculations. */
     @Test
     fun unresolvedUnitCannotBeUsedForCalculations() =
         runBlocking {

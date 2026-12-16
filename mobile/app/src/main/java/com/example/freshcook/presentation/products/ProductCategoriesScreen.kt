@@ -12,6 +12,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookScreenState
 import com.example.freshcook.presentation.ui.components.FreshCookStatePanel
 import com.example.freshcook.presentation.ui.components.FreshCookTab
 
+/** Renders the product categories screen from the supplied state and event callbacks. */
 @Composable
 fun ProductCategoriesScreen(
     state: ProductsUiState,

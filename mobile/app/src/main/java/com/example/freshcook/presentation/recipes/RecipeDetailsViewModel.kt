@@ -25,9 +25,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** State model used to render recipe details. */
 sealed interface RecipeDetailsUiState {
+    /** Represents an in-progress request or initial load. */
     data object Loading : RecipeDetailsUiState
 
+    /** Represents successfully loaded content. */
     data class Content(
         val recipe: Recipe,
         val portions: Int,
@@ -35,11 +38,13 @@ sealed interface RecipeDetailsUiState {
         val savedPortions: Int? = null,
     ) : RecipeDetailsUiState
 
+    /** Represents a failure that can be presented to the user. */
     data class Error(
         val message: String,
     ) : RecipeDetailsUiState
 }
 
+/** Manages recipe details UI state and delegates operations to domain use cases. */
 @HiltViewModel
 class RecipeDetailsViewModel
     @Inject
@@ -67,6 +72,7 @@ class RecipeDetailsViewModel
             reload()
         }
 
+        /** Reloads the selected recipe and updates its detail state. */
         fun reload() {
             if (reloadJob?.isActive == true || (mutableState.value as? RecipeDetailsUiState.Content)?.saving == true) return
             reloadJob =
@@ -96,6 +102,7 @@ class RecipeDetailsViewModel
                 }
         }
 
+        /** Updates the displayed portion count for the current recipe. */
         fun changePortions(portions: Int) {
             mutableState.update { current ->
                 if (current is RecipeDetailsUiState.Content && !current.saving) {
@@ -106,6 +113,7 @@ class RecipeDetailsViewModel
             }
         }
 
+        /** Adds the current recipe and selected portions to the meal plan. */
         fun addToPlan() {
             val current = mutableState.value as? RecipeDetailsUiState.Content ?: return
             if (current.saving || deleting.value) return
@@ -168,6 +176,7 @@ class RecipeDetailsViewModel
             }
         }
 
+        /** Requests deletion of the current personal recipe. */
         fun deletePersonalRecipe() {
             if (!recipeId.startsWith("personal:") || deleting.value ||
                 (mutableState.value as? RecipeDetailsUiState.Content)?.saving == true

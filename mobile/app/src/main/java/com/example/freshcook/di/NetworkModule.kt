@@ -25,9 +25,11 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
+/** Hilt providers for serialization, networking and remote API clients. */
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
+    /** Provides json for dependency injection. */
     @Provides @Singleton
     fun provideJson(): Json =
         Json {
@@ -35,23 +37,28 @@ object NetworkModule {
             explicitNulls = false
         }
 
+    /** Provides token provider for dependency injection. */
     @Provides @Singleton
     fun provideTokenProvider(store: InMemoryAccessTokenProvider): AccessTokenProvider = store
 
+    /** Provides network status for dependency injection. */
     @Provides @Singleton
     fun provideNetworkStatus(
         @ApplicationContext context: Context,
     ): NetworkStatus = AndroidNetworkStatus(context)
 
+    /** Provides error handler for dependency injection. */
     @Provides @Singleton
     fun provideErrorHandler(json: Json): NetworkErrorHandler = NetworkErrorHandler(json)
 
+    /** Provides executor for dependency injection. */
     @Provides @Singleton
     fun provideExecutor(
         network: NetworkStatus,
         errors: NetworkErrorHandler,
     ): RemoteCallExecutor = RemoteCallExecutor(network, errors)
 
+    /** Provides http client for dependency injection. */
     @Provides @Singleton
     fun provideHttpClient(tokenProvider: AccessTokenProvider): OkHttpClient {
         val logger =
@@ -70,6 +77,7 @@ object NetworkModule {
             .build()
     }
 
+    /** Provides retrofit for dependency injection. */
     @Provides @Singleton
     fun provideRetrofit(
         client: OkHttpClient,
@@ -90,9 +98,11 @@ object NetworkModule {
             .build()
     }
 
+    /** Provides auth API for dependency injection. */
     @Provides @Singleton
     fun provideAuthApi(retrofit: Retrofit): SupabaseAuthApi = retrofit.create(SupabaseAuthApi::class.java)
 
+    /** Provides api for dependency injection. */
     @Provides @Singleton
     fun provideApi(retrofit: Retrofit): CatalogApi = retrofit.create(CatalogApi::class.java)
 }

@@ -12,6 +12,7 @@ class EditProductStockUseCase(
     private val writer: ProductStockWriter,
     private val validate: ValidateProductInputUseCase,
 ) {
+    /** Validates changes and updates the product and its stock batch together. */
     suspend operator fun invoke(
         entry: StockEntry,
         name: String,
@@ -56,9 +57,11 @@ class EditProductStockUseCase(
     }
 }
 
+/** Removes a stock batch and lets the writer clean up an unused product. */
 class DeleteProductStockUseCase(
     private val writer: ProductStockWriter,
 ) {
+    /** Removes a stock batch and lets the writer clean up an unused product. */
     suspend operator fun invoke(batchId: String): DomainResult<Unit> {
         if (batchId.isBlank()) {
             return DomainResult.Failure(DomainError.InvalidInput("batchId", "Партия не указана"))

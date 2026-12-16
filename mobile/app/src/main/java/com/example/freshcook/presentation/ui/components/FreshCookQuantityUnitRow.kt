@@ -115,6 +115,7 @@ internal fun FreshCookQuantityInput(
     }
 }
 
+/** Renders the field error component using the supplied values and callbacks. */
 @Composable
 internal fun FreshCookFieldError(
     text: String,

@@ -9,10 +9,12 @@ import com.example.freshcook.domain.model.StockBatch
 import com.example.freshcook.domain.repository.ProductStockWriter
 import java.util.UUID
 
+/** Validates input and creates a product and stock batch through an atomic writer. */
 class CreateProductWithStockUseCase(
     private val writer: ProductStockWriter,
     private val validate: ValidateProductInputUseCase,
 ) {
+    /** Validates input and creates a product and stock batch through an atomic writer. */
     suspend operator fun invoke(
         name: String,
         quantity: String,

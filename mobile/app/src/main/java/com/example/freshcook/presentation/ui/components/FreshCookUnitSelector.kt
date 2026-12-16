@@ -30,10 +30,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -62,10 +62,13 @@ fun FreshCookUnitSelector(
     )
     var selectorWidthPx by remember { mutableIntStateOf(0) }
     val selectorWidth = with(LocalDensity.current) { selectorWidthPx.toDp() }
-    val configuration = LocalConfiguration.current
-    val compactHeight = LocalCompactHeight.current || configuration.screenHeightDp < 480
+    val windowSize = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    val windowHeight = with(density) { windowSize.height.toDp() }
+    val windowWidth = with(density) { windowSize.width.toDp() }
+    val compactHeight = LocalCompactHeight.current || windowHeight < 480.dp
     val menuWidth =
-        if (compactHeight || configuration.screenWidthDp >= 600) {
+        if (compactHeight || windowWidth >= 600.dp) {
             selectorWidth.coerceIn(112.dp, 320.dp)
         } else {
             selectorWidth
@@ -157,6 +160,7 @@ fun FreshCookUnitSelector(
     }
 }
 
+/** Renders the quantity label component using the supplied values and callbacks. */
 @Composable
 internal fun FreshCookQuantityLabel(text: String) {
     Text(

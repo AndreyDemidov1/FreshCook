@@ -21,11 +21,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Recipe information and selected portions displayed in the meal plan. */
 data class PlannedRecipe(
     val selection: MealPlanSelection,
     val recipe: Recipe?,
 )
 
+/** Manages meal plan UI state and delegates operations to domain use cases. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class MealPlanViewModel
@@ -51,6 +53,7 @@ class MealPlanViewModel
                     }
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+        /** Removes the selected recipe from the meal plan. */
         fun removeRecipe(id: String) {
             viewModelScope.launch {
                 when (val result = remove(id)) {

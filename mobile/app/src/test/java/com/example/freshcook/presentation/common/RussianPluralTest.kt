@@ -3,7 +3,9 @@ package com.example.freshcook.presentation.common
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/** Regression tests for russian plural. */
 class RussianPluralTest {
+    /** Test case: singular and plural forms. */
     @Test
     fun singularAndPluralForms() {
         val expected =

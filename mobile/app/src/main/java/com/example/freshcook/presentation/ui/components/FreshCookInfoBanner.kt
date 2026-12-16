@@ -14,8 +14,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+/** Supported visual styles for the banner component. */
 enum class FreshCookBannerStyle { ATTENTION, INFO }
 
+/** Renders the info banner component using the supplied values and callbacks. */
 @Composable
 fun FreshCookInfoBanner(
     title: String,

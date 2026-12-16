@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** One-time account events consumed by the navigation and UI layer. */
 enum class AccountEvent {
     SIGNED_IN,
     NEEDS_CONFIRMATION,
@@ -41,17 +42,20 @@ enum class AccountEvent {
     ACCOUNT_DELETED,
 }
 
+/** Failed account action retained for error presentation and retry. */
 data class AccountActionFailure(
     val action: AccountEvent,
     val message: String,
     val confirmationEmail: String? = null,
 )
 
+/** State model used to render profile avatar. */
 data class ProfileAvatarState(
     val userId: String,
     val imageUri: String?,
 )
 
+/** Manages account UI state and delegates operations to domain use cases. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AccountViewModel
@@ -120,16 +124,19 @@ class AccountViewModel
                 }
         }
 
+        /** Clears the current form validation and request errors. */
         fun clearErrors() {
             fieldErrors.value = emptyMap()
             mutableActionFailure.value = null
         }
 
+        /** Starts sign-in with the supplied credentials and updates account UI state. */
         fun login(
             email: String,
             password: String,
         ) = runAction(AccountEvent.SIGNED_IN, loginEmail = email.trim()) { signInUseCase(email, password) }
 
+        /** Creates an account using the supplied registration data. */
         fun register(
             name: String,
             email: String,
@@ -163,6 +170,7 @@ class AccountViewModel
             }
         }
 
+        /** Requests a password recovery message. */
         fun recover(email: String) =
             runAction(AccountEvent.RECOVERY_SENT) {
                 resetUseCase(email).also {
@@ -170,8 +178,10 @@ class AccountViewModel
                 }
             }
 
+        /** Requests a display name change and updates account UI state. */
         fun updateName(name: String) = runAction(AccountEvent.PROFILE_UPDATED) { updateNameUseCase(name) }
 
+        /** Requests an avatar update for the specified account. */
         fun updateAvatar(
             userId: String,
             imageUri: String?,
@@ -194,8 +204,10 @@ class AccountViewModel
             }
         }
 
+        /** Starts sign-out and reports its outcome to the account UI. */
         fun logout() = runAction(AccountEvent.SIGNED_OUT) { signOut() }
 
+        /** Requests deletion of the authenticated account. */
         fun deleteAccount() = runAction(AccountEvent.ACCOUNT_DELETED) { delete() }
 
         private fun <T> runAction(

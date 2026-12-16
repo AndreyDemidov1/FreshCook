@@ -38,6 +38,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookDetailImageScal
 import com.example.freshcook.presentation.ui.components.FreshCookDialog
 import java.io.File
 
+/** Observable draft image and import status used by the photo editor. */
 class PhotoEditorState(
     val imageUri: String?,
     val busy: Boolean,
@@ -175,6 +176,7 @@ fun rememberPhotoEditor(
     )
 }
 
+/** Renders the photo editor field component using the supplied values and callbacks. */
 @Composable
 fun PhotoEditorField(
     state: PhotoEditorState,

@@ -13,6 +13,7 @@ data class ProductLookupDto(
     val source: String = "openfoodfacts",
 )
 
+/** Serialized summary of a recipe returned by the catalog API. */
 @Serializable
 data class RecipeSummaryDto(
     val id: String,
@@ -23,11 +24,13 @@ data class RecipeSummaryDto(
     val source: String = "themealdb",
 )
 
+/** Serialized collection of recipe summaries returned by the catalog API. */
 @Serializable
 data class RecipeSummaryListDto(
     val items: List<RecipeSummaryDto>,
 )
 
+/** Serialized ingredient data supplied by the recipe API. */
 @Serializable
 data class RecipeIngredientDto(
     val name: String,
@@ -36,6 +39,7 @@ data class RecipeIngredientDto(
     val unit: String? = null,
 )
 
+/** Serialized recipe details returned by the catalog API. */
 @Serializable
 data class RecipeDetailDto(
     val id: String,
@@ -48,11 +52,13 @@ data class RecipeDetailDto(
     val source: String = "themealdb",
 )
 
+/** Serialized catalog API error response. */
 @Serializable
 data class ApiErrorDto(
     val error: ErrorDetailsDto,
 )
 
+/** Additional structured information attached to a catalog API error. */
 @Serializable
 data class ErrorDetailsDto(
     val code: String? = null,

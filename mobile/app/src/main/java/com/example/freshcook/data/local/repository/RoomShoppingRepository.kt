@@ -14,16 +14,20 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
+/** Room-backed implementation of the shopping repository contract. */
 class RoomShoppingRepository
     @Inject
     constructor(
         private val db: FreshCookDatabase,
         private val dao: ShoppingDao,
     ) : ShoppingRepository {
+        /** Observes changes to the shopping list. */
         override fun observeItems(): Flow<List<ShoppingItem>> = dao.observe().map { rows -> rows.map { it.toDomain() } }
 
+        /** Reads the current shopping items. */
         override suspend fun getItems(): List<ShoppingItem> = dao.getAll().map { it.toDomain() }
 
+        /** Replaces generated shopping items without removing manual entries. */
         override suspend fun replaceGeneratedItems(items: List<ShoppingItem>): DomainResult<Unit> =
             writeSafely {
                 if (items.any { it.source != ShoppingSource.GENERATED || it.quantity.signum() <= 0 } ||
@@ -48,6 +52,7 @@ class RoomShoppingRepository
                 }
             }
 
+        /** Persists a manually entered shopping item. */
         override suspend fun saveManualItem(item: ShoppingItem): DomainResult<Unit> =
             writeSafely {
                 if (item.source != ShoppingSource.MANUAL || item.quantity.signum() <= 0 || item.id.isBlank()) {
@@ -61,6 +66,7 @@ class RoomShoppingRepository
                 DomainResult.Success(Unit)
             }
 
+        /** Removes a manually entered shopping item. */
         override suspend fun deleteManualItem(id: String): DomainResult<Unit> =
             writeSafely {
                 if (dao.deleteManual(id) == 0) {
@@ -70,6 +76,7 @@ class RoomShoppingRepository
                 }
             }
 
+        /** Updates the checked state of a manual shopping item. */
         override suspend fun setManualChecked(
             id: String,
             checked: Boolean,
@@ -82,6 +89,7 @@ class RoomShoppingRepository
                 }
             }
 
+        /** Updates the checked state of a generated shopping item. */
         override suspend fun setGeneratedChecked(
             id: String,
             checked: Boolean,

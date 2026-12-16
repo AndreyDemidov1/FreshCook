@@ -57,6 +57,7 @@ import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
+/** Displays the camera scanner dialog and forwards user actions. */
 @Composable
 fun CameraScannerDialog(
     onDismiss: () -> Unit,

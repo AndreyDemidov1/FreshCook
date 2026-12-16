@@ -19,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+/** Supported visual styles for the action row component. */
 enum class FreshCookActionRowStyle { FILLED, OUTLINED }
 
 /** Строка-действие: замена фото профиля, добавление ингредиента и т.п. */

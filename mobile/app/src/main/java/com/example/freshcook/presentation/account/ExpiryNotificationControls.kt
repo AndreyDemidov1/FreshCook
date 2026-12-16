@@ -3,7 +3,6 @@ package com.example.freshcook.presentation.account
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -21,6 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalResources
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -29,6 +29,7 @@ import com.example.freshcook.di.HardwareDependencies
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CancellationException
 
+/** Callbacks and state used to manage the expiry notification permission and preference. */
 class ExpiryNotificationControls(
     val checked: Boolean,
     val blocked: Boolean,
@@ -39,6 +40,7 @@ class ExpiryNotificationControls(
     val message: String? = null,
 )
 
+/** Remembers expiry notification UI controls and Android permission interactions. */
 @Composable
 fun rememberExpiryNotificationControls(
     enabled: Boolean,
@@ -56,15 +58,19 @@ fun rememberExpiryNotificationControls(
     var allowed by remember { mutableStateOf(reminders.isAllowed()) }
     val openSettings: () -> Unit = {
         val opened =
-            runCatching {
-                context.startActivity(
-                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
-                )
-            }.isSuccess
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                runCatching {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                    )
+                }.isSuccess
+            } else {
+                false
+            }
         if (!opened) {
             runCatching {
                 context.startActivity(
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}")),
+                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri()),
                 )
             }
         }

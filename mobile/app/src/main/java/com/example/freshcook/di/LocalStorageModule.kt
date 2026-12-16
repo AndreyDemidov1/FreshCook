@@ -21,9 +21,11 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
+/** Hilt providers for Room database access and preference storage. */
 @Module
 @InstallIn(SingletonComponent::class)
 object LocalStorageModule {
+    /** Provides database for dependency injection. */
     @Provides @Singleton
     fun provideDatabase(
         @ApplicationContext context: Context,
@@ -34,16 +36,22 @@ object LocalStorageModule {
             .addMigrations(MIGRATION_1_2)
             .build()
 
+    /** Provides products for dependency injection. */
     @Provides fun provideProducts(db: FreshCookDatabase): ProductDao = db.products()
 
+    /** Provides stock for dependency injection. */
     @Provides fun provideStock(db: FreshCookDatabase): StockDao = db.stock()
 
+    /** Provides recipes for dependency injection. */
     @Provides fun provideRecipes(db: FreshCookDatabase): RecipeDao = db.recipes()
 
+    /** Provides meal plan for dependency injection. */
     @Provides fun provideMealPlan(db: FreshCookDatabase): MealPlanDao = db.mealPlan()
 
+    /** Provides shopping for dependency injection. */
     @Provides fun provideShopping(db: FreshCookDatabase): ShoppingDao = db.shopping()
 
+    /** Provides settings store for dependency injection. */
     @Provides @Singleton
     fun provideSettingsStore(
         @ApplicationContext context: Context,

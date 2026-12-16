@@ -7,10 +7,12 @@ import com.example.freshcook.domain.model.EmailAuthPurpose
 import com.example.freshcook.domain.model.VerifiedEmailCode
 import com.example.freshcook.domain.repository.EmailAuthRepository
 
+/** Validates email and the numeric OTP before verifying the code for its requested purpose. */
 class VerifyEmailCodeUseCase(
     private val repository: EmailAuthRepository,
     private val validate: ValidateAuthUseCase,
 ) {
+    /** Validates email and the numeric OTP before verifying the code for its requested purpose. */
     suspend operator fun invoke(
         email: String,
         code: String,
@@ -29,10 +31,12 @@ class VerifyEmailCodeUseCase(
     }
 }
 
+/** Checks the recovery purpose and matching passwords before changing the password with the recovery token. */
 class ChangePasswordFromEmailUseCase(
     private val repository: EmailAuthRepository,
     private val validate: ValidateAuthUseCase,
 ) {
+    /** Checks the recovery purpose and matching passwords before changing the password with the recovery token. */
     suspend operator fun invoke(
         verified: VerifiedEmailCode,
         password: String,
@@ -52,10 +56,12 @@ class ChangePasswordFromEmailUseCase(
     }
 }
 
+/** Validates the email before requesting a new confirmation code. */
 class ResendConfirmationUseCase(
     private val repository: EmailAuthRepository,
     private val validate: ValidateAuthUseCase,
 ) {
+    /** Validates the email before requesting a new confirmation code. */
     suspend operator fun invoke(email: String): DomainResult<Unit> =
         when (val result = validate.email(email)) {
             is DomainResult.Success -> repository.resendConfirmation(result.value)

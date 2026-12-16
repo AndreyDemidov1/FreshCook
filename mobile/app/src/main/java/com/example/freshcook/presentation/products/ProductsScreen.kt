@@ -16,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -55,8 +56,8 @@ fun ProductsScreen(
     onAddProduct: () -> Unit,
     onProductClick: (String) -> Unit,
     onProfileClick: () -> Unit,
-    onTabSelected: (FreshCookTab) -> Unit = {},
     modifier: Modifier = Modifier,
+    onTabSelected: (FreshCookTab) -> Unit = {},
     snackbarHost: @Composable () -> Unit = {},
     selectedCategoryId: String? = null,
     onShowCategories: () -> Unit = {},
@@ -224,7 +225,7 @@ private fun ProductsContent(
 ) {
     val texts = LocalResources.current
     var query by rememberSaveable { mutableStateOf("") }
-    var filter by rememberSaveable { mutableStateOf(0) }
+    var filter by rememberSaveable { mutableIntStateOf(0) }
     val filterLabels =
         listOf(
             texts.getString(R.string.filter_all),

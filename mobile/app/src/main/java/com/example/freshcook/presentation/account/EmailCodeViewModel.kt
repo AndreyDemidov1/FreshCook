@@ -21,8 +21,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Stages of email verification and password recovery. */
 enum class EmailCodeStage { CODE, RECOVERY, CONFIRMED, PASSWORD_CHANGED }
 
+/** State of email verification, resending and password recovery displayed by the OTP screen. */
 data class EmailCodeState(
     val stage: EmailCodeStage = EmailCodeStage.CODE,
     val purpose: EmailAuthPurpose = EmailAuthPurpose.CONFIRMATION,
@@ -53,6 +55,7 @@ class EmailCodeViewModel
         private var initialized = false
         private var timer: Job? = null
 
+        /** Initializes the OTP flow with its email and recovery mode. */
         fun initialize(
             email: String,
             recovery: Boolean,
@@ -67,12 +70,14 @@ class EmailCodeViewModel
             if (email.isNotBlank()) startCooldown()
         }
 
+        /** Updates the email used by the confirmation or recovery flow. */
         fun changeEmail(email: String) {
             val current = mutableState.value
             if (current.busy || current.stage != EmailCodeStage.CODE) return
             mutableState.value = current.copy(email = email, fieldErrors = emptyMap(), retry = false, retryResend = false)
         }
 
+        /** Starts OTP verification for the current email and purpose. */
         fun verify(code: String) {
             val current = mutableState.value
             if (current.busy || current.stage != EmailCodeStage.CODE || !initialized) return
@@ -105,6 +110,7 @@ class EmailCodeViewModel
             }
         }
 
+        /** Requests a new code and updates the resend state. */
         fun resend() {
             val current = mutableState.value
             if (current.busy || current.stage != EmailCodeStage.CODE || current.secondsUntilResend > 0 || !initialized) return
@@ -131,6 +137,7 @@ class EmailCodeViewModel
             }
         }
 
+        /** Validates and submits a new password for the verified recovery flow. */
         fun savePassword(
             password: String,
             confirmation: String,

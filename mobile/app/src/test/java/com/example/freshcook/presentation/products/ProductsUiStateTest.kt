@@ -11,6 +11,7 @@ import org.junit.Test
 import java.math.BigDecimal
 import java.time.LocalDate
 
+/** Regression tests for products ui state. */
 class ProductsUiStateTest {
     private val today = LocalDate.of(2026, 11, 23)
 
@@ -25,11 +26,13 @@ class ProductsUiStateTest {
             StockBatch(batchId, productId, BigDecimal(quantity), MeasurementUnit.LITER, expires, "fridge"),
         )
 
+    /** Test case: no stock is empty. */
     @Test fun noStockIsEmpty() {
         assertEquals(ProductsUiState.Empty, stockToUiState(emptyList(), today))
         assertEquals(ProductsUiState.Empty, stockToUiState(listOf(entry("b", "p", today, "0")), today))
     }
 
+    /** Test case: near expiry and expired are counted once per product. */
     @Test fun nearExpiryAndExpiredAreCountedOncePerProduct() {
         val state =
             stockToUiState(
@@ -42,6 +45,7 @@ class ProductsUiStateTest {
         assertEquals(FreshnessStatus.EXPIRING, state.products[1].status)
     }
 
+    /** Test case: unknown date and future expiry are classified correctly. */
     @Test fun unknownDateAndFutureExpiryAreClassifiedCorrectly() {
         val state =
             stockToUiState(
@@ -54,6 +58,7 @@ class ProductsUiStateTest {
         assertEquals(0, state.attentionProductCount)
     }
 
+    /** Test case: does not invent categories or network state. */
     @Test fun doesNotInventCategoriesOrNetworkState() {
         val state = stockToUiState(listOf(entry("b", "milk", today.plusDays(1))), today)
         assertTrue(state is ProductsUiState.Content)

@@ -14,6 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
 
+/** Regression tests for product and recipe crud. */
 class ProductAndRecipeCrudTest {
     private val stockEntry =
         StockEntry(
@@ -21,16 +22,19 @@ class ProductAndRecipeCrudTest {
             StockBatch("b1", "p1", BigDecimal.ONE, MeasurementUnit.LITER, null, "fridge", true),
         )
 
+    /** Test case: edit stock validates and keeps identifiers. */
     @Test fun editStockValidatesAndKeepsIdentifiers() =
         runBlocking {
             var received: StockEntry? = null
             val writer =
                 object : ProductStockWriter {
+                    /** Implements create for the test double without production services. */
                     override suspend fun create(
                         product: Product,
                         batch: StockBatch,
                     ): DomainResult<Unit> = DomainResult.Success(Unit)
 
+                    /** Implements update for the test double without production services. */
                     override suspend fun update(
                         product: Product,
                         batch: StockBatch,
@@ -39,6 +43,7 @@ class ProductAndRecipeCrudTest {
                         return DomainResult.Success(Unit)
                     }
 
+                    /** Implements delete for the test double without production services. */
                     override suspend fun delete(batchId: String): DomainResult<Unit> = DomainResult.Success(Unit)
                 }
             val edit = EditProductStockUseCase(writer, ValidateProductInputUseCase())
@@ -56,17 +61,20 @@ class ProductAndRecipeCrudTest {
             )
         }
 
+    /** Test case: barcode can be added changed and removed without changing product id. */
     @Test fun barcodeCanBeAddedChangedAndRemovedWithoutChangingProductId() =
         runBlocking {
             var received = stockEntry
             var writes = 0
             val writer =
                 object : ProductStockWriter {
+                    /** Implements create for the test double without production services. */
                     override suspend fun create(
                         product: Product,
                         batch: StockBatch,
                     ): DomainResult<Unit> = DomainResult.Success(Unit)
 
+                    /** Implements update for the test double without production services. */
                     override suspend fun update(
                         product: Product,
                         batch: StockBatch,
@@ -76,6 +84,7 @@ class ProductAndRecipeCrudTest {
                         return DomainResult.Success(Unit)
                     }
 
+                    /** Implements delete for the test double without production services. */
                     override suspend fun delete(batchId: String): DomainResult<Unit> = DomainResult.Success(Unit)
                 }
             val edit = EditProductStockUseCase(writer, ValidateProductInputUseCase())
@@ -94,6 +103,7 @@ class ProductAndRecipeCrudTest {
             assertEquals(3, writes)
         }
 
+    /** Test case: editing own recipe preserves id. */
     @Test fun editingOwnRecipePreservesId() =
         runBlocking {
             val repository = FakeRecipeRepository()
@@ -115,6 +125,7 @@ class ProductAndRecipeCrudTest {
             assertEquals("Новый салат", repository.cache.getValue(first.id).title)
         }
 
+    /** Test case: catalog recipe cannot be deleted. */
     @Test fun catalogRecipeCannotBeDeleted() =
         runBlocking {
             val result = DeletePersonalRecipeUseCase(FakeRecipeRepository())("123")

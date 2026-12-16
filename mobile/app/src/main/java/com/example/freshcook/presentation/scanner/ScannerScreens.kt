@@ -26,6 +26,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookScreenState
 import com.example.freshcook.presentation.ui.components.FreshCookStatePanel
 import com.example.freshcook.presentation.ui.components.FreshCookTextField
 
+/** Renders the barcode scanner screen from the supplied state and event callbacks. */
 @Composable
 fun BarcodeScannerScreen(
     darkTheme: Boolean,
@@ -94,6 +95,7 @@ fun BarcodeScannerScreen(
     )
 }
 
+/** Renders the barcode result screen from the supplied state and event callbacks. */
 @Composable
 fun BarcodeResultScreen(
     code: String,

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Manages theme UI state and delegates operations to domain use cases. */
 @HiltViewModel
 class ThemeViewModel
     @Inject
@@ -31,6 +32,7 @@ class ThemeViewModel
         private val _errors = MutableSharedFlow<String>(extraBufferCapacity = 1)
         val errors = _errors.asSharedFlow()
 
+        /** Requests an update of the expiry notification preference. */
         fun setExpiryNotifications(enabled: Boolean) {
             viewModelScope.launch {
                 if (setNotifications(enabled) is DomainResult.Failure) {
@@ -39,6 +41,7 @@ class ThemeViewModel
             }
         }
 
+        /** Requests the selected theme preference. */
         fun setTheme(mode: AppThemeMode) {
             viewModelScope.launch {
                 if (setThemeMode(mode) is DomainResult.Failure) {
@@ -47,6 +50,7 @@ class ThemeViewModel
             }
         }
 
+        /** Changes the theme preference according to the requested dark-mode state. */
         fun setDarkTheme(enabled: Boolean) {
             viewModelScope.launch {
                 val mode = if (enabled) AppThemeMode.DARK else AppThemeMode.LIGHT

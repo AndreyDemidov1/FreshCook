@@ -8,6 +8,7 @@ internal data class ManualShoppingValidation(
     val isValid: Boolean get() = nameError == null && amountError == null
 }
 
+/** Validates the name and quantity of a manual shopping entry. */
 internal fun validateManualShoppingInput(
     name: String,
     rawAmount: String,

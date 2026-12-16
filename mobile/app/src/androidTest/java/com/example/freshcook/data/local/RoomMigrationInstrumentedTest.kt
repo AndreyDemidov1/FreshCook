@@ -13,8 +13,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/** Regression tests for room migration instrumented. */
 @RunWith(AndroidJUnit4::class)
 class RoomMigrationInstrumentedTest {
+    /** Test case: migrate from v1 preserves batch and defaults confirmation to false. */
     @Test fun migrateFromV1PreservesBatchAndDefaultsConfirmationToFalse() =
         runBlocking {
             val context = InstrumentationRegistry.getInstrumentation().targetContext

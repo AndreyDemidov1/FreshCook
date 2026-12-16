@@ -11,6 +11,7 @@ import androidx.sqlite.execSQL
  */
 val MIGRATION_1_2: Migration =
     object : Migration(1, 2) {
+        /** Applies the schema migration to the database connection. */
         override suspend fun migrate(connection: SQLiteConnection) {
             connection.execSQL(
                 "ALTER TABLE stock_batches " +

@@ -8,12 +8,14 @@ import com.example.freshcook.domain.repository.StockRepository
 import java.time.Clock
 import java.time.LocalDate
 
+/** Calculates ingredient deficits across the meal plan using available stock. */
 class CalculateMissingIngredientsUseCase(
     private val mealPlan: MealPlanRepository,
     private val details: GetRecipeDetailsUseCase,
     private val stock: StockRepository,
     private val clock: Clock = Clock.systemDefaultZone(),
 ) {
+    /** Calculates ingredient deficits across the meal plan using available stock. */
     suspend operator fun invoke(): DomainResult<MissingIngredientsReport> {
         val selections = mealPlan.getSelections()
         val recipes = mutableMapOf<String, Recipe>()

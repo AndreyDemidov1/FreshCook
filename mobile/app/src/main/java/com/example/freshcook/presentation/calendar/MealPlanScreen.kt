@@ -29,6 +29,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
 import com.example.freshcook.presentation.ui.components.FreshCookDialog
 import com.example.freshcook.presentation.ui.components.FreshCookTab
 
+/** Renders the meal plan screen from the supplied state and event callbacks. */
 @Composable
 fun MealPlanScreen(
     items: List<PlannedRecipe>,

@@ -10,16 +10,20 @@ import com.example.freshcook.domain.model.Product
 import com.example.freshcook.domain.repository.ProductRepository
 import javax.inject.Inject
 
+/** Room-backed implementation of the product repository contract. */
 class RoomProductRepository
     @Inject
     constructor(
         private val dao: ProductDao,
         private val remote: RemoteCatalogDataSource,
     ) : ProductRepository {
+        /** Looks up a product by GTIN in local storage without a remote request. */
         override suspend fun findLocalByGtin(gtin: String): Product? = dao.getByGtin(gtin)?.toDomain()
 
+        /** Reads a product by identifier, returning null when absent. */
         override suspend fun getProduct(id: String): Product? = dao.getById(id)?.toDomain()
 
+        /** Persists product information. */
         override suspend fun saveProduct(product: Product): DomainResult<Unit> =
             writeSafely {
                 if (product.id.isBlank() || product.name.isBlank()) {
@@ -41,6 +45,7 @@ class RoomProductRepository
                 DomainResult.Success(Unit)
             }
 
+        /** Requests product information for a GTIN from the remote catalog. */
         override suspend fun fetchRemoteByGtin(gtin: String): DomainResult<Product?> {
             return when (val result = remote.findProduct(gtin)) {
                 is DomainResult.Success -> {

@@ -9,6 +9,7 @@ import com.example.freshcook.domain.repository.ShoppingRepository
 class SetShoppingItemCheckedUseCase(
     private val repository: ShoppingRepository,
 ) {
+    /** Updates the checked state of the selected shopping item. */
     suspend operator fun invoke(
         id: String,
         checked: Boolean,

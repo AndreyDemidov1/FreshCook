@@ -13,6 +13,7 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.common.InputImage
 import kotlinx.coroutines.CompletableDeferred
 
+/** Camera analysis session backed by ML Kit barcode recognition. */
 @androidx.annotation.OptIn(ExperimentalGetImage::class)
 class MlKitCameraScanSession(
     context: Context,
@@ -71,8 +72,10 @@ class MlKitCameraScanSession(
         }
     }
 
+    /** Performs a barcode scan and returns its outcome. */
     override suspend fun scan(): ScanResult = result.await()
 
+    /** Closes the scanner session and releases its resources. */
     override fun close() {
         active = false
         analysis.clearAnalyzer()

@@ -20,12 +20,14 @@ import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
+/** Regression tests for supabase email auth repository. */
 class SupabaseEmailAuthRepositoryTest {
     private lateinit var server: MockWebServer
     private lateinit var api: SupabaseAuthApi
     private lateinit var repository: SupabaseEmailAuthRepository
     private val token = InMemoryAccessTokenProvider()
 
+    /** Initializes the supabase email auth repository test fixture. */
     @Before fun init() {
         server = MockWebServer()
         server.start()
@@ -47,10 +49,12 @@ class SupabaseEmailAuthRepositoryTest {
         repository = SupabaseEmailAuthRepository(api)
     }
 
+    /** Releases resources created for the test. */
     @After fun close() {
         server.close()
     }
 
+    /** Test case: email requests exclude redirect and current jwt. */
     @Test fun emailRequestsExcludeRedirectAndCurrentJwt() =
         runBlocking {
             enqueue(200, "{}")
@@ -67,6 +71,7 @@ class SupabaseEmailAuthRepositoryTest {
             }
         }
 
+    /** Test case: recovery never uses or changes current account token. */
     @Test fun recoveryNeverUsesOrChangesCurrentAccountToken() =
         runBlocking {
             enqueue(200, verifiedResponse())
@@ -85,6 +90,7 @@ class SupabaseEmailAuthRepositoryTest {
             assertEquals("current-account-jwt", token.currentAccessToken())
         }
 
+    /** Test case: mismatched account and expired code do not authorize password form. */
     @Test fun mismatchedAccountAndExpiredCodeDoNotAuthorizePasswordForm() =
         runBlocking {
             enqueue(200, verifiedResponse())

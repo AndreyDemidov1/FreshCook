@@ -11,6 +11,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
@@ -34,14 +35,18 @@ import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
+/** Hilt entry point exposing the domain operations needed by the expiry reminder worker. */
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface ExpiryReminderDependencies {
+    /** Exposes get expiring products to the Android entry point. */
     fun getExpiringProducts(): GetExpiringProductsUseCase
 
+    /** Exposes observe user settings to the Android entry point. */
     fun observeUserSettings(): ObserveUserSettingsUseCase
 }
 
+/** Coordinates WorkManager scheduling and Android expiry notifications. */
 object ExpiryReminders {
     const val CHANNEL_ID = "expiry_reminders"
     private const val PERIODIC = "freshcook-expiry-daily"
@@ -50,6 +55,7 @@ object ExpiryReminders {
     internal const val MANUAL = "manual"
     internal const val MESSAGE = "message"
 
+    /** Creates the notification channel used for expiry reminders. */
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(
@@ -60,6 +66,7 @@ object ExpiryReminders {
         }
     }
 
+    /** Schedules recurring expiry reminder work. */
     fun schedule(context: Context) {
         createChannel(context)
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(
@@ -69,6 +76,7 @@ object ExpiryReminders {
         )
     }
 
+    /** Enqueues an immediate expiry check and returns its work identifier. */
     fun checkNow(context: Context): UUID {
         val request =
             OneTimeWorkRequestBuilder<ExpiryReminderWorker>()
@@ -78,11 +86,13 @@ object ExpiryReminders {
         return request.id
     }
 
+    /** Observes the work identified by the requested check ID. */
     fun observeCheck(
         context: Context,
         id: UUID,
     ) = WorkManager.getInstance(context).getWorkInfoByIdFlow(id)
 
+    /** Checks Android notification availability. */
     fun allowed(context: Context): Boolean {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -95,6 +105,7 @@ object ExpiryReminders {
             NotificationManager.IMPORTANCE_NONE
     }
 
+    /** Dismisses currently displayed expiry notifications. */
     fun cancelVisible(context: Context) {
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
     }
@@ -105,6 +116,7 @@ class ExpiryReminderWorker(
     context: Context,
     params: WorkerParameters,
 ) : CoroutineWorker(context, params) {
+    /** Runs the expiry reminder worker. */
     @Suppress("MissingPermission")
     override suspend fun doWork(): Result {
         val context = applicationContext
@@ -130,9 +142,7 @@ class ExpiryReminderWorker(
                 ExpiryReminders.cancelVisible(context)
                 context
                     .getSharedPreferences("expiry_reminder_history", Context.MODE_PRIVATE)
-                    .edit()
-                    .remove("last_signature")
-                    .apply()
+                    .edit { remove("last_signature") }
                 return completed("Нет просроченных продуктов и продуктов со сроком в ближайшие 3 дня.")
             }
             val summary = "Срок истекает в течение 3 дней: ${batches.expiring.size}. Просрочено: ${batches.expired.size}."
@@ -161,7 +171,7 @@ class ExpiryReminderWorker(
                     .build()
             if (dependencies.observeUserSettings()().first().expiryNotificationsEnabled && ExpiryReminders.allowed(context)) {
                 NotificationManagerCompat.from(context).notify(ExpiryReminders.NOTIFICATION_ID, notification)
-                preferences.edit().putString("last_signature", signature).apply()
+                preferences.edit { putString("last_signature", signature) }
                 completed(summary)
             } else {
                 completed("Напоминания выключены или запрещены в системных настройках.")

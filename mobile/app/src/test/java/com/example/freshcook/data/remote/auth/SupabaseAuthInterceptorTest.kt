@@ -10,6 +10,7 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
+/** Regression tests for supabase auth interceptor. */
 class SupabaseAuthInterceptorTest {
     private lateinit var server: MockWebServer
     private val token = InMemoryAccessTokenProvider()
@@ -19,16 +20,19 @@ class SupabaseAuthInterceptorTest {
             .addInterceptor(SupabaseAuthInterceptor("sb_publishable_test", token))
             .build()
 
+    /** Initializes the supabase auth interceptor test fixture. */
     @Before fun init() {
         server = MockWebServer()
         server.start()
         token.updateAccessToken("user-jwt")
     }
 
+    /** Releases resources created for the test. */
     @After fun close() {
         server.close()
     }
 
+    /** Test case: catalog request contains user jwt. */
     @Test fun catalogRequestContainsUserJwt() {
         server.enqueue(
             MockResponse
@@ -43,6 +47,7 @@ class SupabaseAuthInterceptorTest {
         assertEquals("Bearer user-jwt", request.headers["Authorization"])
     }
 
+    /** Test case: token refresh does not send expired user jwt. */
     @Test fun tokenRefreshDoesNotSendExpiredUserJwt() {
         server.enqueue(
             MockResponse

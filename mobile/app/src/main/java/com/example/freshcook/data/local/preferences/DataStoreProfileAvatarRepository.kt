@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.map
 import java.io.IOException
 import javax.inject.Inject
 
+/** DataStore-backed implementation of the profile avatar repository contract. */
 class DataStoreProfileAvatarRepository
     @Inject
     constructor(
@@ -23,6 +24,7 @@ class DataStoreProfileAvatarRepository
     ) : ProfileAvatarRepository {
         private fun key(userId: String) = stringPreferencesKey("profile_avatar_$userId")
 
+        /** Observes the stored avatar URI for the specified user. */
         override fun observe(userId: String): Flow<String?> =
             store.data
                 .catch { error ->
@@ -30,6 +32,7 @@ class DataStoreProfileAvatarRepository
                 }.map { it[key(userId)] }
                 .distinctUntilChanged()
 
+        /** Stores or removes the avatar URI for the specified user. */
         override suspend fun save(
             userId: String,
             imageUri: String?,

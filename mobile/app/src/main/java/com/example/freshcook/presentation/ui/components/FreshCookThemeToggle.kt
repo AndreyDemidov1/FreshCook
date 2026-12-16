@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 
+/** Renders the theme toggle component using the supplied values and callbacks. */
 @Composable
 fun FreshCookThemeToggle(
     darkTheme: Boolean,

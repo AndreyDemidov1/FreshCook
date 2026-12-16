@@ -76,6 +76,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookTab
 import com.example.freshcook.presentation.ui.theme.FreshCookTheme
 import kotlinx.coroutines.flow.collectLatest
 
+/** Hosts application navigation and connects account and theme state to the UI. */
 @Composable
 fun FreshCookApp(
     themeViewModel: ThemeViewModel = hiltViewModel(),
@@ -218,7 +219,7 @@ fun FreshCookApp(
                         goAddProduct,
                         { id -> controller.navigate(ProductDetailsRoute(id)) },
                         goProfile,
-                        navigateTab,
+                        onTabSelected = navigateTab,
                         snackbarHost = snackbarHost,
                     )
                 }
@@ -236,7 +237,7 @@ fun FreshCookApp(
                         goAddProduct,
                         { id -> controller.navigate(ProductDetailsRoute(id)) },
                         goProfile,
-                        navigateTab,
+                        onTabSelected = navigateTab,
                         snackbarHost = snackbarHost,
                         onShowCategories = { controller.navigate(ProductCategoriesRoute) },
                         onCategoryClick = { controller.navigate(ProductCategoryRoute(it)) },
@@ -432,7 +433,7 @@ fun FreshCookApp(
                         goAddProduct,
                         { id -> controller.navigate(ProductDetailsRoute(id)) },
                         goProfile,
-                        navigateTab,
+                        onTabSelected = navigateTab,
                         snackbarHost = snackbarHost,
                         selectedCategoryId = categoryId,
                         onShowCategories = {

@@ -18,19 +18,24 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** State model used to render barcode lookup. */
 sealed interface BarcodeLookupState {
+    /** Represents an in-progress request or initial load. */
     data object Loading : BarcodeLookupState
 
+    /** Represents a successful barcode lookup. */
     data class Found(
         val product: Product,
     ) : BarcodeLookupState
 
+    /** Represents a barcode lookup that did not return a usable product. */
     data class Unavailable(
         val explanation: String,
         val notFound: Boolean = false,
     ) : BarcodeLookupState
 }
 
+/** Manages barcode result UI state and delegates operations to domain use cases. */
 @HiltViewModel
 class BarcodeResultViewModel
     @Inject
@@ -48,6 +53,7 @@ class BarcodeResultViewModel
             retry()
         }
 
+        /** Repeats product lookup for the scanned barcode. */
         fun retry() {
             if (lookupJob?.isActive == true) return
             lookupJob =

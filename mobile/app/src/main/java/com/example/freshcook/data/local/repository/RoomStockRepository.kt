@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.map
 import java.math.BigDecimal
 import javax.inject.Inject
 
+/** Room-backed implementation of the stock repository contract. */
 class RoomStockRepository
     @Inject
     constructor(
@@ -26,8 +27,10 @@ class RoomStockRepository
         private val dao: StockDao,
         private val products: ProductDao,
     ) : StockRepository {
+        /** Observes changes to stored stock batches. */
         override fun observeBatches(): Flow<List<StockBatch>> = dao.observeAll().map { rows -> rows.map { it.toDomain() } }
 
+        /** Observes stock entries together with their product information. */
         override fun observeEntries(): Flow<List<StockEntry>> =
             combine(dao.observeAll(), products.observeAll()) { batches, productRows ->
                 val byId = productRows.associateBy { it.id }
@@ -36,10 +39,13 @@ class RoomStockRepository
                 }
             }
 
+        /** Reads the current stock batches. */
         override suspend fun getBatches(): List<StockBatch> = dao.getAll().map { it.toDomain() }
 
+        /** Reads a stock batch by identifier, or null when absent. */
         override suspend fun getBatch(id: String): StockBatch? = dao.getById(id)?.toDomain()
 
+        /** Reads the current stock entries with product information. */
         override suspend fun getEntries(): List<StockEntry> {
             // Читаем согласованный снимок товаров и партий одной транзакцией.
             return db.withReadTransaction {
@@ -50,6 +56,7 @@ class RoomStockRepository
             }
         }
 
+        /** Adds a stock batch. */
         override suspend fun addBatch(batch: StockBatch): DomainResult<Unit> =
             writeSafely {
                 validateBatch(batch)?.let { return@writeSafely DomainResult.Failure(it) }
@@ -63,6 +70,7 @@ class RoomStockRepository
                 DomainResult.Success(Unit)
             }
 
+        /** Persists changes to a stock batch. */
         override suspend fun updateBatch(batch: StockBatch): DomainResult<Unit> =
             writeSafely {
                 validateBatch(batch)?.let { return@writeSafely DomainResult.Failure(it) }
@@ -76,6 +84,7 @@ class RoomStockRepository
                 DomainResult.Success(Unit)
             }
 
+        /** Deletes a stock batch by identifier. */
         override suspend fun deleteBatch(id: String): DomainResult<Unit> =
             writeSafely {
                 if (dao.delete(id) == 0) {
@@ -85,6 +94,7 @@ class RoomStockRepository
                 }
             }
 
+        /** Applies stock deductions as one atomic operation. */
         override suspend fun deductAtomically(deductions: List<BatchDeduction>): DomainResult<Unit> =
             writeSafely {
                 if (deductions.isEmpty() || deductions.map { it.batchId }.distinct().size != deductions.size ||

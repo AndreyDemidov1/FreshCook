@@ -36,6 +36,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookStatePanel
 import com.example.freshcook.presentation.ui.components.FreshCookTab
 import java.time.format.DateTimeFormatter
 
+/** Renders the product details screen from the supplied state and event callbacks. */
 @Composable
 fun ProductDetailsScreen(
     state: ProductDetailsUiState,

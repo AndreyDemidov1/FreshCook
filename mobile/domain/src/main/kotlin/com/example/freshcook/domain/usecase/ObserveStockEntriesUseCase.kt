@@ -8,5 +8,6 @@ import kotlinx.coroutines.flow.Flow
 class ObserveStockEntriesUseCase(
     private val repository: StockRepository,
 ) {
+    /** Observes pantry entries containing products and their stock batches. */
     operator fun invoke(): Flow<List<StockEntry>> = repository.observeEntries()
 }

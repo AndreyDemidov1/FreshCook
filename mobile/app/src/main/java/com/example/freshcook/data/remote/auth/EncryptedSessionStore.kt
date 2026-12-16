@@ -4,6 +4,7 @@ import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -16,6 +17,7 @@ import javax.crypto.spec.GCMParameterSpec
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Session data persisted for restoring authentication after an app restart. */
 @Serializable
 data class StoredSession(
     val accessToken: String,
@@ -26,11 +28,15 @@ data class StoredSession(
     val displayName: String,
 )
 
+/** Contract for reading, writing and clearing persisted authentication sessions. */
 interface SessionStore {
+    /** Reads the stored session, if available. */
     fun read(): StoredSession?
 
+    /** Persists session information. */
     fun write(session: StoredSession)
 
+    /** Removes stored session information. */
     fun clear()
 }
 
@@ -61,6 +67,7 @@ class EncryptedSessionStore
             return generator.generateKey()
         }
 
+        /** Reads the stored session, if available. */
         override fun read(): StoredSession? {
             val encoded = prefs.getString("session", null) ?: return null
             return try {
@@ -78,6 +85,7 @@ class EncryptedSessionStore
             }
         }
 
+        /** Persists session information. */
         override fun write(session: StoredSession) {
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.ENCRYPT_MODE, key())
@@ -87,7 +95,8 @@ class EncryptedSessionStore
             }
         }
 
+        /** Removes stored session information. */
         override fun clear() {
-            prefs.edit().remove("session").apply()
+            prefs.edit { remove("session") }
         }
     }

@@ -22,11 +22,13 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/** Regression tests for room recipe offline instrumented. */
 @RunWith(AndroidJUnit4::class)
 class RoomRecipeOfflineInstrumentedTest {
     private lateinit var db: FreshCookDatabase
     private val remote = mockk<RemoteCatalogDataSource>()
 
+    /** Initializes the room recipe offline instrumented test fixture. */
     @Before fun init() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         db =
@@ -36,10 +38,12 @@ class RoomRecipeOfflineInstrumentedTest {
                 .build()
     }
 
+    /** Releases resources created for the test. */
     @After fun close() {
         db.close()
     }
 
+    /** Test case: search returns cached results when network disappears. */
     @Test fun searchReturnsCachedResultsWhenNetworkDisappears() =
         runBlocking {
             val repo = RoomRecipeRepository(db.recipes(), remote, Json, db.mealPlan())
@@ -52,6 +56,7 @@ class RoomRecipeOfflineInstrumentedTest {
             assertEquals(summaries, (offline as DomainResult.Success).value)
         }
 
+    /** Test case: previously viewed recipe opens without network. */
     @Test fun previouslyViewedRecipeOpensWithoutNetwork() =
         runBlocking {
             val repo = RoomRecipeRepository(db.recipes(), remote, Json, db.mealPlan())

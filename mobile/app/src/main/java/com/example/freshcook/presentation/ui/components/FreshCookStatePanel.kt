@@ -30,10 +30,11 @@ import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 import com.example.freshcook.presentation.common.LocalCompactHeight
 
+/** State model used to render fresh cook screen. */
 enum class FreshCookScreenState(
-    @StringRes val titleRes: Int,
-    @StringRes val descriptionRes: Int,
-    @DrawableRes val iconRes: Int,
+    @param:StringRes val titleRes: Int,
+    @param:StringRes val descriptionRes: Int,
+    @param:DrawableRes val iconRes: Int,
 ) {
     EMPTY(R.string.dobav_pervyy_produkt, R.string.nachni_s_ruchnogo_vvoda, R.drawable.ic_plus_large),
     LOADING(R.string.podbiraem_retsepty, R.string.proveryaem_dostupnye_ingredienty, R.drawable.ic_recipe_large),

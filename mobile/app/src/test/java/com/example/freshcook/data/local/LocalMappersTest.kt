@@ -17,14 +17,17 @@ import org.junit.Test
 import java.math.BigDecimal
 import java.time.LocalDate
 
+/** Regression tests for local mappers. */
 class LocalMappersTest {
     private val json = Json
 
+    /** Test case: product round trip preserves all fields. */
     @Test fun productRoundTripPreservesAllFields() {
         val input = Product("p1", "Молоко", "dairy", "12345678", "https://image.test/a", "content://photo")
         assertEquals(input, input.toEntity().toDomain())
     }
 
+    /** Test case: stock round trip preserves precision and unknown expiry. */
     @Test fun stockRoundTripPreservesPrecisionAndUnknownExpiry() {
         val input =
             StockBatch(
@@ -43,11 +46,13 @@ class LocalMappersTest {
         assertNull(actual.expiryDate)
     }
 
+    /** Test case: stock round trip preserves expiry date. */
     @Test fun stockRoundTripPreservesExpiryDate() {
         val input = StockBatch("b2", "p2", BigDecimal("2.5"), MeasurementUnit.LITER, LocalDate.of(2027, 1, 4), "f")
         assertEquals(input, input.toEntity().toDomain())
     }
 
+    /** Test case: recipe cache does not invent quantities. */
     @Test fun recipeCacheDoesNotInventQuantities() {
         val input =
             Recipe(
@@ -60,6 +65,7 @@ class LocalMappersTest {
         assertEquals(input, input.toEntity(json).toDomain(json))
     }
 
+    /** Test case: recipe cache keeps big decimals exactly. */
     @Test fun recipeCacheKeepsBigDecimalsExactly() {
         val input =
             Recipe(
@@ -72,6 +78,7 @@ class LocalMappersTest {
         assertEquals(input, input.toEntity(json).toDomain(json))
     }
 
+    /** Test case: search cache round trip preserves order. */
     @Test fun searchCacheRoundTripPreservesOrder() {
         val input =
             listOf(

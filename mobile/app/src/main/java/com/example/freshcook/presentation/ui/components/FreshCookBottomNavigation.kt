@@ -52,11 +52,12 @@ import com.example.freshcook.R
 import com.example.freshcook.presentation.common.LocalCompactHeight
 import com.example.freshcook.presentation.common.LocalCompactWidth
 
+/** Destinations displayed in the main bottom navigation bar. */
 enum class FreshCookTab(
-    @StringRes val labelRes: Int,
-    @DrawableRes val iconRes: Int,
-    @DrawableRes val selectedIconRes: Int,
-    @DrawableRes val darkSelectedIconRes: Int,
+    @param:StringRes val labelRes: Int,
+    @param:DrawableRes val iconRes: Int,
+    @param:DrawableRes val selectedIconRes: Int,
+    @param:DrawableRes val darkSelectedIconRes: Int,
 ) {
     PRODUCTS(R.string.products, R.drawable.ic_fridge, R.drawable.ic_fridge_selected, R.drawable.ic_fridge_selected_dark),
     RECIPES(R.string.recipes, R.drawable.ic_recipe, R.drawable.ic_recipe_selected, R.drawable.ic_recipe_selected_dark),
@@ -64,6 +65,7 @@ enum class FreshCookTab(
     CALENDAR(R.string.calendar, R.drawable.ic_calendar, R.drawable.ic_calendar_selected, R.drawable.ic_calendar_selected_dark),
 }
 
+/** Renders the bottom navigation component using the supplied values and callbacks. */
 @Composable
 fun FreshCookBottomNavigation(
     selectedTab: FreshCookTab,

@@ -41,6 +41,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookTextField
 import com.example.freshcook.presentation.ui.components.FreshCookTopAppBar
 import com.example.freshcook.presentation.ui.components.FreshCookUnitSelector
 
+/** Renders the shopping screen from the supplied state and event callbacks. */
 @Composable
 fun ShoppingScreen(
     state: ShoppingUiState,

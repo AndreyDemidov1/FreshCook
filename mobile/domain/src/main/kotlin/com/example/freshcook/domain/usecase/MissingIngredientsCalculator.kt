@@ -16,6 +16,7 @@ import java.time.temporal.ChronoUnit
 
 /** Чистая (без I/O) арифметика общего плана; используется и рекомендациями. */
 internal object MissingIngredientsCalculator {
+    /** Aggregated ingredient requirement expressed in a base unit. */
     private data class Demand(
         val key: String,
         val name: String,
@@ -24,6 +25,7 @@ internal object MissingIngredientsCalculator {
         val quantity: BigDecimal,
     )
 
+    /** Aggregates ingredient demand across selected recipes and subtracts usable stock. */
     fun calculate(
         selections: List<MealPlanSelection>,
         recipes: Map<String, Recipe>,
@@ -141,6 +143,7 @@ internal object MissingIngredientsCalculator {
         return DomainResult.Success(MissingIngredientsReport(missing))
     }
 
+    /** Finds the nearest expiry interval among stock relevant to the recipe. */
     fun nearestExpiryDays(
         recipe: Recipe,
         stock: List<StockEntry>,

@@ -5,10 +5,12 @@ import com.example.freshcook.domain.common.DomainResult
 import com.example.freshcook.domain.model.MealPlanSelection
 import com.example.freshcook.domain.repository.MealPlanRepository
 
+/** Validates the selection and adds or updates a recipe in the meal plan. */
 class SelectRecipeUseCase(
     private val plan: MealPlanRepository,
     private val details: GetRecipeDetailsUseCase,
 ) {
+    /** Validates the selection and adds or updates a recipe in the meal plan. */
     suspend operator fun invoke(
         recipeId: String,
         portions: Int,

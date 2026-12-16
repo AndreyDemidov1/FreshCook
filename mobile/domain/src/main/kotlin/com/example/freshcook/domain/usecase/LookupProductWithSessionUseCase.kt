@@ -10,6 +10,7 @@ class LookupProductWithSessionUseCase(
     private val lookup: LookupProductUseCase,
     private val auth: AuthRepository,
 ) {
+    /** Looks up a product and retries after session refresh when authentication is required. */
     suspend operator fun invoke(code: String): DomainResult<Product> {
         auth.restoreSession()
         val result = lookup(code)

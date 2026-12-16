@@ -16,6 +16,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 
+/** Room-backed implementation of the recipe repository contract. */
 class RoomRecipeRepository
     @Inject
     constructor(
@@ -24,6 +25,7 @@ class RoomRecipeRepository
         private val json: Json,
         private val plans: MealPlanDao,
     ) : RecipeRepository {
+        /** Searches the recipe catalog using the supplied query. */
         override suspend fun searchRecipes(query: String): DomainResult<List<CatalogRecipeSummary>> {
             val key = query.trim().lowercase()
             if (key.isEmpty()) return DomainResult.Failure(DomainError.InvalidInput("query", "Введите название блюда"))
@@ -54,6 +56,7 @@ class RoomRecipeRepository
             }
         }
 
+        /** Loads recipe details for the specified identifier. */
         override suspend fun getDetails(recipeId: String): DomainResult<Recipe?> {
             // Cached recipe is the local source of truth; offline works without any network check.
             dao.getById(recipeId)?.let { return DomainResult.Success(it.toDomain(json)) }
@@ -71,6 +74,7 @@ class RoomRecipeRepository
             }
         }
 
+        /** Loads recipe candidates for recommendation calculations. */
         override suspend fun getRecommendationCandidates(): DomainResult<List<Recipe>> =
             try {
                 DomainResult.Success(dao.getAll().map { it.toDomain(json) })
@@ -80,6 +84,7 @@ class RoomRecipeRepository
                 DomainResult.Failure(DomainError.StorageFailure(error.message ?: "Не удалось прочитать рецепты"))
             }
 
+        /** Caches recipe data for later use. */
         override suspend fun cacheViewed(recipe: Recipe): DomainResult<Unit> =
             writeSafely {
                 if (recipe.id.isBlank() || recipe.baseServings <= 0) {
@@ -89,6 +94,7 @@ class RoomRecipeRepository
                 DomainResult.Success(Unit)
             }
 
+        /** Deletes a personal recipe by identifier. */
         override suspend fun deletePersonal(recipeId: String): DomainResult<Unit> =
             writeSafely {
                 if (!recipeId.startsWith("personal:")) {

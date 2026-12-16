@@ -10,6 +10,7 @@ class RemoteCallExecutor(
     private val networkStatus: NetworkStatus,
     private val errors: NetworkErrorHandler,
 ) {
+    /** Executes a remote request and maps the response or failure to a domain result. */
     suspend fun <T : Any, R> execute(
         request: suspend () -> Response<T>,
         convert: (T) -> R,

@@ -24,18 +24,24 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** State model used to render product details. */
 sealed interface ProductDetailsUiState {
+    /** Represents an in-progress request or initial load. */
     data object Loading : ProductDetailsUiState
 
+    /** Represents an entity that could not be found. */
     data object NotFound : ProductDetailsUiState
 
+    /** Represents successfully loaded content. */
     data class Content(
         val entry: StockEntry,
     ) : ProductDetailsUiState
 
+    /** Represents a failure that can be presented to the user. */
     data object Error : ProductDetailsUiState
 }
 
+/** Manages product details UI state and delegates operations to domain use cases. */
 @HiltViewModel
 class ProductDetailsViewModel
     @Inject
@@ -65,6 +71,7 @@ class ProductDetailsViewModel
         private val messagesFlow = MutableSharedFlow<String>(extraBufferCapacity = 1)
         val messages = messagesFlow.asSharedFlow()
 
+        /** Requests deletion of the displayed product stock batch. */
         fun delete() {
             if (deleting.value) return
             viewModelScope.launch {

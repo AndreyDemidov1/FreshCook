@@ -15,7 +15,9 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Regression tests for barcode and photo use cases. */
 class BarcodeAndPhotoUseCasesTest {
+    /** Test case: recognizes product codes without opening urls. */
     @Test fun recognizesProductCodesWithoutOpeningUrls() {
         assertEquals("3017620422003", scannedProductGtin("3017620422003"))
         assertEquals("12345670", scannedProductGtin("12345670"))
@@ -30,11 +32,13 @@ class BarcodeAndPhotoUseCasesTest {
         assertNull(expandedUpcE("04252615"))
     }
 
+    /** Test case: product photo can be created replaced and removed. */
     @Test fun productPhotoCanBeCreatedReplacedAndRemoved() =
         runBlocking {
             var entry: StockEntry? = null
             val writer =
                 object : ProductStockWriter {
+                    /** Implements create for the test double without production services. */
                     override suspend fun create(
                         product: Product,
                         batch: StockBatch,
@@ -43,11 +47,13 @@ class BarcodeAndPhotoUseCasesTest {
                         return DomainResult.Success(Unit)
                     }
 
+                    /** Implements update for the test double without production services. */
                     override suspend fun update(
                         product: Product,
                         batch: StockBatch,
                     ): DomainResult<Unit> = create(product, batch)
 
+                    /** Implements delete for the test double without production services. */
                     override suspend fun delete(batchId: String): DomainResult<Unit> = DomainResult.Success(Unit)
                 }
             val first = "file:///private/one.jpg"
@@ -125,6 +131,7 @@ class BarcodeAndPhotoUseCasesTest {
             assertNull(entry?.product?.customImageUri)
         }
 
+    /** Test case: personal recipe photo can be changed without replacing recipe. */
     @Test fun personalRecipePhotoCanBeChangedWithoutReplacingRecipe() =
         runBlocking {
             val repository = FakeRecipeRepository()

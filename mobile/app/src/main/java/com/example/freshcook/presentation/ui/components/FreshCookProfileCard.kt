@@ -21,8 +21,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 
+/** State model used to render fresh cook profile. */
 enum class FreshCookProfileState(
-    @StringRes val messageRes: Int,
+    @param:StringRes val messageRes: Int,
 ) {
     GUEST(R.string.voydite_chtoby_sinkhronizirovat_dannye),
     SIGNED_IN(R.string.akkaunt_podklyuchyon),
@@ -30,6 +31,7 @@ enum class FreshCookProfileState(
     ERROR(R.string.ne_udalos_sinkhronizirovat),
 }
 
+/** Renders the profile card component using the supplied values and callbacks. */
 @Composable
 fun FreshCookProfileCard(
     userName: String?,

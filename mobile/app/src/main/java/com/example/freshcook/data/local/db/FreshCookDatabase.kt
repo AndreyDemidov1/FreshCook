@@ -17,13 +17,18 @@ import androidx.room3.RoomDatabase
     exportSchema = true,
 )
 abstract class FreshCookDatabase : RoomDatabase() {
+    /** Returns the Room DAO for products records. */
     abstract fun products(): ProductDao
 
+    /** Returns the Room DAO for stock records. */
     abstract fun stock(): StockDao
 
+    /** Returns the Room DAO for recipes records. */
     abstract fun recipes(): RecipeDao
 
+    /** Returns the Room DAO for meal plan records. */
     abstract fun mealPlan(): MealPlanDao
 
+    /** Returns the Room DAO for shopping records. */
     abstract fun shopping(): ShoppingDao
 }

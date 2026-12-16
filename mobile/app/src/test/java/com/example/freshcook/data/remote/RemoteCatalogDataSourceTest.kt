@@ -26,6 +26,7 @@ class RemoteCatalogDataSourceTest {
     private val json = Json { ignoreUnknownKeys = true }
     private lateinit var source: RemoteCatalogDataSource
 
+    /** Initializes the remote catalog data source test fixture. */
     @Before fun init() {
         server = MockWebServer()
         server.start()
@@ -48,10 +49,12 @@ class RemoteCatalogDataSourceTest {
             )
     }
 
+    /** Releases resources created for the test. */
     @After fun close() {
         server.close()
     }
 
+    /** Test case: product response is mapped and auth headers sent. */
     @Test fun productResponseIsMappedAndAuthHeadersSent() =
         runBlocking {
             server.enqueue(
@@ -77,6 +80,7 @@ class RemoteCatalogDataSourceTest {
             assertEquals("Bearer test-jwt", request.headers["Authorization"])
         }
 
+    /** Test case: search response maps two recipes. */
     @Test fun searchResponseMapsTwoRecipes() =
         runBlocking {
             server.enqueue(
@@ -96,6 +100,7 @@ class RemoteCatalogDataSourceTest {
             assertEquals(listOf("Chicken", "Rice"), items.map { it.title })
         }
 
+    /** Test case: detail keeps unresolved measure text. */
     @Test fun detailKeepsUnresolvedMeasureText() =
         runBlocking {
             server.enqueue(
@@ -115,6 +120,7 @@ class RemoteCatalogDataSourceTest {
             assertNull(detail.ingredients.first().quantity)
         }
 
+    /** Test case: maps401 to authentication required. */
     @Test fun maps401ToAuthenticationRequired() =
         runBlocking {
             server.enqueue(
@@ -127,6 +133,7 @@ class RemoteCatalogDataSourceTest {
             assertEquals(DomainResult.Failure(DomainError.AuthenticationRequired), source.searchRecipes("milk"))
         }
 
+    /** Test case: maps500 to external failure. */
     @Test fun maps500ToExternalFailure() =
         runBlocking {
             server.enqueue(
@@ -140,6 +147,7 @@ class RemoteCatalogDataSourceTest {
             assertTrue((result as DomainResult.Failure).error is DomainError.ExternalFailure)
         }
 
+    /** Test case: invalid json does not crash. */
     @Test fun invalidJsonDoesNotCrash() =
         runBlocking {
             server.enqueue(
@@ -153,6 +161,7 @@ class RemoteCatalogDataSourceTest {
             assertTrue((result as DomainResult.Failure).error is DomainError.ExternalFailure)
         }
 
+    /** Test case: offline short circuits before request. */
     @Test fun offlineShortCircuitsBeforeRequest() =
         runBlocking {
             val offlineSource =
@@ -170,6 +179,7 @@ class RemoteCatalogDataSourceTest {
             assertEquals(0, server.requestCount)
         }
 
+    /** Test case: validation does not hit network. */
     @Test fun validationDoesNotHitNetwork() =
         runBlocking {
             assertTrue(source.findProduct("bad") is DomainResult.Failure)

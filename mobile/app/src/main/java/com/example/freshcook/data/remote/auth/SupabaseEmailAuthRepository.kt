@@ -17,6 +17,7 @@ class SupabaseEmailAuthRepository
     constructor(
         private val api: SupabaseAuthApi,
     ) : EmailAuthRepository {
+        /** Verifies the email OTP for the specified authentication purpose. */
         override suspend fun verifyCode(
             email: String,
             code: String,
@@ -36,6 +37,7 @@ class SupabaseEmailAuthRepository
                 DomainResult.Success(VerifiedEmailCode(purpose, verifiedEmail, token))
             }
 
+        /** Changes the password with the verified recovery token rather than the active application session. */
         override suspend fun changePassword(
             accessToken: String,
             password: String,
@@ -45,6 +47,7 @@ class SupabaseEmailAuthRepository
                 DomainResult.Success(Unit)
             }
 
+        /** Requests a replacement signup confirmation email. */
         override suspend fun resendConfirmation(email: String): DomainResult<Unit> =
             call {
                 api.resendConfirmation(ResendConfirmationDto(email, "signup"))

@@ -1,5 +1,6 @@
 package com.example.freshcook.domain.model
 
+/** Domain product information independent of stock quantities and storage implementation. */
 data class Product(
     val id: String,
     val name: String,

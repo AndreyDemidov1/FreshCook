@@ -15,8 +15,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/** Regression tests for settings data store instrumented. */
 @RunWith(AndroidJUnit4::class)
 class SettingsDataStoreInstrumentedTest {
+    /** Test case: settings are saved and observed. */
     @Test fun settingsAreSavedAndObserved() =
         runBlocking {
             val context = InstrumentationRegistry.getInstrumentation().targetContext

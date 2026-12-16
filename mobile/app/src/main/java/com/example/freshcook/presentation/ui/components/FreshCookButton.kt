@@ -25,11 +25,13 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
+/** Supported visual styles for the button component. */
 enum class FreshCookButtonStyle {
     PRIMARY,
     SECONDARY,
 }
 
+/** Renders the button component using the supplied values and callbacks. */
 @Composable
 fun FreshCookButton(
     text: String,

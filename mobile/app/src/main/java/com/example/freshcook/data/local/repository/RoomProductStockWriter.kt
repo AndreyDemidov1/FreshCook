@@ -20,6 +20,7 @@ class RoomProductStockWriter
         private val products: ProductDao,
         private val stock: StockDao,
     ) : ProductStockWriter {
+        /** Persists the product and its initial stock batch in one Room transaction. */
         override suspend fun create(
             product: Product,
             batch: StockBatch,
@@ -48,6 +49,7 @@ class RoomProductStockWriter
                 DomainResult.Success(Unit)
             }
 
+        /** Updates the product and stock batch together in a Room transaction. */
         override suspend fun update(
             product: Product,
             batch: StockBatch,
@@ -77,6 +79,7 @@ class RoomProductStockWriter
                 }
             }
 
+        /** Removes the batch and deletes an unreferenced product in a Room transaction. */
         override suspend fun delete(batchId: String): DomainResult<Unit> =
             writeSafely {
                 database.withWriteTransaction<DomainResult<Unit>> {

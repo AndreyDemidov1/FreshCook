@@ -15,7 +15,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.math.BigDecimal
 
+/** Regression tests for presentation queries. */
 class PresentationQueriesTest {
+    /** Test case: saved recipes are read from local repository. */
     @Test
     fun savedRecipesAreReadFromLocalRepository() =
         runBlocking {
@@ -28,6 +30,7 @@ class PresentationQueriesTest {
             assertEquals("Омлет", (result as DomainResult.Success).value.single().title)
         }
 
+    /** Test case: saved recipes propagate storage failures. */
     @Test
     fun savedRecipesPropagateStorageFailures() =
         runBlocking {
@@ -40,6 +43,7 @@ class PresentationQueriesTest {
             assertTrue((result as DomainResult.Failure).error is DomainError.StorageFailure)
         }
 
+    /** Test case: shopping items are read through domain contract. */
     @Test
     fun shoppingItemsAreReadThroughDomainContract() =
         runBlocking {
@@ -59,6 +63,7 @@ class PresentationQueriesTest {
             assertEquals(ShoppingSource.MANUAL, items.single().source)
         }
 
+    /** Test case: generated shopping can be checked without changing manual items. */
     @Test
     fun generatedShoppingCanBeCheckedWithoutChangingManualItems() =
         runBlocking {
@@ -87,6 +92,7 @@ class PresentationQueriesTest {
             assertTrue(!repository.items.first { it.id == "manual" }.checked)
         }
 
+    /** Test case: shopping check refuses unknown id. */
     @Test
     fun shoppingCheckRefusesUnknownId() =
         runBlocking {

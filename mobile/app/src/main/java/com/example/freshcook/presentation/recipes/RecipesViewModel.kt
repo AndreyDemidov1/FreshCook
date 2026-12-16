@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Manages recipes UI state and delegates operations to domain use cases. */
 @HiltViewModel
 class RecipesViewModel
     @Inject
@@ -38,6 +39,7 @@ class RecipesViewModel
             reloadSaved()
         }
 
+        /** Updates the recipe query and invalidates obsolete search state. */
         fun onQueryChange(query: String) {
             if (query == mutableState.value.query) return
             searchJob?.cancel()
@@ -53,6 +55,7 @@ class RecipesViewModel
             }
         }
 
+        /** Reloads the saved recipes and updates their loading or error state. */
         fun reloadSaved() {
             if (savedJob?.isActive == true) return
             savedJob =
@@ -84,6 +87,7 @@ class RecipesViewModel
                 }
         }
 
+        /** Starts a search for the current query and tracks its result. */
         fun search() {
             val query = mutableState.value.query.trim()
             if (query.isBlank()) {

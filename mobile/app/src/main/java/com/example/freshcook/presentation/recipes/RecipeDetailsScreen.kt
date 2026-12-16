@@ -47,6 +47,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookTopAppBar
 import java.math.BigDecimal
 import java.math.RoundingMode
 
+/** Renders the recipe details screen from the supplied state and event callbacks. */
 @Composable
 fun RecipeDetailsScreen(
     state: RecipeDetailsUiState,

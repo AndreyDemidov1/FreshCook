@@ -38,6 +38,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookStatePanel
 import com.example.freshcook.presentation.ui.components.FreshCookTab
 import com.example.freshcook.presentation.ui.components.FreshCookTextField
 
+/** Renders the my recipes screen from the supplied state and event callbacks. */
 @Composable
 fun MyRecipesScreen(
     recipes: List<Recipe>,
@@ -102,6 +103,7 @@ fun MyRecipesScreen(
     )
 }
 
+/** Renders the add personal recipe screen from the supplied state and event callbacks. */
 @Composable
 fun AddPersonalRecipeScreen(
     darkTheme: Boolean,

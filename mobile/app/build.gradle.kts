@@ -20,7 +20,9 @@ fun quoteForBuildConfig(value: String): String = "\"" + value.replace("\\", "\\\
 android {
     namespace = "com.example.freshcook"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 0
+        }
     }
 
     defaultConfig {
@@ -110,7 +112,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
 
     // Navigation
-    implementation("androidx.navigation:navigation-compose:2.10.2")
+    implementation(libs.androidx.navigation.compose)
 
     // Retorofit
     implementation(libs.retrofit.core)
@@ -119,8 +121,8 @@ dependencies {
     implementation(libs.okhttp.logging.interceptor)
 
     // Coil
-    implementation("io.coil-kt.coil3:coil-compose:3.3.0")
-    implementation("io.coil-kt.coil3:coil-network-okhttp:3.3.0")
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 
     // Библиотеки для работы с CameraX
     implementation(libs.androidx.camera.core)

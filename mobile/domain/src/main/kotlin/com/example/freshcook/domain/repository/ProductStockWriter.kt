@@ -6,6 +6,7 @@ import com.example.freshcook.domain.model.StockBatch
 
 /** Атомарно создаёт продукт вместе с партией, без частичного сохранения. */
 interface ProductStockWriter {
+    /** Creates the product and its initial batch atomically. */
     suspend fun create(
         product: Product,
         batch: StockBatch,

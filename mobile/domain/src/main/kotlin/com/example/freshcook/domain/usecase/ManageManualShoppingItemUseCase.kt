@@ -9,7 +9,9 @@ import com.example.freshcook.domain.model.UnitFamily
 import com.example.freshcook.domain.repository.ShoppingRepository
 import java.math.BigDecimal
 
+/** Supported mutations of manually entered shopping items. */
 sealed interface ManualShoppingAction {
+    /** Requests saving a manual shopping item. */
     data class Save(
         val id: String,
         val name: String,
@@ -18,11 +20,13 @@ sealed interface ManualShoppingAction {
         val checked: Boolean = false,
     ) : ManualShoppingAction
 
+    /** Requests changing the checked state of a manual shopping item. */
     data class SetChecked(
         val id: String,
         val checked: Boolean,
     ) : ManualShoppingAction
 
+    /** Requests removal of a manual shopping item. */
     data class Remove(
         val id: String,
     ) : ManualShoppingAction
@@ -32,6 +36,7 @@ sealed interface ManualShoppingAction {
 class ManageManualShoppingItemUseCase(
     private val shopping: ShoppingRepository,
 ) {
+    /** Dispatches manual shopping-list actions to the repository. */
     suspend operator fun invoke(action: ManualShoppingAction): DomainResult<Unit> {
         return when (action) {
             is ManualShoppingAction.Save -> {

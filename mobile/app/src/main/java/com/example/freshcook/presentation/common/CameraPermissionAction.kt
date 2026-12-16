@@ -1,5 +1,6 @@
 package com.example.freshcook.presentation.common
 
+/** Possible UI actions after evaluating Android camera permission. */
 internal enum class CameraPermissionAction {
     OPEN_CAMERA,
     REQUEST,

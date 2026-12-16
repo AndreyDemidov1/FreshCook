@@ -24,6 +24,7 @@ import kotlinx.coroutines.sync.withLock
 import java.util.UUID
 import javax.inject.Inject
 
+/** Manages shopping UI state and delegates operations to domain use cases. */
 @HiltViewModel
 class ShoppingViewModel
     @Inject
@@ -53,6 +54,7 @@ class ShoppingViewModel
             }
         }
 
+        /** Validates and adds a manual shopping item. */
         fun addManual(
             name: String,
             rawQuantity: String,
@@ -74,6 +76,7 @@ class ShoppingViewModel
             )
         }
 
+        /** Requests a change to the checked state of a shopping item. */
         fun setChecked(
             id: String,
             checked: Boolean,
@@ -96,6 +99,7 @@ class ShoppingViewModel
             }
         }
 
+        /** Requests removal of the selected manual shopping item. */
         fun delete(id: String) {
             runAction(ManualShoppingAction.Remove(id))
         }
@@ -124,6 +128,7 @@ class ShoppingViewModel
             }
         }
 
+        /** Requests regeneration of shopping items from the meal plan. */
         fun refreshGenerated() {
             if (mutableState.value.busy) return
             mutableState.update { it.copy(busy = true) }

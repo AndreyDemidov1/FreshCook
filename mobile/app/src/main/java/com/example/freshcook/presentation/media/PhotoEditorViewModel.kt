@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Image reference used by the photo editor before the surrounding form is saved. */
 internal data class PhotoDraft(
     val initialized: Boolean = false,
     val imageUri: String? = null,
@@ -18,6 +19,7 @@ internal data class PhotoDraft(
     val error: String? = null,
 )
 
+/** Manages photo editor UI state and delegates operations to domain use cases. */
 @HiltViewModel
 internal class PhotoEditorViewModel
     @Inject
@@ -31,10 +33,12 @@ internal class PhotoEditorViewModel
             )
         val state = _state.asStateFlow()
 
+        /** Initializes the draft with the existing image reference. */
         fun initialize(initialUri: String?) {
             if (!_state.value.initialized) updateImage(initialUri)
         }
 
+        /** Imports the selected image and updates the photo draft. */
         fun selectPhoto(
             source: String,
             onFinished: () -> Unit = {},
@@ -58,10 +62,12 @@ internal class PhotoEditorViewModel
             }
         }
 
+        /** Clears the photo editor error state. */
         fun clearError() {
             _state.value = _state.value.copy(error = null)
         }
 
+        /** Removes the current image from the photo draft. */
         fun remove() {
             if (!_state.value.busy) updateImage(null)
         }

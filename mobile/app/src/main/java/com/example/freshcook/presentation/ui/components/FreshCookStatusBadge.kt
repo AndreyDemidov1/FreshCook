@@ -28,8 +28,9 @@ import com.example.freshcook.presentation.ui.theme.LightSuccessContainer
 import com.example.freshcook.presentation.ui.theme.LightWarning
 import com.example.freshcook.presentation.ui.theme.LightWarningContainer
 
+/** Status values used for freshness. */
 enum class FreshnessStatus(
-    @StringRes val labelRes: Int,
+    @param:StringRes val labelRes: Int,
 ) {
     FRESH(R.string.svezhiy_produkt),
     EXPIRING(R.string.skoro_istechyot),
@@ -41,6 +42,7 @@ enum class FreshnessStatus(
 @Composable
 internal fun freshCookSuccessColor(): Color = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) DarkSuccess else LightSuccess
 
+/** Renders the status badge component using the supplied values and callbacks. */
 @Composable
 fun FreshCookStatusBadge(
     status: FreshnessStatus,

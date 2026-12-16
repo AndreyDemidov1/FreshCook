@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Manages personal recipes UI state and delegates operations to domain use cases. */
 @HiltViewModel
 class PersonalRecipesViewModel
     @Inject
@@ -35,6 +36,7 @@ class PersonalRecipesViewModel
             refresh()
         }
 
+        /** Reloads the personal recipe collection. */
         fun refresh() {
             viewModelScope.launch {
                 loading.value = true
@@ -59,6 +61,7 @@ class PersonalRecipesViewModel
             }
         }
 
+        /** Submits personal recipe input and reports the save result. */
         fun save(input: PersonalRecipeInput) {
             if (saving.value) return
             viewModelScope.launch {

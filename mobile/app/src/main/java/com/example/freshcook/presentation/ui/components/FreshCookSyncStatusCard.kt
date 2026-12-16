@@ -24,6 +24,7 @@ import com.example.freshcook.R
 /** Визуальный статус резервной копии. Компонент НЕ запускает синхронизацию. */
 enum class FreshCookSyncState { NOT_CONNECTED, SYNCING, COMPLETED, ERROR }
 
+/** Renders the sync status card component using the supplied values and callbacks. */
 @Composable
 fun FreshCookSyncStatusCard(
     state: FreshCookSyncState,

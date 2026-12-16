@@ -22,6 +22,7 @@ import java.net.SocketTimeoutException
 import javax.inject.Inject
 import javax.inject.Singleton
 
+/** Implements the domain authentication contract using Supabase and local session storage. */
 @Singleton
 class SupabaseAuthRepository
     @Inject
@@ -35,6 +36,7 @@ class SupabaseAuthRepository
         private val mutableUser = MutableStateFlow<AuthUser?>(null)
         override val currentUser: StateFlow<AuthUser?> = mutableUser
 
+        /** Attempts to restore the persisted authentication session. */
         override suspend fun restoreSession(): DomainResult<Unit> =
             mutex.withLock {
                 val session = withContext(Dispatchers.IO) { storage.read() }
@@ -50,6 +52,7 @@ class SupabaseAuthRepository
                 refreshStored(session)
             }
 
+        /** Attempts to renew the current authentication session. */
         override suspend fun refreshSession(): DomainResult<Unit> =
             mutex.withLock {
                 val session =
@@ -89,6 +92,7 @@ class SupabaseAuthRepository
                 }
             }
 
+        /** Authenticates using the supplied credentials. */
         override suspend fun signIn(
             email: String,
             password: String,
@@ -102,6 +106,7 @@ class SupabaseAuthRepository
                 }
             }
 
+        /** Creates an account using the supplied registration data. */
         override suspend fun register(
             name: String,
             email: String,
@@ -121,12 +126,14 @@ class SupabaseAuthRepository
                 }
             }
 
+        /** Requests a password recovery email for the supplied address. */
         override suspend fun requestPasswordReset(email: String): DomainResult<Unit> =
             call {
                 api.recover(RecoverDto(email))
                 Unit
             }
 
+        /** Updates the authenticated user display name. */
         override suspend fun updateDisplayName(name: String): DomainResult<AuthUser> =
             mutex.withLock {
                 val current =
@@ -149,6 +156,7 @@ class SupabaseAuthRepository
                 }
             }
 
+        /** Requests deletion of the authenticated account. */
         override suspend fun deleteAccount(): DomainResult<Unit> =
             mutex.withLock {
                 val session =
@@ -176,6 +184,7 @@ class SupabaseAuthRepository
                 }
             }
 
+        /** Signs out the authenticated user. */
         override suspend fun signOut(): DomainResult<Unit> =
             mutex.withLock {
                 // Даже если сервер недоступен, локальная сессия должна быть очищена.

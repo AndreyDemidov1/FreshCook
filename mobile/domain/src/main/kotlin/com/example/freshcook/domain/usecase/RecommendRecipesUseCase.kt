@@ -10,11 +10,13 @@ import com.example.freshcook.domain.repository.StockRepository
 import java.time.Clock
 import java.time.LocalDate
 
+/** Builds recipe recommendations using the available ingredients and stock information. */
 class RecommendRecipesUseCase(
     private val recipes: RecipeRepository,
     private val stock: StockRepository,
     private val clock: Clock = Clock.systemDefaultZone(),
 ) {
+    /** Builds recipe recommendations using the available ingredients and stock information. */
     suspend operator fun invoke(): DomainResult<RecipeRecommendations> {
         val candidates =
             when (val result = recipes.getRecommendationCandidates()) {

@@ -2,6 +2,7 @@ package com.example.freshcook.presentation.common
 
 import com.example.freshcook.domain.model.MeasurementUnit
 
+/** Returns the display label for the measurement unit. */
 fun MeasurementUnit.unitLabel(): String =
     when (this) {
         MeasurementUnit.GRAM -> "г"

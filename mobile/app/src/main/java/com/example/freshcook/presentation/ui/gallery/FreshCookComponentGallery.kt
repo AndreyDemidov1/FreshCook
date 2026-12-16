@@ -641,6 +641,7 @@ private data class GalleryIngredient(
     val unit: String,
 )
 
+/** Recipe step model used in the component gallery. */
 private data class GalleryRecipeStep(
     val id: Int,
     val description: String,

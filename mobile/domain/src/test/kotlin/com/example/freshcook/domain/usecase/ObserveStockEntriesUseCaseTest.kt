@@ -11,7 +11,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.math.BigDecimal
 
+/** Regression tests for observe stock entries use case. */
 class ObserveStockEntriesUseCaseTest {
+    /** Test case: reads stock from domain contract. */
     @Test fun readsStockFromDomainContract() =
         runBlocking {
             val repository = FakeStockRepository()

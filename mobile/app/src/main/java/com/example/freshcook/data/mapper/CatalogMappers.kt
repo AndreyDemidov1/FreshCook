@@ -25,6 +25,7 @@ fun ProductLookupDto.toDomain(localId: String): Product {
     )
 }
 
+/** Maps the receiver to the corresponding domain model. */
 fun RecipeSummaryDto.toDomain(): CatalogRecipeSummary {
     require(id.isNotBlank() && name.isNotBlank()) { "Recipe summary without id/name" }
     return CatalogRecipeSummary(id, name.trim(), imageUrl?.takeIf { it.startsWith("https://") })
@@ -83,6 +84,7 @@ fun RecipeIngredientDto.toDomain(): RecipeIngredient {
     )
 }
 
+/** Maps the receiver to the corresponding domain model. */
 fun RecipeDetailDto.toDomain(): Recipe {
     require(id.isNotBlank() && name.isNotBlank()) { "Recipe details without id/name" }
     return Recipe(

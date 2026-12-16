@@ -29,10 +29,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.math.BigDecimal
 
+/** Regression tests for room repository instrumented. */
 @RunWith(AndroidJUnit4::class)
 class RoomRepositoryInstrumentedTest {
     private lateinit var db: FreshCookDatabase
 
+    /** Initializes the room repository instrumented test fixture. */
     @Before fun init() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         db =
@@ -42,10 +44,12 @@ class RoomRepositoryInstrumentedTest {
                 .build()
     }
 
+    /** Releases resources created for the test. */
     @After fun close() {
         db.close()
     }
 
+    /** Test case: product stock and manual items remain available offline. */
     @Test fun productStockAndManualItemsRemainAvailableOffline() =
         runBlocking {
             val products = RoomProductRepository(db.products(), mockk<RemoteCatalogDataSource>())
@@ -72,6 +76,7 @@ class RoomRepositoryInstrumentedTest {
             assertEquals(1, shopping.getItems().size)
         }
 
+    /** Test case: replacing generated does not remove manual or overwrite its id. */
     @Test fun replacingGeneratedDoesNotRemoveManualOrOverwriteItsId() =
         runBlocking {
             val shopping = RoomShoppingRepository(db, db.shopping())
@@ -93,6 +98,7 @@ class RoomRepositoryInstrumentedTest {
             assertEquals(listOf(manual), shopping.getItems())
         }
 
+    /** Test case: atomic deduction does not partially update when second batch is insufficient. */
     @Test fun atomicDeductionDoesNotPartiallyUpdateWhenSecondBatchIsInsufficient() =
         runBlocking {
             val products = RoomProductRepository(db.products(), mockk<RemoteCatalogDataSource>())
@@ -122,6 +128,7 @@ class RoomRepositoryInstrumentedTest {
             assertEquals(BigDecimal("1"), stock.getBatch("b")?.quantity)
         }
 
+    /** Test case: meal plan upsert persists new portions and emits single selection. */
     @Test fun mealPlanUpsertPersistsNewPortionsAndEmitsSingleSelection() =
         runBlocking {
             val plan = RoomMealPlanRepository(db.mealPlan())
@@ -132,6 +139,7 @@ class RoomRepositoryInstrumentedTest {
             assertEquals(expected, plan.observeSelections().first())
         }
 
+    /** Test case: generated shopping check persists in room. */
     @Test fun generatedShoppingCheckPersistsInRoom() =
         runBlocking {
             val shopping = RoomShoppingRepository(db, db.shopping())

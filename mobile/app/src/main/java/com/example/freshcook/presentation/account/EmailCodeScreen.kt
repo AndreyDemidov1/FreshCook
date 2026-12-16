@@ -22,6 +22,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookOtpField
 import com.example.freshcook.presentation.ui.components.FreshCookPasswordField
 import com.example.freshcook.presentation.ui.components.FreshCookTextField
 
+/** Renders the email code screen from the supplied state and event callbacks. */
 @Composable
 fun EmailCodeScreen(
     state: EmailCodeState,

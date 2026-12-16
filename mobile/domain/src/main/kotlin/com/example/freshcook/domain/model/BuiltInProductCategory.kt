@@ -6,6 +6,7 @@ data class BuiltInProductCategory(
     val name: String,
 )
 
+/** Built-in product category definitions and lookup helpers. */
 object BuiltInProductCategories {
     val entries: List<BuiltInProductCategory> =
         listOf(
@@ -20,5 +21,6 @@ object BuiltInProductCategories {
             BuiltInProductCategory("local:other", "Другое"),
         )
 
+    /** Resolves the display name of a built-in product category. */
     fun nameOf(id: String?): String = entries.firstOrNull { it.id == id }?.name ?: "Без категории"
 }

@@ -6,6 +6,7 @@ import com.example.freshcook.domain.model.ShoppingSource
 import com.example.freshcook.presentation.common.unitLabel
 import java.math.BigDecimal
 
+/** Formats the shopping item quantity and unit for display. */
 internal fun formatShoppingQuantity(item: ShoppingItem): String {
     val displayUnit =
         if (item.source == ShoppingSource.GENERATED && item.quantity >= BigDecimal(1000)) {

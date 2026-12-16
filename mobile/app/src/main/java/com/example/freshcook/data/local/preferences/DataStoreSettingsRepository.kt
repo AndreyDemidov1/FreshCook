@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.map
 import java.io.IOException
 import javax.inject.Inject
 
+/** DataStore-backed implementation of the settings repository contract. */
 class DataStoreSettingsRepository
     @Inject
     constructor(
@@ -26,6 +27,7 @@ class DataStoreSettingsRepository
         private val themeKey = stringPreferencesKey("theme_mode")
         private val notificationsKey = booleanPreferencesKey("expiry_notifications_enabled")
 
+        /** Observes changes to stored user preferences. */
         override fun observeSettings(): Flow<UserSettings> =
             store.data
                 .catch { error ->
@@ -40,11 +42,13 @@ class DataStoreSettingsRepository
                     )
                 }
 
+        /** Persists the selected theme mode. */
         override suspend fun setThemeMode(mode: AppThemeMode): DomainResult<Unit> =
             storeWrite {
                 store.edit { it[themeKey] = mode.name }
             }
 
+        /** Persists whether expiry notifications are enabled. */
         override suspend fun setExpiryNotificationsEnabled(enabled: Boolean): DomainResult<Unit> =
             storeWrite {
                 store.edit { it[notificationsKey] = enabled }

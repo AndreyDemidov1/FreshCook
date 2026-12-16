@@ -31,6 +31,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookTab
 import com.example.freshcook.presentation.ui.components.FreshCookTextField
 import com.example.freshcook.presentation.ui.components.FreshCookUnitSelector
 
+/** Renders the add product screen from the supplied state and event callbacks. */
 @Composable
 fun AddProductScreen(
     darkTheme: Boolean,

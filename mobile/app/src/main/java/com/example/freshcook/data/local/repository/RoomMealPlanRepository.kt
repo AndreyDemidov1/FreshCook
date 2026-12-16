@@ -11,15 +11,19 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
+/** Room-backed implementation of the meal plan repository contract. */
 class RoomMealPlanRepository
     @Inject
     constructor(
         private val dao: MealPlanDao,
     ) : MealPlanRepository {
+        /** Observes changes to the meal plan selections. */
         override fun observeSelections(): Flow<List<MealPlanSelection>> = dao.observe().map { list -> list.map { it.toDomain() } }
 
+        /** Reads the current meal plan selections. */
         override suspend fun getSelections(): List<MealPlanSelection> = dao.getAll().map { it.toDomain() }
 
+        /** Persists a recipe selection in the meal plan. */
         override suspend fun saveSelection(selection: MealPlanSelection): DomainResult<Unit> =
             writeSafely {
                 if (selection.recipeId.isBlank() || selection.portions !in 1..99) {
@@ -29,6 +33,7 @@ class RoomMealPlanRepository
                 DomainResult.Success(Unit)
             }
 
+        /** Updates the portion count for the selected recipe. */
         override suspend fun setPortions(
             recipeId: String,
             portions: Int,
@@ -42,6 +47,7 @@ class RoomMealPlanRepository
                 }
             }
 
+        /** Removes a recipe selection from the meal plan. */
         override suspend fun removeSelection(recipeId: String): DomainResult<Unit> =
             writeSafely {
                 if (dao.delete(recipeId) == 0) {

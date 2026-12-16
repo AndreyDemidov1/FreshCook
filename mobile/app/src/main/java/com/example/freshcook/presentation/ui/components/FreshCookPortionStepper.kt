@@ -23,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 
+/** Renders the portion stepper component using the supplied values and callbacks. */
 @Composable
 fun FreshCookPortionStepper(
     portions: Int,

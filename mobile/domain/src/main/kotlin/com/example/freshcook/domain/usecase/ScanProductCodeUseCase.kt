@@ -9,6 +9,7 @@ import com.example.freshcook.domain.scanner.ScanResult
 class ScanProductCodeUseCase(
     private val scanner: CodeScanner,
 ) {
+    /** Converts scanner outcomes into domain results, including cancellation and permission denial. */
     suspend operator fun invoke(): DomainResult<String> =
         when (val result = scanner.scan()) {
             is ScanResult.Detected -> {

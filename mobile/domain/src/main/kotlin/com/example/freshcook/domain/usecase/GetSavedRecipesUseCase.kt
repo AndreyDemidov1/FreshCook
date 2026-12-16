@@ -8,5 +8,6 @@ import com.example.freshcook.domain.repository.RecipeRepository
 class GetSavedRecipesUseCase(
     private val repository: RecipeRepository,
 ) {
+    /** Loads recipes available from the saved recipe collection. */
     suspend operator fun invoke(): DomainResult<List<Recipe>> = repository.getRecommendationCandidates()
 }

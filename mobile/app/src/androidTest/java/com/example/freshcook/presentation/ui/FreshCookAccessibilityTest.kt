@@ -21,10 +21,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+/** Regression tests for fresh cook accessibility. */
 class FreshCookAccessibilityTest {
     @get:Rule
     val composeRule = createComposeRule()
 
+    /** Test case: navigation exposes selected tab and accessible actions. */
     @Test
     fun navigationExposesSelectedTabAndAccessibleActions() {
         var clicked: FreshCookTab? = null
@@ -40,6 +42,7 @@ class FreshCookAccessibilityTest {
         composeRule.runOnIdle { assertEquals(FreshCookTab.RECIPES, clicked) }
     }
 
+    /** Test case: password visibility action has accessible label. */
     @Test
     fun passwordVisibilityActionHasAccessibleLabel() {
         composeRule.setContent {
@@ -52,6 +55,7 @@ class FreshCookAccessibilityTest {
         composeRule.onNodeWithContentDescription("Скрыть пароль").assertIsDisplayed()
     }
 
+    /** Test case: compact header preserves visual sizes and accessible actions. */
     @Test
     fun compactHeaderPreservesVisualSizesAndAccessibleActions() {
         var backClicked = false

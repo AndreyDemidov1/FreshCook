@@ -7,6 +7,7 @@ import com.example.freshcook.domain.repository.StockRepository
 import java.time.Clock
 import java.time.LocalDate
 
+/** Result containing batches classified by their expiry dates. */
 data class ExpiringBatches(
     val expiring: List<StockBatch>,
     val expired: List<StockBatch>,
@@ -19,6 +20,7 @@ class GetExpiringProductsUseCase(
     private val repository: StockRepository,
     private val clock: Clock = Clock.systemDefaultZone(),
 ) {
+    /** Classifies stock batches by expiry date using the configured warning interval. */
     suspend operator fun invoke(warningDays: Long = 3): DomainResult<ExpiringBatches> {
         if (warningDays < 0) return DomainResult.Failure(DomainError.InvalidInput("warningDays", "Число дней не может быть отрицательным"))
         val today = LocalDate.now(clock)

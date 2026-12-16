@@ -20,6 +20,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 
+/** Renders the text field component using the supplied values and callbacks. */
 @Composable
 fun FreshCookTextField(
     value: String,

@@ -5,6 +5,7 @@ import java.math.BigDecimal
 /** Конвертация допустима только внутри одной размерности. */
 enum class UnitFamily { MASS, VOLUME, COUNT, UNRESOLVED }
 
+/** Measurement unit with its dimension family and conversion factor to the base unit. */
 enum class MeasurementUnit(
     val family: UnitFamily,
     val toBaseFactor: BigDecimal,
@@ -21,9 +22,12 @@ enum class MeasurementUnit(
     UNKNOWN(UnitFamily.UNRESOLVED, BigDecimal.ONE),
     ;
 
+    /** Multiplies the amount by the conversion factor to its base unit. */
     fun toBase(amount: BigDecimal): BigDecimal = amount.multiply(toBaseFactor)
 
+    /** Companion-level constants or factory operations for MeasurementUnit. */
     companion object {
+        /** Returns the base unit for a supported dimension family, or null if unresolved. */
         fun baseOf(family: UnitFamily): MeasurementUnit? =
             when (family) {
                 UnitFamily.MASS -> GRAM

@@ -8,12 +8,14 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 
+/** Resolved content width and compact-dimension flags for a Compose window. */
 internal data class FreshCookWindowLayout(
     val contentWidth: Dp,
     val compactHeight: Boolean,
     val compactWidth: Boolean,
 )
 
+/** Calculates the content width and compact-height or compact-width flags from the window size. */
 @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 internal fun freshCookWindowLayout(
     width: Dp,

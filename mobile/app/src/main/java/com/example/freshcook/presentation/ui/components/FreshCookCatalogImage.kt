@@ -35,6 +35,7 @@ import com.example.freshcook.R
 
 /** Показывает всё фото, ограничивая увеличение маленьких оригиналов. */
 object FreshCookDetailImageScale : ContentScale {
+    /** Computes the image scaling factor for the supplied source and destination sizes. */
     override fun computeScaleFactor(
         srcSize: Size,
         dstSize: Size,
@@ -44,6 +45,7 @@ object FreshCookDetailImageScale : ContentScale {
     }
 }
 
+/** Renders the catalog image component using the supplied values and callbacks. */
 @Composable
 fun FreshCookCatalogImage(
     imageUrl: String?,

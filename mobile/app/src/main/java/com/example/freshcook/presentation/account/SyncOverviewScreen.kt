@@ -10,6 +10,7 @@ import com.example.freshcook.presentation.common.russianPlural
 import com.example.freshcook.presentation.ui.components.FreshCookSyncState
 import com.example.freshcook.presentation.ui.components.FreshCookSyncStatusCard
 
+/** Renders the sync overview screen from the supplied state and event callbacks. */
 @Composable
 fun SyncOverviewScreen(
     stockCount: Int,

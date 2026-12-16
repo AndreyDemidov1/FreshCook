@@ -18,8 +18,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Regression tests for photo editor view model. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PhotoEditorViewModelTest {
+    /** Test case: import completes without screen collector. */
     @Test
     fun importCompletesWithoutScreenCollector() =
         runTest {
@@ -48,6 +50,7 @@ class PhotoEditorViewModelTest {
             }
         }
 
+    /** Test case: failed import keeps existing image. */
     @Test
     fun failedImportKeepsExistingImage() =
         runTest {
@@ -65,6 +68,7 @@ class PhotoEditorViewModelTest {
             }
         }
 
+    /** Test case: removed image is not restored from initial value. */
     @Test
     fun removedImageIsNotRestoredFromInitialValue() {
         val savedState = SavedStateHandle()

@@ -24,10 +24,12 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.math.BigDecimal
 
+/** Regression tests for room stock observation instrumented. */
 @RunWith(AndroidJUnit4::class)
 class RoomStockObservationInstrumentedTest {
     private lateinit var db: FreshCookDatabase
 
+    /** Initializes the room stock observation instrumented test fixture. */
     @Before fun init() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         db =
@@ -37,10 +39,12 @@ class RoomStockObservationInstrumentedTest {
                 .build()
     }
 
+    /** Releases resources created for the test. */
     @After fun close() {
         db.close()
     }
 
+    /** Test case: observes product name updates without changing stock batch. */
     @Test fun observesProductNameUpdatesWithoutChangingStockBatch() =
         runBlocking {
             val products = RoomProductRepository(db.products(), mockk<RemoteCatalogDataSource>())

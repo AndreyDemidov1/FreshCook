@@ -34,6 +34,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookTextField
 import com.example.freshcook.presentation.ui.components.FreshCookUnitSelector
 import java.time.format.DateTimeFormatter
 
+/** Renders the edit product screen from the supplied state and event callbacks. */
 @Composable
 fun EditProductScreen(
     entry: StockEntry,

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.example.freshcook.R
 import com.example.freshcook.presentation.common.russianPlural
 
+/** Renders the recipe card component using the supplied values and callbacks. */
 @Composable
 fun FreshCookRecipeCard(
     name: String,

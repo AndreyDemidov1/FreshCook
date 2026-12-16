@@ -13,8 +13,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
+/** Regression tests for local photo store instrumented. */
 @RunWith(AndroidJUnit4::class)
 class LocalPhotoStoreInstrumentedTest {
+    /** Test case: copies photo into private storage and applies exif rotation. */
     @Test fun copiesPhotoIntoPrivateStorageAndAppliesExifRotation() =
         runBlocking {
             val context = InstrumentationRegistry.getInstrumentation().targetContext

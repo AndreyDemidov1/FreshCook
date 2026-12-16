@@ -8,5 +8,6 @@ import kotlinx.coroutines.flow.Flow
 class ObserveShoppingItemsUseCase(
     private val repository: ShoppingRepository,
 ) {
+    /** Observes shopping items as the repository emits updates. */
     operator fun invoke(): Flow<List<ShoppingItem>> = repository.observeItems()
 }

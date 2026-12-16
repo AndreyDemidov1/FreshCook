@@ -5,7 +5,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Regression tests for shopping validation. */
 class ShoppingValidationTest {
+    /** Test case: empty product is reported. */
     @Test
     fun emptyProductIsReported() {
         val result = validateManualShoppingInput("   ", "1")
@@ -13,6 +15,7 @@ class ShoppingValidationTest {
         assertEquals("Укажи название продукта", result.nameError)
     }
 
+    /** Test case: letters instead of number are reported. */
     @Test
     fun lettersInsteadOfNumberAreReported() {
         val result = validateManualShoppingInput("Помидоры", "1fbfth")
@@ -20,6 +23,7 @@ class ShoppingValidationTest {
         assertEquals("Введи число, например 2 или 1,5", result.amountError)
     }
 
+    /** Test case: empty or non positive amount is reported. */
     @Test
     fun emptyOrNonPositiveAmountIsReported() {
         assertEquals("Укажи количество", validateManualShoppingInput("Хлеб", " ").amountError)
@@ -27,6 +31,7 @@ class ShoppingValidationTest {
         assertEquals("Количество должно быть больше нуля", validateManualShoppingInput("Хлеб", "-2").amountError)
     }
 
+    /** Test case: valid decimal with comma or dot is accepted. */
     @Test
     fun validDecimalWithCommaOrDotIsAccepted() {
         assertTrue(validateManualShoppingInput("Яблоки", "1,5").isValid)

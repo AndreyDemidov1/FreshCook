@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
+/** Manages calendar UI state and delegates operations to domain use cases. */
 @HiltViewModel
 class CalendarViewModel
     @Inject

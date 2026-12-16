@@ -5,7 +5,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Regression tests for built in product categories. */
 class BuiltInProductCategoriesTest {
+    /** Test case: built in categories use stable local ids and display names. */
     @Test
     fun builtInCategoriesUseStableLocalIdsAndDisplayNames() {
         val ids = BuiltInProductCategories.entries.map { it.id }

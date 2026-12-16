@@ -10,12 +10,16 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
+/** Regression tests for profile avatar use cases. */
 class ProfileAvatarUseCasesTest {
+    /** Test double for avatars operations. */
     private class FakeAvatars : ProfileAvatarRepository {
         private val values = mutableMapOf<String, MutableStateFlow<String?>>()
 
+        /** Implements observe for the test double without production services. */
         override fun observe(userId: String) = values.getOrPut(userId) { MutableStateFlow(null) }
 
+        /** Implements save for the test double without production services. */
         override suspend fun save(
             userId: String,
             imageUri: String?,
@@ -25,6 +29,7 @@ class ProfileAvatarUseCasesTest {
         }
     }
 
+    /** Test case: saves replaces and removes avatar without changing other account. */
     @Test
     fun savesReplacesAndRemovesAvatarWithoutChangingOtherAccount() =
         runBlocking {
@@ -41,6 +46,7 @@ class ProfileAvatarUseCasesTest {
             assertEquals("photo-b", observe("b").first())
         }
 
+    /** Test case: rejects missing account or blank image. */
     @Test
     fun rejectsMissingAccountOrBlankImage() =
         runBlocking {

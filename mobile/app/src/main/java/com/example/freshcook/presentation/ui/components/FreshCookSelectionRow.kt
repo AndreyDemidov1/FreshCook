@@ -33,7 +33,8 @@ fun FreshCookSelectionRow(
     enabled: Boolean = true,
 ) {
     val texts = LocalResources.current
-    val selectionDescription = if (checked) texts.getString(R.string.selected) else texts.getString(R.string.not_selected)
+    val selectionDescription =
+        if (checked) texts.getString(R.string.freshcook_selected) else texts.getString(R.string.freshcook_not_selected)
     Surface(
         onClick = { onCheckedChange(!checked) },
         enabled = enabled,

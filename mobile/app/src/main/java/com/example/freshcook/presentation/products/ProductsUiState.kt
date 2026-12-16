@@ -6,22 +6,28 @@ import com.example.freshcook.presentation.ui.components.FreshnessStatus
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
+/** State model used to render products. */
 sealed interface ProductsUiState {
+    /** Represents an in-progress request or initial load. */
     data object Loading : ProductsUiState
 
+    /** Represents an empty collection. */
     data object Empty : ProductsUiState
 
+    /** Represents successfully loaded content. */
     data class Content(
         val products: List<StockProductUi>,
         val uniqueProductCount: Int,
         val attentionProductCount: Int,
     ) : ProductsUiState
 
+    /** Represents a failure that can be presented to the user. */
     data class Error(
         val message: String,
     ) : ProductsUiState
 }
 
+/** Presentation model combining pantry product information with stock display details. */
 data class StockProductUi(
     val batchId: String,
     val productId: String,

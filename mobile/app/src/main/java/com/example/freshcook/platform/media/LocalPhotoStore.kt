@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.net.Uri
+import androidx.core.net.toUri
 import androidx.exifinterface.media.ExifInterface
 import com.example.freshcook.domain.repository.PhotoStore
 import kotlinx.coroutines.Dispatchers
@@ -16,8 +17,10 @@ import java.util.UUID
 class LocalPhotoStore(
     private val context: Context,
 ) : PhotoStore {
-    override suspend fun importPhoto(source: String): String = importPhoto(Uri.parse(source))
+    /** Imports the source image into application-owned storage and returns its reference. */
+    override suspend fun importPhoto(source: String): String = importPhoto(source.toUri())
 
+    /** Imports the source image into application-owned storage and returns its reference. */
     suspend fun importPhoto(uri: Uri): String =
         withContext(Dispatchers.IO) {
             val resolver = context.contentResolver
@@ -87,6 +90,7 @@ class LocalPhotoStore(
             }
         }
 
+    /** Companion-level constants or factory operations for LocalPhotoStore. */
     companion object {
         private const val MAX_EDGE = 1600
     }

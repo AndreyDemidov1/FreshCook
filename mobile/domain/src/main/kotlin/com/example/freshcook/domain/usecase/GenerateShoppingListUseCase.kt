@@ -10,6 +10,7 @@ class GenerateShoppingListUseCase(
     private val calculator: CalculateMissingIngredientsUseCase,
     private val shopping: ShoppingRepository,
 ) {
+    /** Calculates missing ingredients and replaces the generated part of the shopping list. */
     suspend operator fun invoke(): DomainResult<List<ShoppingItem>> {
         val calculation =
             when (val result = calculator()) {

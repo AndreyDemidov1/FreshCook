@@ -18,12 +18,14 @@ import org.junit.Test
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
+/** Regression tests for supabase session restore. */
 class SupabaseSessionRestoreTest {
     private lateinit var server: MockWebServer
     private lateinit var repository: SupabaseAuthRepository
     private lateinit var store: FakeStore
     private val token = InMemoryAccessTokenProvider()
 
+    /** Initializes the supabase session restore test fixture. */
     @Before fun init() {
         server = MockWebServer()
         server.start()
@@ -45,10 +47,12 @@ class SupabaseSessionRestoreTest {
         repository = SupabaseAuthRepository(api, store, token, json)
     }
 
+    /** Releases resources created for the test. */
     @After fun close() {
         server.close()
     }
 
+    /** Test case: expired session persists rotated tokens. */
     @Test fun expiredSessionPersistsRotatedTokens() {
         runBlocking {
             enqueue(200, """{"access_token":"new-jwt","refresh_token":"new-refresh","expires_in":3600}""")
@@ -61,6 +65,7 @@ class SupabaseSessionRestoreTest {
         }
     }
 
+    /** Test case: temporary failure preserves session and allows retry. */
     @Test fun temporaryFailurePreservesSessionAndAllowsRetry() {
         runBlocking {
             enqueue(503, "{}")
@@ -74,6 +79,7 @@ class SupabaseSessionRestoreTest {
         }
     }
 
+    /** Test case: server error does not revoke session even with misleading error code. */
     @Test fun serverErrorDoesNotRevokeSessionEvenWithMisleadingErrorCode() {
         runBlocking {
             enqueue(503, """{"code":"session_not_found"}""")
@@ -83,6 +89,7 @@ class SupabaseSessionRestoreTest {
         }
     }
 
+    /** Test case: login server failure can be retried. */
     @Test fun loginServerFailureCanBeRetried() {
         runBlocking {
             enqueue(502, "Bad Gateway")
@@ -96,6 +103,7 @@ class SupabaseSessionRestoreTest {
         }
     }
 
+    /** Test case: unconfirmed email requires confirmation without replacing session. */
     @Test fun unconfirmedEmailRequiresConfirmationWithoutReplacingSession() {
         runBlocking {
             enqueue(400, """{"error_code":"email_not_confirmed"}""")
@@ -105,6 +113,7 @@ class SupabaseSessionRestoreTest {
         }
     }
 
+    /** Test case: invalid credentials do not require email confirmation. */
     @Test fun invalidCredentialsDoNotRequireEmailConfirmation() {
         runBlocking {
             enqueue(400, """{"error_code":"invalid_credentials"}""")
@@ -113,6 +122,7 @@ class SupabaseSessionRestoreTest {
         }
     }
 
+    /** Test case: server failure does not require email confirmation. */
     @Test fun serverFailureDoesNotRequireEmailConfirmation() {
         runBlocking {
             enqueue(503, """{"error_code":"email_not_confirmed"}""")
@@ -121,6 +131,7 @@ class SupabaseSessionRestoreTest {
         }
     }
 
+    /** Test case: revoked session requires new login. */
     @Test fun revokedSessionRequiresNewLogin() {
         runBlocking {
             enqueue(400, """{"code":"refresh_token_not_found","message":"Invalid Refresh Token"}""")
@@ -131,6 +142,7 @@ class SupabaseSessionRestoreTest {
         }
     }
 
+    /** Test case: logout only revokes current session. */
     @Test fun logoutOnlyRevokesCurrentSession() {
         runBlocking {
             store.session = store.session?.copy(expiresAt = System.currentTimeMillis() / 1000 + 3600)
@@ -155,15 +167,19 @@ class SupabaseSessionRestoreTest {
         )
     }
 
+    /** Test double for store operations. */
     private class FakeStore(
         var session: StoredSession?,
     ) : SessionStore {
+        /** Reads the stored session, if available. */
         override fun read(): StoredSession? = session
 
+        /** Persists session information. */
         override fun write(session: StoredSession) {
             this.session = session
         }
 
+        /** Removes stored session information. */
         override fun clear() {
             session = null
         }

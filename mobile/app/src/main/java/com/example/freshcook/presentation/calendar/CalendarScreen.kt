@@ -43,6 +43,7 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+/** Renders the calendar screen from the supplied state and event callbacks. */
 @Composable
 fun CalendarScreen(
     entries: List<StockEntry>,

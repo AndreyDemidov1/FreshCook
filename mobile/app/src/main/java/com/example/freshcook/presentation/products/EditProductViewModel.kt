@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/** Manages edit product UI state and delegates operations to domain use cases. */
 @HiltViewModel
 class EditProductViewModel
     @Inject
@@ -43,6 +44,7 @@ class EditProductViewModel
         private val savedFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
         val saved = savedFlow.asSharedFlow()
 
+        /** Submits edited product and stock information through the domain scenario. */
         fun save(
             name: String,
             quantity: String,

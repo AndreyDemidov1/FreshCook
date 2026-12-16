@@ -9,6 +9,7 @@ class UpdateRecipePortionsUseCase(
     private val plan: MealPlanRepository,
     private val shoppingList: GenerateShoppingListUseCase,
 ) {
+    /** Updates the number of portions for a selected recipe in the meal plan. */
     suspend operator fun invoke(
         recipeId: String,
         portions: Int,

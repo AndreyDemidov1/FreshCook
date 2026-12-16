@@ -37,6 +37,7 @@ import com.example.freshcook.presentation.ui.components.FreshCookTab
 import com.example.freshcook.presentation.ui.components.FreshCookTextField
 import com.example.freshcook.presentation.ui.components.FreshCookTopAppBar
 
+/** Renders the recipes screen from the supplied state and event callbacks. */
 @Composable
 fun RecipesScreen(
     state: RecipesUiState,
@@ -237,6 +238,7 @@ fun RecipesScreen(
     }
 }
 
+/** Status values used for recipes. */
 private enum class RecipesStatus {
     EMPTY,
     LOADING_SAVED,

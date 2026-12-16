@@ -4,6 +4,7 @@ import com.example.freshcook.domain.common.DomainResult
 import com.example.freshcook.domain.model.AuthUser
 import kotlinx.coroutines.flow.StateFlow
 
+/** Domain contract for user authentication, session lifecycle and account operations. */
 interface AuthRepository {
     val currentUser: StateFlow<AuthUser?>
 
@@ -13,6 +14,7 @@ interface AuthRepository {
     /** Принудительно обновляет JWT после отказа сервера, даже если локальный срок не истёк. */
     suspend fun refreshSession(): DomainResult<Unit>
 
+    /** Authenticates using the supplied credentials. */
     suspend fun signIn(
         email: String,
         password: String,
@@ -25,11 +27,15 @@ interface AuthRepository {
         password: String,
     ): DomainResult<AuthUser?>
 
+    /** Requests a password recovery email for the supplied address. */
     suspend fun requestPasswordReset(email: String): DomainResult<Unit>
 
+    /** Updates the authenticated user display name. */
     suspend fun updateDisplayName(name: String): DomainResult<AuthUser>
 
+    /** Signs out the authenticated user. */
     suspend fun signOut(): DomainResult<Unit>
 
+    /** Requests deletion of the authenticated account. */
     suspend fun deleteAccount(): DomainResult<Unit>
 }
