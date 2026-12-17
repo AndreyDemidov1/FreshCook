@@ -43,51 +43,61 @@ sealed interface ProductDetailsUiState {
 
 /** Manages product details UI state and delegates operations to domain use cases. */
 @HiltViewModel
-class ProductDetailsViewModel
+class ProductDetailsViewModel internal constructor(
+    route: ProductDetailsRoute,
+    observeEntries: ObserveStockEntriesUseCase,
+    private val deleteStock: DeleteProductStockUseCase,
+) : ViewModel() {
+    /** Resolves the typed navigation arguments in the Android entry point. */
     @Inject
     constructor(
         savedStateHandle: SavedStateHandle,
         observeEntries: ObserveStockEntriesUseCase,
-        private val deleteStock: DeleteProductStockUseCase,
-    ) : ViewModel() {
-        private val batchId = savedStateHandle.toRoute<ProductDetailsRoute>().batchId
+        deleteStock: DeleteProductStockUseCase,
+    ) : this(
+        savedStateHandle.toRoute<ProductDetailsRoute>(),
+        observeEntries,
+        deleteStock,
+    )
 
-        val uiState: StateFlow<ProductDetailsUiState> =
-            observeEntries()
-                .map { entries ->
-                    val entry = entries.firstOrNull { it.batch.id == batchId }
-                    val next: ProductDetailsUiState =
-                        entry?.let { ProductDetailsUiState.Content(it) } ?: ProductDetailsUiState.NotFound
-                    next
-                }.onStart { emit(ProductDetailsUiState.Loading) }
-                .catch { error ->
-                    if (error is CancellationException) throw error
-                    emit(ProductDetailsUiState.Error)
-                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProductDetailsUiState.Loading)
+    private val batchId = route.batchId
 
-        val deleting = MutableStateFlow(false)
-        private val deletedFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-        val deleted = deletedFlow.asSharedFlow()
-        private val messagesFlow = MutableSharedFlow<String>(extraBufferCapacity = 1)
-        val messages = messagesFlow.asSharedFlow()
+    val uiState: StateFlow<ProductDetailsUiState> =
+        observeEntries()
+            .map { entries ->
+                val entry = entries.firstOrNull { it.batch.id == batchId }
+                val next: ProductDetailsUiState =
+                    entry?.let { ProductDetailsUiState.Content(it) } ?: ProductDetailsUiState.NotFound
+                next
+            }.onStart { emit(ProductDetailsUiState.Loading) }
+            .catch { error ->
+                if (error is CancellationException) throw error
+                emit(ProductDetailsUiState.Error)
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProductDetailsUiState.Loading)
 
-        /** Requests deletion of the displayed product stock batch. */
-        fun delete() {
-            if (deleting.value) return
-            viewModelScope.launch {
-                deleting.value = true
-                try {
-                    when (val result = deleteStock(batchId)) {
-                        is DomainResult.Success -> deletedFlow.emit(Unit)
-                        is DomainResult.Failure -> messagesFlow.emit(result.error.userMessage())
-                    }
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    messagesFlow.emit("Не удалось удалить продукт")
-                } finally {
-                    deleting.value = false
+    val deleting = MutableStateFlow(false)
+    private val deletedFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val deleted = deletedFlow.asSharedFlow()
+    private val messagesFlow = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val messages = messagesFlow.asSharedFlow()
+
+    /** Requests deletion of the displayed product stock batch. */
+    fun delete() {
+        if (deleting.value) return
+        viewModelScope.launch {
+            deleting.value = true
+            try {
+                when (val result = deleteStock(batchId)) {
+                    is DomainResult.Success -> deletedFlow.emit(Unit)
+                    is DomainResult.Failure -> messagesFlow.emit(result.error.userMessage())
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                messagesFlow.emit("Не удалось удалить продукт")
+            } finally {
+                deleting.value = false
             }
         }
     }
+}

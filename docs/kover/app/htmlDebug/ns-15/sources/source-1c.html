@@ -1,0 +1,291 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > ProductsUiStateKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.products</a>
+</div>
+
+<h1>Coverage Summary for Class: ProductsUiStateKt (com.example.freshcook.presentation.products)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">ProductsUiStateKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66,7%
+  </span>
+  <span class="absValue">
+    (24/36)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    80,9%
+  </span>
+  <span class="absValue">
+    (38/47)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    91,4%
+  </span>
+  <span class="absValue">
+    (212/232)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">ProductsUiStateKt$stockToUiState$$inlined$compareBy$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">ProductsUiStateKt$stockToUiState$$inlined$thenBy$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">ProductsUiStateKt$stockToUiState$$inlined$thenBy$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">ProductsUiStateKt$WhenMappings</td>
+    <td class="coverageStat"/>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    40%
+  </span>
+  <span class="absValue">
+    (2/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66,7%
+  </span>
+  <span class="absValue">
+    (24/36)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    80,9%
+  </span>
+  <span class="absValue">
+    (38/47)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    91,4%
+  </span>
+  <span class="absValue">
+    (212/232)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.products
+&nbsp;
+&nbsp;import com.example.freshcook.domain.model.MeasurementUnit
+&nbsp;import com.example.freshcook.domain.model.StockEntry
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshnessStatus
+&nbsp;import java.time.LocalDate
+&nbsp;import java.time.format.DateTimeFormatter
+&nbsp;
+&nbsp;/** State model used to render products. */
+&nbsp;sealed interface ProductsUiState {
+&nbsp;    /** Represents an in-progress request or initial load. */
+&nbsp;    data object Loading : ProductsUiState
+&nbsp;
+&nbsp;    /** Represents an empty collection. */
+&nbsp;    data object Empty : ProductsUiState
+&nbsp;
+&nbsp;    /** Represents successfully loaded content. */
+&nbsp;    data class Content(
+&nbsp;        val products: List&lt;StockProductUi&gt;,
+&nbsp;        val uniqueProductCount: Int,
+&nbsp;        val attentionProductCount: Int,
+&nbsp;    ) : ProductsUiState
+&nbsp;
+&nbsp;    /** Represents a failure that can be presented to the user. */
+&nbsp;    data class Error(
+&nbsp;        val message: String,
+&nbsp;    ) : ProductsUiState
+&nbsp;}
+&nbsp;
+&nbsp;/** Presentation model combining pantry product information with stock display details. */
+&nbsp;data class StockProductUi(
+&nbsp;    val batchId: String,
+&nbsp;    val productId: String,
+&nbsp;    val name: String,
+&nbsp;    val quantityText: String,
+&nbsp;    val expiryText: String,
+&nbsp;    val imageUrl: String?,
+&nbsp;    val status: FreshnessStatus,
+&nbsp;    val categoryId: String? = null,
+&nbsp;)
+&nbsp;
+&nbsp;/** Форматирование UI: нулевые остатки скрыты, просроченные не считаются пригодными. */
+&nbsp;internal fun stockToUiState(
+&nbsp;    entries: List&lt;StockEntry&gt;,
+&nbsp;    today: LocalDate,
+&nbsp;): ProductsUiState {
+<b class="fc">&nbsp;    val visible = entries.filter { it.batch.quantity.signum() &gt; 0 }</b>
+<b class="fc">&nbsp;    if (visible.isEmpty()) return ProductsUiState.Empty</b>
+<b class="fc">&nbsp;    val dateFormatter = DateTimeFormatter.ofPattern(&quot;dd.MM.yyyy&quot;)</b>
+<b class="fc">&nbsp;    val products =</b>
+<b class="fc">&nbsp;        visible</b>
+<b class="fc">&nbsp;            .sortedWith(</b>
+<b class="pc">&nbsp;                compareBy&lt;StockEntry&gt; { it.batch.expiryDate == null }</b>
+<b class="fc">&nbsp;                    .thenBy { it.batch.expiryDate }</b>
+<b class="fc">&nbsp;                    .thenBy { it.product.name },</b>
+<b class="fc">&nbsp;            ).map { entry -&gt;</b>
+<b class="fc">&nbsp;                val expiry = entry.batch.expiryDate</b>
+<b class="fc">&nbsp;                val status =</b>
+<b class="fc">&nbsp;                    when {</b>
+<b class="fc">&nbsp;                        expiry == null -&gt; FreshnessStatus.UNKNOWN</b>
+<b class="fc">&nbsp;                        expiry.isBefore(today) -&gt; FreshnessStatus.EXPIRED</b>
+<b class="fc">&nbsp;                        !expiry.isAfter(today.plusDays(3)) -&gt; FreshnessStatus.EXPIRING</b>
+<b class="fc">&nbsp;                        else -&gt; FreshnessStatus.FRESH</b>
+&nbsp;                    }
+<b class="fc">&nbsp;                StockProductUi(</b>
+<b class="fc">&nbsp;                    batchId = entry.batch.id,</b>
+<b class="fc">&nbsp;                    productId = entry.product.id,</b>
+<b class="fc">&nbsp;                    name = entry.product.name,</b>
+<b class="fc">&nbsp;                    quantityText = &quot;${entry.batch.quantity.stripTrailingZeros().toPlainString()} ${entry.batch.unit.displayName()}&quot;,</b>
+<b class="pc">&nbsp;                    expiryText = expiry?.format(dateFormatter)?.let { &quot;до $it&quot; }.orEmpty(),</b>
+<b class="pc">&nbsp;                    imageUrl = entry.product.customImageUri ?: entry.product.imageUrl,</b>
+<b class="fc">&nbsp;                    status = status,</b>
+<b class="fc">&nbsp;                    categoryId = entry.product.categoryId,</b>
+<b class="fc">&nbsp;                )</b>
+&nbsp;            }
+<b class="fc">&nbsp;    val attentionIds =</b>
+<b class="fc">&nbsp;        products</b>
+<b class="fc">&nbsp;            .filter { it.status == FreshnessStatus.EXPIRING || it.status == FreshnessStatus.EXPIRED }</b>
+<b class="fc">&nbsp;            .map { it.productId }</b>
+<b class="fc">&nbsp;            .toSet()</b>
+<b class="fc">&nbsp;    return ProductsUiState.Content(</b>
+<b class="fc">&nbsp;        products = products,</b>
+<b class="fc">&nbsp;        uniqueProductCount = products.map { it.productId }.toSet().size,</b>
+<b class="fc">&nbsp;        attentionProductCount = attentionIds.size,</b>
+&nbsp;    )
+&nbsp;}
+&nbsp;
+&nbsp;private fun MeasurementUnit.displayName(): String =
+<b class="pc">&nbsp;    when (this) {</b>
+<b class="nc">&nbsp;        MeasurementUnit.GRAM -&gt; &quot;г&quot;</b>
+<b class="nc">&nbsp;        MeasurementUnit.KILOGRAM -&gt; &quot;кг&quot;</b>
+<b class="nc">&nbsp;        MeasurementUnit.MILLILITER -&gt; &quot;мл&quot;</b>
+<b class="fc">&nbsp;        MeasurementUnit.LITER -&gt; &quot;л&quot;</b>
+<b class="nc">&nbsp;        MeasurementUnit.PIECE -&gt; &quot;шт&quot;</b>
+<b class="nc">&nbsp;        MeasurementUnit.CUP -&gt; &quot;чаш.&quot;</b>
+<b class="nc">&nbsp;        MeasurementUnit.TABLESPOON -&gt; &quot;ст. л.&quot;</b>
+<b class="nc">&nbsp;        MeasurementUnit.TEASPOON -&gt; &quot;ч. л.&quot;</b>
+<b class="nc">&nbsp;        MeasurementUnit.TO_TASTE -&gt; &quot;по вкусу&quot;</b>
+<b class="nc">&nbsp;        MeasurementUnit.UNKNOWN -&gt; &quot;ед.&quot;</b>
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

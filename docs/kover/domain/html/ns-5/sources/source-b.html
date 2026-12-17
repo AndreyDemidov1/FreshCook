@@ -1,0 +1,114 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > AuthRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.domain.repository</a>
+</div>
+
+<h1>Coverage Summary for Class: AuthRepository (com.example.freshcook.domain.repository)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+</tr>
+<tr>
+  <td class="name">AuthRepository</td>
+    <td class="coverageStat"/>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.domain.repository
+&nbsp;
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.model.AuthUser
+&nbsp;import kotlinx.coroutines.flow.StateFlow
+&nbsp;
+&nbsp;/** Domain contract for user authentication, session lifecycle and account operations. */
+&nbsp;interface AuthRepository {
+&nbsp;    val currentUser: StateFlow&lt;AuthUser?&gt;
+&nbsp;
+&nbsp;    /** Восстанавливает сохранённую сессию; не требует повторного ввода пароля. */
+&nbsp;    suspend fun restoreSession(): DomainResult&lt;Unit&gt;
+&nbsp;
+&nbsp;    /** Принудительно обновляет JWT после отказа сервера, даже если локальный срок не истёк. */
+&nbsp;    suspend fun refreshSession(): DomainResult&lt;Unit&gt;
+&nbsp;
+&nbsp;    /** Authenticates using the supplied credentials. */
+&nbsp;    suspend fun signIn(
+&nbsp;        email: String,
+&nbsp;        password: String,
+&nbsp;    ): DomainResult&lt;AuthUser&gt;
+&nbsp;
+&nbsp;    /** Если у проекта включено подтверждение email, возвращает null до подтверждения. */
+&nbsp;    suspend fun register(
+&nbsp;        name: String,
+&nbsp;        email: String,
+&nbsp;        password: String,
+&nbsp;    ): DomainResult&lt;AuthUser?&gt;
+&nbsp;
+&nbsp;    /** Requests a password recovery email for the supplied address. */
+&nbsp;    suspend fun requestPasswordReset(email: String): DomainResult&lt;Unit&gt;
+&nbsp;
+&nbsp;    /** Updates the authenticated user display name. */
+&nbsp;    suspend fun updateDisplayName(name: String): DomainResult&lt;AuthUser&gt;
+&nbsp;
+&nbsp;    /** Signs out the authenticated user. */
+&nbsp;    suspend fun signOut(): DomainResult&lt;Unit&gt;
+&nbsp;
+&nbsp;    /** Requests deletion of the authenticated account. */
+&nbsp;    suspend fun deleteAccount(): DomainResult&lt;Unit&gt;
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

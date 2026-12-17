@@ -1,0 +1,315 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > ExpiryReminders</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.platform.notifications</a>
+</div>
+
+<h1>Coverage Summary for Class: ExpiryReminders (com.example.freshcook.platform.notifications)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">ExpiryReminders</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/18)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/24)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/127)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.platform.notifications
+&nbsp;
+&nbsp;import android.Manifest
+&nbsp;import android.app.NotificationChannel
+&nbsp;import android.app.NotificationManager
+&nbsp;import android.app.PendingIntent
+&nbsp;import android.content.Context
+&nbsp;import android.content.Intent
+&nbsp;import android.content.pm.PackageManager
+&nbsp;import android.os.Build
+&nbsp;import androidx.core.app.NotificationCompat
+&nbsp;import androidx.core.app.NotificationManagerCompat
+&nbsp;import androidx.core.content.ContextCompat
+&nbsp;import androidx.core.content.edit
+&nbsp;import androidx.work.CoroutineWorker
+&nbsp;import androidx.work.ExistingPeriodicWorkPolicy
+&nbsp;import androidx.work.ExistingWorkPolicy
+&nbsp;import androidx.work.OneTimeWorkRequestBuilder
+&nbsp;import androidx.work.PeriodicWorkRequestBuilder
+&nbsp;import androidx.work.WorkManager
+&nbsp;import androidx.work.WorkerParameters
+&nbsp;import androidx.work.workDataOf
+&nbsp;import com.example.freshcook.R
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.usecase.GetExpiringProductsUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ObserveUserSettingsUseCase
+&nbsp;import com.example.freshcook.presentation.MainActivity
+&nbsp;import dagger.hilt.EntryPoint
+&nbsp;import dagger.hilt.InstallIn
+&nbsp;import dagger.hilt.android.EntryPointAccessors
+&nbsp;import dagger.hilt.components.SingletonComponent
+&nbsp;import kotlinx.coroutines.CancellationException
+&nbsp;import kotlinx.coroutines.flow.first
+&nbsp;import java.time.LocalDate
+&nbsp;import java.util.UUID
+&nbsp;import java.util.concurrent.TimeUnit
+&nbsp;
+&nbsp;/** Hilt entry point exposing the domain operations needed by the expiry reminder worker. */
+&nbsp;@EntryPoint
+&nbsp;@InstallIn(SingletonComponent::class)
+&nbsp;interface ExpiryReminderDependencies {
+&nbsp;    /** Exposes get expiring products to the Android entry point. */
+&nbsp;    fun getExpiringProducts(): GetExpiringProductsUseCase
+&nbsp;
+&nbsp;    /** Exposes observe user settings to the Android entry point. */
+&nbsp;    fun observeUserSettings(): ObserveUserSettingsUseCase
+&nbsp;}
+&nbsp;
+&nbsp;/** Coordinates WorkManager scheduling and Android expiry notifications. */
+&nbsp;object ExpiryReminders {
+&nbsp;    const val CHANNEL_ID = &quot;expiry_reminders&quot;
+&nbsp;    private const val PERIODIC = &quot;freshcook-expiry-daily&quot;
+&nbsp;    private const val IMMEDIATE = &quot;freshcook-expiry-now&quot;
+&nbsp;    const val NOTIFICATION_ID = 2001
+&nbsp;    internal const val MANUAL = &quot;manual&quot;
+&nbsp;    internal const val MESSAGE = &quot;message&quot;
+&nbsp;
+&nbsp;    /** Creates the notification channel used for expiry reminders. */
+&nbsp;    fun createChannel(context: Context) {
+<b class="nc">&nbsp;        if (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.O) {</b>
+<b class="nc">&nbsp;            context.getSystemService(NotificationManager::class.java)?.createNotificationChannel(</b>
+<b class="nc">&nbsp;                NotificationChannel(CHANNEL_ID, &quot;Сроки годности&quot;, NotificationManager.IMPORTANCE_DEFAULT).apply {</b>
+<b class="nc">&nbsp;                    description = &quot;Напоминания об истекающих и истёкших сроках продуктов&quot;</b>
+<b class="nc">&nbsp;                },</b>
+&nbsp;            )
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Schedules recurring expiry reminder work. */
+&nbsp;    fun schedule(context: Context) {
+<b class="nc">&nbsp;        createChannel(context)</b>
+<b class="nc">&nbsp;        WorkManager.getInstance(context).enqueueUniquePeriodicWork(</b>
+<b class="nc">&nbsp;            PERIODIC,</b>
+<b class="nc">&nbsp;            ExistingPeriodicWorkPolicy.KEEP,</b>
+<b class="nc">&nbsp;            PeriodicWorkRequestBuilder&lt;ExpiryReminderWorker&gt;(1, TimeUnit.DAYS).build(),</b>
+&nbsp;        )
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Enqueues an immediate expiry check and returns its work identifier. */
+&nbsp;    fun checkNow(context: Context): UUID {
+<b class="nc">&nbsp;        val request =</b>
+<b class="nc">&nbsp;            OneTimeWorkRequestBuilder&lt;ExpiryReminderWorker&gt;()</b>
+<b class="nc">&nbsp;                .setInputData(workDataOf(MANUAL to true))</b>
+<b class="nc">&nbsp;                .build()</b>
+<b class="nc">&nbsp;        WorkManager.getInstance(context).enqueueUniqueWork(IMMEDIATE, ExistingWorkPolicy.REPLACE, request)</b>
+<b class="nc">&nbsp;        return request.id</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Observes the work identified by the requested check ID. */
+&nbsp;    fun observeCheck(
+&nbsp;        context: Context,
+&nbsp;        id: UUID,
+<b class="nc">&nbsp;    ) = WorkManager.getInstance(context).getWorkInfoByIdFlow(id)</b>
+&nbsp;
+&nbsp;    /** Checks Android notification availability. */
+&nbsp;    fun allowed(context: Context): Boolean {
+<b class="nc">&nbsp;        if (Build.VERSION.SDK_INT &gt;= 33 &amp;&amp;</b>
+<b class="nc">&nbsp;            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED</b>
+&nbsp;        ) {
+<b class="nc">&nbsp;            return false</b>
+&nbsp;        }
+<b class="nc">&nbsp;        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false</b>
+<b class="nc">&nbsp;        return Build.VERSION.SDK_INT &lt; 26 ||</b>
+<b class="nc">&nbsp;            context.getSystemService(NotificationManager::class.java)?.getNotificationChannel(CHANNEL_ID)?.importance !=</b>
+&nbsp;            NotificationManager.IMPORTANCE_NONE
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Dismisses currently displayed expiry notifications. */
+&nbsp;    fun cancelVisible(context: Context) {
+<b class="nc">&nbsp;        NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)</b>
+&nbsp;    }
+&nbsp;}
+&nbsp;
+&nbsp;/** WorkManager executes approximately once a day, including after process death or reboot. */
+&nbsp;class ExpiryReminderWorker(
+&nbsp;    context: Context,
+&nbsp;    params: WorkerParameters,
+&nbsp;) : CoroutineWorker(context, params) {
+&nbsp;    /** Runs the expiry reminder worker. */
+&nbsp;    @Suppress(&quot;MissingPermission&quot;)
+&nbsp;    override suspend fun doWork(): Result {
+&nbsp;        val context = applicationContext
+&nbsp;        val manual = inputData.getBoolean(ExpiryReminders.MANUAL, false)
+&nbsp;
+&nbsp;        fun completed(message: String) = Result.success(workDataOf(ExpiryReminders.MESSAGE to message))
+&nbsp;
+&nbsp;        fun failed() =
+&nbsp;            if (manual) {
+&nbsp;                Result.failure(workDataOf(ExpiryReminders.MESSAGE to &quot;Не удалось проверить сроки. Попробуй ещё раз.&quot;))
+&nbsp;            } else {
+&nbsp;                Result.retry()
+&nbsp;            }
+&nbsp;        return try {
+&nbsp;            val dependencies = EntryPointAccessors.fromApplication(context, ExpiryReminderDependencies::class.java)
+&nbsp;            if (!dependencies.observeUserSettings()().first().expiryNotificationsEnabled || !ExpiryReminders.allowed(context)) {
+&nbsp;                ExpiryReminders.cancelVisible(context)
+&nbsp;                return completed(&quot;Напоминания выключены или запрещены в системных настройках.&quot;)
+&nbsp;            }
+&nbsp;            val result = dependencies.getExpiringProducts()(warningDays = 3)
+&nbsp;            val batches = (result as? DomainResult.Success)?.value ?: return failed()
+&nbsp;            if (batches.expiring.isEmpty() &amp;&amp; batches.expired.isEmpty()) {
+&nbsp;                ExpiryReminders.cancelVisible(context)
+&nbsp;                context
+&nbsp;                    .getSharedPreferences(&quot;expiry_reminder_history&quot;, Context.MODE_PRIVATE)
+&nbsp;                    .edit { remove(&quot;last_signature&quot;) }
+&nbsp;                return completed(&quot;Нет просроченных продуктов и продуктов со сроком в ближайшие 3 дня.&quot;)
+&nbsp;            }
+&nbsp;            val summary = &quot;Срок истекает в течение 3 дней: ${batches.expiring.size}. Просрочено: ${batches.expired.size}.&quot;
+&nbsp;            // Only background work suppresses duplicate reminders. A manual check always reports its result.
+&nbsp;            val signature = &quot;${LocalDate.now()}:${(batches.expiring + batches.expired).joinToString { &quot;${it.id}:${it.expiryDate}&quot; }}&quot;
+&nbsp;            val preferences = context.getSharedPreferences(&quot;expiry_reminder_history&quot;, Context.MODE_PRIVATE)
+&nbsp;            if (!shouldPostExpiryReminder(manual, preferences.getString(&quot;last_signature&quot;, null), signature)) return Result.success()
+&nbsp;            ExpiryReminders.createChannel(context)
+&nbsp;            val open =
+&nbsp;                PendingIntent.getActivity(
+&nbsp;                    context,
+&nbsp;                    0,
+&nbsp;                    Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+&nbsp;                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+&nbsp;                )
+&nbsp;            val notification =
+&nbsp;                NotificationCompat
+&nbsp;                    .Builder(context, ExpiryReminders.CHANNEL_ID)
+&nbsp;                    .setSmallIcon(R.drawable.ic_bell)
+&nbsp;                    .setContentTitle(&quot;FreshCook — проверь сроки годности&quot;)
+&nbsp;                    .setContentText(summary)
+&nbsp;                    .setStyle(NotificationCompat.BigTextStyle().bigText(summary))
+&nbsp;                    .setContentIntent(open)
+&nbsp;                    .setAutoCancel(true)
+&nbsp;                    .setOnlyAlertOnce(false)
+&nbsp;                    .build()
+&nbsp;            if (dependencies.observeUserSettings()().first().expiryNotificationsEnabled &amp;&amp; ExpiryReminders.allowed(context)) {
+&nbsp;                NotificationManagerCompat.from(context).notify(ExpiryReminders.NOTIFICATION_ID, notification)
+&nbsp;                preferences.edit { putString(&quot;last_signature&quot;, signature) }
+&nbsp;                completed(summary)
+&nbsp;            } else {
+&nbsp;                completed(&quot;Напоминания выключены или запрещены в системных настройках.&quot;)
+&nbsp;            }
+&nbsp;        } catch (cancelled: CancellationException) {
+&nbsp;            throw cancelled
+&nbsp;        } catch (_: SecurityException) {
+&nbsp;            completed(&quot;Нет разрешения на отправку уведомлений.&quot;)
+&nbsp;        } catch (_: Exception) {
+&nbsp;            failed()
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

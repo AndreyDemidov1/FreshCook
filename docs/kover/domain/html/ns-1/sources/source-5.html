@@ -1,0 +1,165 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > ScannedProductCodeKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.domain.common</a>
+</div>
+
+<h1>Coverage Summary for Class: ScannedProductCodeKt (com.example.freshcook.domain.common)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">ScannedProductCodeKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    61,2%
+  </span>
+  <span class="absValue">
+    (30/49)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    87,5%
+  </span>
+  <span class="absValue">
+    (21/24)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    80,4%
+  </span>
+  <span class="absValue">
+    (222/276)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.domain.common
+&nbsp;
+&nbsp;import java.net.URI
+&nbsp;
+&nbsp;/** Only product identifiers are accepted; never navigate to links encoded by QR codes. */
+&nbsp;fun scannedProductGtin(raw: String): String? {
+<b class="fc">&nbsp;    val value = raw.trim()</b>
+<b class="fc">&nbsp;    if (isValidGtin(value)) return value</b>
+<b class="pc">&nbsp;    val gs1 = Regex(&quot;^(?:\\]d2|\\]Q3|\\]C1)?(?:\\(01\\)|01)([0-9]{14})&quot;).find(value)?.groupValues?.get(1)</b>
+<b class="pc">&nbsp;    if (gs1 != null &amp;&amp; isValidGtin(gs1)) return gs1</b>
+<b class="pc">&nbsp;    val uri = runCatching { URI(value) }.getOrNull() ?: return null</b>
+<b class="pc">&nbsp;    if (!uri.scheme.equals(&quot;https&quot;, true) &amp;&amp; !uri.scheme.equals(&quot;http&quot;, true)) return null</b>
+<b class="pc">&nbsp;    if (uri.host.isNullOrBlank()) return null</b>
+<b class="fc">&nbsp;    val segments =</b>
+<b class="pc">&nbsp;        uri.path</b>
+<b class="fc">&nbsp;            .orEmpty()</b>
+<b class="fc">&nbsp;            .split(&#39;/&#39;)</b>
+<b class="fc">&nbsp;            .filter { it.isNotBlank() }</b>
+&nbsp;    // GS1 Digital Link: /01/{GTIN-14}; additional AIs are ignored.
+<b class="fc">&nbsp;    val index = segments.indexOf(&quot;01&quot;)</b>
+<b class="fc">&nbsp;    val gtin = segments.getOrNull(index + 1) ?: return null</b>
+<b class="pc">&nbsp;    return gtin.takeIf { index &gt;= 0 &amp;&amp; it.length == 14 &amp;&amp; isValidGtin(it) }</b>
+&nbsp;}
+&nbsp;
+&nbsp;/** UPC-E is a compressed UPC-A, not an EAN-8. Expand before checking the GTIN. */
+&nbsp;fun expandedUpcE(raw: String): String? {
+<b class="fc">&nbsp;    val code = raw.trim()</b>
+<b class="pc">&nbsp;    if (code.length != 8 || code.any { it !in &#39;0&#39;..&#39;9&#39; } || code.first() !in &quot;01&quot;) return null</b>
+<b class="fc">&nbsp;    val body =</b>
+<b class="pc">&nbsp;        when (code[6]) {</b>
+<b class="fc">&nbsp;            &#39;0&#39;, &#39;1&#39;, &#39;2&#39; -&gt; &quot;${code.substring(1, 3)}${code[6]}0000${code.substring(3, 6)}&quot;</b>
+<b class="nc">&nbsp;            &#39;3&#39; -&gt; &quot;${code.substring(1, 4)}00000${code.substring(4, 6)}&quot;</b>
+<b class="nc">&nbsp;            &#39;4&#39; -&gt; &quot;${code.substring(1, 5)}00000${code[5]}&quot;</b>
+<b class="nc">&nbsp;            else -&gt; &quot;${code.substring(1, 6)}0000${code[6]}&quot;</b>
+&nbsp;        }
+<b class="fc">&nbsp;    return &quot;${code.first()}$body${code.last()}&quot;.takeIf(::isValidGtin)</b>
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

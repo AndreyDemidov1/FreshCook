@@ -1,0 +1,231 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > FreshCookProfileState</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.ui.components</a>
+</div>
+
+<h1>Coverage Summary for Class: FreshCookProfileState (com.example.freshcook.presentation.ui.components)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">FreshCookProfileState</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/43)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.ui.components
+&nbsp;
+&nbsp;import androidx.annotation.StringRes
+&nbsp;import androidx.compose.foundation.layout.Arrangement
+&nbsp;import androidx.compose.foundation.layout.Column
+&nbsp;import androidx.compose.foundation.layout.Row
+&nbsp;import androidx.compose.foundation.layout.fillMaxWidth
+&nbsp;import androidx.compose.foundation.layout.padding
+&nbsp;import androidx.compose.foundation.layout.size
+&nbsp;import androidx.compose.foundation.shape.RoundedCornerShape
+&nbsp;import androidx.compose.material3.Card
+&nbsp;import androidx.compose.material3.CardDefaults
+&nbsp;import androidx.compose.material3.MaterialTheme
+&nbsp;import androidx.compose.material3.Text
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.ui.Alignment
+&nbsp;import androidx.compose.ui.Modifier
+&nbsp;import androidx.compose.ui.platform.LocalResources
+&nbsp;import androidx.compose.ui.res.stringResource
+&nbsp;import androidx.compose.ui.text.font.FontWeight
+&nbsp;import androidx.compose.ui.unit.dp
+&nbsp;import com.example.freshcook.R
+&nbsp;
+&nbsp;/** State model used to render fresh cook profile. */
+<b class="nc">&nbsp;enum class FreshCookProfileState(</b>
+<b class="nc">&nbsp;    @param:StringRes val messageRes: Int,</b>
+&nbsp;) {
+<b class="nc">&nbsp;    GUEST(R.string.voydite_chtoby_sinkhronizirovat_dannye),</b>
+<b class="nc">&nbsp;    SIGNED_IN(R.string.akkaunt_podklyuchyon),</b>
+<b class="nc">&nbsp;    SYNCING(R.string.sinkhronizatsiya),</b>
+<b class="nc">&nbsp;    ERROR(R.string.ne_udalos_sinkhronizirovat),</b>
+&nbsp;}
+&nbsp;
+&nbsp;/** Renders the profile card component using the supplied values and callbacks. */
+&nbsp;@Composable
+&nbsp;fun FreshCookProfileCard(
+&nbsp;    userName: String?,
+&nbsp;    email: String?,
+&nbsp;    state: FreshCookProfileState,
+&nbsp;    modifier: Modifier = Modifier,
+&nbsp;    avatarUri: String? = null,
+&nbsp;    onClick: (() -&gt; Unit)? = null,
+&nbsp;) {
+&nbsp;    val texts = LocalResources.current
+&nbsp;    val content: @Composable () -&gt; Unit = {
+&nbsp;        Row(
+&nbsp;            modifier = Modifier.fillMaxWidth().padding(14.dp),
+&nbsp;            verticalAlignment = Alignment.CenterVertically,
+&nbsp;            horizontalArrangement = Arrangement.spacedBy(14.dp),
+&nbsp;        ) {
+&nbsp;            if (avatarUri.isNullOrBlank()) {
+&nbsp;                FreshCookIconTile(
+&nbsp;                    iconRes = R.drawable.ic_user_big,
+&nbsp;                    size = 62.dp,
+&nbsp;                    iconSize = 36.dp,
+&nbsp;                    backgroundColor = MaterialTheme.colorScheme.secondaryContainer,
+&nbsp;                )
+&nbsp;            } else {
+&nbsp;                FreshCookCatalogImage(
+&nbsp;                    imageUrl = avatarUri,
+&nbsp;                    contentDescription = texts.getString(R.string.profile_photo),
+&nbsp;                    modifier = Modifier.size(62.dp),
+&nbsp;                    placeholderRes = R.drawable.ic_user_big,
+&nbsp;                    allowFullscreen = true,
+&nbsp;                )
+&nbsp;            }
+&nbsp;            Column(
+&nbsp;                modifier = Modifier.weight(1f),
+&nbsp;                verticalArrangement = Arrangement.spacedBy(4.dp),
+&nbsp;            ) {
+&nbsp;                Text(
+&nbsp;                    text = userName?.takeIf(String::isNotBlank) ?: texts.getString(R.string.guest),
+&nbsp;                    style = MaterialTheme.typography.bodyLarge,
+&nbsp;                    fontWeight = FontWeight.SemiBold,
+&nbsp;                )
+&nbsp;                if (!email.isNullOrBlank()) {
+&nbsp;                    Text(email, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+&nbsp;                }
+&nbsp;                if (state != FreshCookProfileState.SIGNED_IN) {
+&nbsp;                    Text(
+&nbsp;                        text = stringResource(state.messageRes),
+&nbsp;                        style = MaterialTheme.typography.bodyMedium,
+&nbsp;                        color =
+&nbsp;                            if (state ==
+&nbsp;                                FreshCookProfileState.ERROR
+&nbsp;                            ) {
+&nbsp;                                MaterialTheme.colorScheme.error
+&nbsp;                            } else {
+&nbsp;                                MaterialTheme.colorScheme.onSurfaceVariant
+&nbsp;                            },
+&nbsp;                    )
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;    if (onClick != null) {
+&nbsp;        Card(
+&nbsp;            onClick = onClick,
+&nbsp;            modifier = modifier.fillMaxWidth(),
+&nbsp;            shape = RoundedCornerShape(17.dp),
+&nbsp;            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+&nbsp;        ) { content() }
+&nbsp;    } else {
+&nbsp;        Card(
+&nbsp;            modifier = modifier.fillMaxWidth(),
+&nbsp;            shape = RoundedCornerShape(17.dp),
+&nbsp;            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+&nbsp;        ) { content() }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

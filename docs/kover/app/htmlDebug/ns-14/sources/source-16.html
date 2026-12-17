@@ -1,0 +1,308 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > RecipeDetailsRoute</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.navigation</a>
+</div>
+
+<h1>Coverage Summary for Class: RecipeDetailsRoute (com.example.freshcook.presentation.navigation)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">RecipeDetailsRoute</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (1/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    82,1%
+  </span>
+  <span class="absValue">
+    (23/28)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">RecipeDetailsRoute$Companion</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (1/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    83,3%
+  </span>
+  <span class="absValue">
+    (25/30)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.navigation
+&nbsp;
+&nbsp;import kotlinx.serialization.Serializable
+&nbsp;
+&nbsp;/** Типизированные маршруты: передаём ID рецепта, а не весь объект. */
+&nbsp;@Serializable
+&nbsp;data object ProductsRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for all products. */
+&nbsp;@Serializable
+&nbsp;data object AllProductsRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for recipes. */
+&nbsp;@Serializable
+&nbsp;data object RecipesRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for recipe details. */
+<b class="pc">&nbsp;@Serializable</b>
+<b class="fc">&nbsp;data class RecipeDetailsRoute(</b>
+<b class="fc">&nbsp;    val recipeId: String,</b>
+&nbsp;)
+&nbsp;
+&nbsp;/** Type-safe navigation destination for shopping. */
+&nbsp;@Serializable
+&nbsp;data object ShoppingRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for calendar. */
+&nbsp;@Serializable
+&nbsp;data object CalendarRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for meal plan. */
+&nbsp;@Serializable
+&nbsp;data object MealPlanRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for product details. */
+&nbsp;@Serializable
+&nbsp;data class ProductDetailsRoute(
+&nbsp;    val batchId: String,
+&nbsp;)
+&nbsp;
+&nbsp;/** Type-safe navigation destination for add product. */
+&nbsp;@Serializable
+&nbsp;data object AddProductRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for edit product. */
+&nbsp;@Serializable
+&nbsp;data class EditProductRoute(
+&nbsp;    val batchId: String,
+&nbsp;)
+&nbsp;
+&nbsp;/** Type-safe navigation destination for profile. */
+&nbsp;@Serializable
+&nbsp;data object ProfileRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for login. */
+&nbsp;@Serializable
+&nbsp;data object LoginRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for register. */
+&nbsp;@Serializable
+&nbsp;data object RegisterRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for recover. */
+&nbsp;@Serializable
+&nbsp;data object RecoverRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for check email. */
+&nbsp;@Serializable
+&nbsp;data class CheckEmailRoute(
+&nbsp;    val recovery: Boolean = false,
+&nbsp;    val email: String = &quot;&quot;,
+&nbsp;)
+&nbsp;
+&nbsp;/** Type-safe navigation destination for edit profile. */
+&nbsp;@Serializable
+&nbsp;data object EditProfileRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for security. */
+&nbsp;@Serializable
+&nbsp;data object SecurityRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for settings. */
+&nbsp;@Serializable
+&nbsp;data object SettingsRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for product categories. */
+&nbsp;@Serializable
+&nbsp;data object ProductCategoriesRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for product category. */
+&nbsp;@Serializable
+&nbsp;data class ProductCategoryRoute(
+&nbsp;    val categoryId: String,
+&nbsp;)
+&nbsp;
+&nbsp;/** Type-safe navigation destination for my recipes. */
+&nbsp;@Serializable
+&nbsp;data object MyRecipesRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for add personal recipe. */
+&nbsp;@Serializable
+&nbsp;data object AddPersonalRecipeRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for edit personal recipe. */
+&nbsp;@Serializable
+&nbsp;data class EditPersonalRecipeRoute(
+&nbsp;    val recipeId: String,
+&nbsp;)
+&nbsp;
+&nbsp;/** Type-safe navigation destination for barcode scanner. */
+&nbsp;@Serializable
+&nbsp;data object BarcodeScannerRoute
+&nbsp;
+&nbsp;/** Type-safe navigation destination for barcode result. */
+&nbsp;@Serializable
+&nbsp;data class BarcodeResultRoute(
+&nbsp;    val gtin: String,
+&nbsp;)
+&nbsp;
+&nbsp;/** Type-safe navigation destination for add scanned product. */
+&nbsp;@Serializable
+&nbsp;data class AddScannedProductRoute(
+&nbsp;    val gtin: String,
+&nbsp;    val productName: String,
+&nbsp;)
+&nbsp;
+&nbsp;/** Type-safe navigation destination for sync overview. */
+&nbsp;@Serializable
+&nbsp;data object SyncOverviewRoute
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

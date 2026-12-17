@@ -1,0 +1,311 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > ThemeViewModel</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.theme</a>
+</div>
+
+<h1>Coverage Summary for Class: ThemeViewModel (com.example.freshcook.presentation.theme)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">ThemeViewModel</td>
+<td class="coverageStat">
+  <span class="percent">
+    80%
+  </span>
+  <span class="absValue">
+    (4/5)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    90%
+  </span>
+  <span class="absValue">
+    (9/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    83%
+  </span>
+  <span class="absValue">
+    (78/94)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">ThemeViewModel$setDarkTheme$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (2/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66,7%
+  </span>
+  <span class="absValue">
+    (2/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    58,1%
+  </span>
+  <span class="absValue">
+    (25/43)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">ThemeViewModel$setExpiryNotifications$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (1/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (29/29)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">ThemeViewModel$setTheme$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/29)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (6/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    37,5%
+  </span>
+  <span class="absValue">
+    (3/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    76,5%
+  </span>
+  <span class="absValue">
+    (13/17)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    67,7%
+  </span>
+  <span class="absValue">
+    (132/195)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.theme
+&nbsp;
+&nbsp;import androidx.lifecycle.ViewModel
+&nbsp;import androidx.lifecycle.viewModelScope
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.model.AppThemeMode
+&nbsp;import com.example.freshcook.domain.model.UserSettings
+&nbsp;import com.example.freshcook.domain.usecase.ObserveUserSettingsUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SetExpiryNotificationsUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SetThemeModeUseCase
+&nbsp;import dagger.hilt.android.lifecycle.HiltViewModel
+&nbsp;import kotlinx.coroutines.flow.MutableSharedFlow
+&nbsp;import kotlinx.coroutines.flow.SharingStarted
+&nbsp;import kotlinx.coroutines.flow.StateFlow
+&nbsp;import kotlinx.coroutines.flow.asSharedFlow
+&nbsp;import kotlinx.coroutines.flow.stateIn
+&nbsp;import kotlinx.coroutines.launch
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;/** Manages theme UI state and delegates operations to domain use cases. */
+&nbsp;@HiltViewModel
+&nbsp;class ThemeViewModel
+&nbsp;    @Inject
+&nbsp;    constructor(
+&nbsp;        observeSettings: ObserveUserSettingsUseCase,
+<b class="fc">&nbsp;        private val setThemeMode: SetThemeModeUseCase,</b>
+<b class="fc">&nbsp;        private val setNotifications: SetExpiryNotificationsUseCase,</b>
+<b class="fc">&nbsp;    ) : ViewModel() {</b>
+<b class="fc">&nbsp;        val settings: StateFlow&lt;UserSettings&gt; =</b>
+<b class="fc">&nbsp;            observeSettings().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserSettings())</b>
+&nbsp;
+<b class="fc">&nbsp;        private val _errors = MutableSharedFlow&lt;String&gt;(extraBufferCapacity = 1)</b>
+<b class="fc">&nbsp;        val errors = _errors.asSharedFlow()</b>
+&nbsp;
+&nbsp;        /** Requests an update of the expiry notification preference. */
+&nbsp;        fun setExpiryNotifications(enabled: Boolean) {
+<b class="fc">&nbsp;            viewModelScope.launch {</b>
+<b class="pc">&nbsp;                if (setNotifications(enabled) is DomainResult.Failure) {</b>
+<b class="fc">&nbsp;                    _errors.emit(&quot;Не удалось сохранить настройку уведомлений&quot;)</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Requests the selected theme preference. */
+&nbsp;        fun setTheme(mode: AppThemeMode) {
+<b class="nc">&nbsp;            viewModelScope.launch {</b>
+<b class="nc">&nbsp;                if (setThemeMode(mode) is DomainResult.Failure) {</b>
+<b class="nc">&nbsp;                    _errors.emit(&quot;Не удалось сохранить выбранную тему&quot;)</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Changes the theme preference according to the requested dark-mode state. */
+&nbsp;        fun setDarkTheme(enabled: Boolean) {
+<b class="fc">&nbsp;            viewModelScope.launch {</b>
+<b class="pc">&nbsp;                val mode = if (enabled) AppThemeMode.DARK else AppThemeMode.LIGHT</b>
+<b class="pc">&nbsp;                if (setThemeMode(mode) is DomainResult.Failure) {</b>
+<b class="nc">&nbsp;                    _errors.emit(&quot;Не удалось сохранить выбранную тему&quot;)</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

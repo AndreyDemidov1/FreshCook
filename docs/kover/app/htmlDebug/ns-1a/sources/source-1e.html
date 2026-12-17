@@ -1,0 +1,250 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > FreshCookOtpFieldKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.ui.components</a>
+</div>
+
+<h1>Coverage Summary for Class: FreshCookOtpFieldKt (com.example.freshcook.presentation.ui.components)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">FreshCookOtpFieldKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/40)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/67)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/856)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.ui.components
+&nbsp;
+&nbsp;import androidx.compose.foundation.border
+&nbsp;import androidx.compose.foundation.layout.Arrangement
+&nbsp;import androidx.compose.foundation.layout.Box
+&nbsp;import androidx.compose.foundation.layout.Column
+&nbsp;import androidx.compose.foundation.layout.Row
+&nbsp;import androidx.compose.foundation.layout.fillMaxWidth
+&nbsp;import androidx.compose.foundation.layout.heightIn
+&nbsp;import androidx.compose.foundation.layout.padding
+&nbsp;import androidx.compose.foundation.shape.RoundedCornerShape
+&nbsp;import androidx.compose.foundation.text.BasicTextField
+&nbsp;import androidx.compose.foundation.text.KeyboardOptions
+&nbsp;import androidx.compose.material3.MaterialTheme
+&nbsp;import androidx.compose.material3.Text
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.runtime.getValue
+&nbsp;import androidx.compose.runtime.mutableStateOf
+&nbsp;import androidx.compose.runtime.remember
+&nbsp;import androidx.compose.runtime.setValue
+&nbsp;import androidx.compose.ui.Alignment
+&nbsp;import androidx.compose.ui.Modifier
+&nbsp;import androidx.compose.ui.draw.alpha
+&nbsp;import androidx.compose.ui.focus.onFocusChanged
+&nbsp;import androidx.compose.ui.graphics.Color
+&nbsp;import androidx.compose.ui.graphics.SolidColor
+&nbsp;import androidx.compose.ui.platform.LocalResources
+&nbsp;import androidx.compose.ui.semantics.clearAndSetSemantics
+&nbsp;import androidx.compose.ui.semantics.contentDescription
+&nbsp;import androidx.compose.ui.semantics.semantics
+&nbsp;import androidx.compose.ui.text.font.FontWeight
+&nbsp;import androidx.compose.ui.text.input.ImeAction
+&nbsp;import androidx.compose.ui.text.input.KeyboardType
+&nbsp;import androidx.compose.ui.unit.dp
+&nbsp;import com.example.freshcook.R
+&nbsp;import com.example.freshcook.domain.model.EMAIL_CODE_LENGTH
+&nbsp;
+&nbsp;/** Six visual cells backed by one editable field, including normal clipboard input. */
+&nbsp;@Composable
+&nbsp;fun FreshCookOtpField(
+&nbsp;    value: String,
+&nbsp;    onValueChange: (String) -&gt; Unit,
+<b class="nc">&nbsp;    modifier: Modifier = Modifier,</b>
+<b class="nc">&nbsp;    error: String? = null,</b>
+<b class="nc">&nbsp;    enabled: Boolean = true,</b>
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    var focused by remember { mutableStateOf(false) }</b>
+<b class="nc">&nbsp;    val colors = MaterialTheme.colorScheme</b>
+<b class="nc">&nbsp;    val activeIndex = value.length.coerceAtMost(EMAIL_CODE_LENGTH - 1)</b>
+<b class="nc">&nbsp;    Column(</b>
+<b class="nc">&nbsp;        modifier = modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;        verticalArrangement = Arrangement.spacedBy(6.dp),</b>
+&nbsp;    ) {
+<b class="nc">&nbsp;        Text(</b>
+<b class="nc">&nbsp;            texts.getString(R.string.verification_code),</b>
+<b class="nc">&nbsp;            style = MaterialTheme.typography.bodyMedium,</b>
+<b class="nc">&nbsp;            color = colors.onSurfaceVariant,</b>
+&nbsp;        )
+<b class="nc">&nbsp;        BasicTextField(</b>
+<b class="nc">&nbsp;            value = value,</b>
+<b class="nc">&nbsp;            onValueChange = { input -&gt;</b>
+<b class="nc">&nbsp;                onValueChange(input.filter { it in &#39;0&#39;..&#39;9&#39; }.take(EMAIL_CODE_LENGTH))</b>
+&nbsp;            },
+&nbsp;            modifier =
+<b class="nc">&nbsp;                Modifier</b>
+<b class="nc">&nbsp;                    .fillMaxWidth()</b>
+<b class="nc">&nbsp;                    .onFocusChanged { focused = it.isFocused }</b>
+<b class="nc">&nbsp;                    .semantics { contentDescription = texts.getString(R.string.verification_code_description, EMAIL_CODE_LENGTH) },</b>
+<b class="nc">&nbsp;            enabled = enabled,</b>
+<b class="nc">&nbsp;            singleLine = true,</b>
+<b class="nc">&nbsp;            textStyle = MaterialTheme.typography.titleLarge.copy(color = Color.Transparent),</b>
+<b class="nc">&nbsp;            cursorBrush = SolidColor(Color.Transparent),</b>
+<b class="nc">&nbsp;            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),</b>
+<b class="nc">&nbsp;            decorationBox = { innerTextField -&gt;</b>
+<b class="nc">&nbsp;                Box {</b>
+<b class="nc">&nbsp;                    Row(</b>
+<b class="nc">&nbsp;                        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},</b>
+<b class="nc">&nbsp;                        horizontalArrangement = Arrangement.spacedBy(6.dp),</b>
+&nbsp;                    ) {
+<b class="nc">&nbsp;                        repeat(EMAIL_CODE_LENGTH) { index -&gt;</b>
+<b class="nc">&nbsp;                            val active = focused &amp;&amp; index == activeIndex</b>
+<b class="nc">&nbsp;                            val borderColor =</b>
+<b class="nc">&nbsp;                                when {</b>
+<b class="nc">&nbsp;                                    !enabled -&gt; colors.outline.copy(alpha = 0.38f)</b>
+<b class="nc">&nbsp;                                    !error.isNullOrBlank() -&gt; colors.error</b>
+<b class="nc">&nbsp;                                    active || index &lt; value.length -&gt; colors.primary</b>
+<b class="nc">&nbsp;                                    else -&gt; colors.outline</b>
+&nbsp;                                }
+<b class="nc">&nbsp;                            Box(</b>
+&nbsp;                                modifier =
+<b class="nc">&nbsp;                                    Modifier</b>
+<b class="nc">&nbsp;                                        .weight(1f)</b>
+<b class="nc">&nbsp;                                        .heightIn(min = 56.dp)</b>
+<b class="nc">&nbsp;                                        .border(if (active) 2.dp else 1.dp, borderColor, RoundedCornerShape(8.dp))</b>
+<b class="nc">&nbsp;                                        .padding(vertical = 12.dp),</b>
+<b class="nc">&nbsp;                                contentAlignment = Alignment.Center,</b>
+&nbsp;                            ) {
+<b class="nc">&nbsp;                                Text(</b>
+<b class="nc">&nbsp;                                    text = value.getOrNull(index)?.toString() ?: &quot;&quot;,</b>
+<b class="nc">&nbsp;                                    style = MaterialTheme.typography.titleLarge,</b>
+<b class="nc">&nbsp;                                    fontWeight = FontWeight.SemiBold,</b>
+<b class="nc">&nbsp;                                    color = colors.onSurface.copy(alpha = if (enabled) 1f else 0.38f),</b>
+<b class="nc">&nbsp;                                    maxLines = 1,</b>
+&nbsp;                                )
+<b class="nc">&nbsp;                            }</b>
+<b class="nc">&nbsp;                        }</b>
+<b class="nc">&nbsp;                    }</b>
+<b class="nc">&nbsp;                    Box(</b>
+<b class="nc">&nbsp;                        modifier = Modifier.matchParentSize().alpha(0f),</b>
+<b class="nc">&nbsp;                        contentAlignment = Alignment.CenterStart,</b>
+&nbsp;                    ) {
+<b class="nc">&nbsp;                        innerTextField()</b>
+<b class="nc">&nbsp;                    }</b>
+<b class="nc">&nbsp;                }</b>
+&nbsp;            },
+&nbsp;        )
+<b class="nc">&nbsp;        if (!error.isNullOrBlank()) {</b>
+<b class="nc">&nbsp;            Text(error, style = MaterialTheme.typography.bodySmall, color = colors.error)</b>
+&nbsp;        }
+<b class="nc">&nbsp;    }</b>
+<b class="nc">&nbsp;}</b>
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

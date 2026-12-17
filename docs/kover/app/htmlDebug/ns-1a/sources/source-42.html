@@ -1,0 +1,187 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > FreshCookThemeToggleKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.ui.components</a>
+</div>
+
+<h1>Coverage Summary for Class: FreshCookThemeToggleKt (com.example.freshcook.presentation.ui.components)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">FreshCookThemeToggleKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/25)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/330)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.ui.components
+&nbsp;
+&nbsp;import androidx.compose.animation.Crossfade
+&nbsp;import androidx.compose.animation.core.tween
+&nbsp;import androidx.compose.foundation.BorderStroke
+&nbsp;import androidx.compose.foundation.layout.Box
+&nbsp;import androidx.compose.foundation.layout.size
+&nbsp;import androidx.compose.foundation.shape.RoundedCornerShape
+&nbsp;import androidx.compose.material3.Icon
+&nbsp;import androidx.compose.material3.MaterialTheme
+&nbsp;import androidx.compose.material3.Surface
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.ui.Alignment
+&nbsp;import androidx.compose.ui.Modifier
+&nbsp;import androidx.compose.ui.graphics.Color
+&nbsp;import androidx.compose.ui.platform.LocalResources
+&nbsp;import androidx.compose.ui.res.painterResource
+&nbsp;import androidx.compose.ui.semantics.Role
+&nbsp;import androidx.compose.ui.semantics.role
+&nbsp;import androidx.compose.ui.semantics.semantics
+&nbsp;import androidx.compose.ui.unit.dp
+&nbsp;import com.example.freshcook.R
+&nbsp;
+&nbsp;/** Renders the theme toggle component using the supplied values and callbacks. */
+&nbsp;@Composable
+&nbsp;fun FreshCookThemeToggle(
+&nbsp;    darkTheme: Boolean,
+&nbsp;    onDarkThemeChange: (Boolean) -&gt; Unit,
+<b class="nc">&nbsp;    modifier: Modifier = Modifier,</b>
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    Surface(</b>
+<b class="nc">&nbsp;        onClick = { onDarkThemeChange(!darkTheme) },</b>
+<b class="nc">&nbsp;        modifier = modifier.size(36.dp).semantics { role = Role.Button },</b>
+<b class="nc">&nbsp;        shape = RoundedCornerShape(11.dp),</b>
+<b class="nc">&nbsp;        color = MaterialTheme.colorScheme.surface,</b>
+<b class="nc">&nbsp;        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),</b>
+<b class="nc">&nbsp;    ) {</b>
+<b class="nc">&nbsp;        Box(contentAlignment = Alignment.Center) {</b>
+<b class="nc">&nbsp;            Crossfade(</b>
+<b class="nc">&nbsp;                targetState = darkTheme,</b>
+<b class="nc">&nbsp;                animationSpec = tween(durationMillis = 220),</b>
+<b class="nc">&nbsp;                label = &quot;theme-toggle-icon&quot;,</b>
+<b class="nc">&nbsp;            ) { isDark -&gt;</b>
+<b class="nc">&nbsp;                Icon(</b>
+<b class="nc">&nbsp;                    painter = painterResource(if (isDark) R.drawable.ic_sun else R.drawable.ic_moon),</b>
+&nbsp;                    contentDescription =
+<b class="nc">&nbsp;                        if (isDark) {</b>
+<b class="nc">&nbsp;                            texts.getString(R.string.enable_light_theme)</b>
+&nbsp;                        } else {
+<b class="nc">&nbsp;                            texts.getString(R.string.enable_dark_theme)</b>
+&nbsp;                        },
+<b class="nc">&nbsp;                    modifier = Modifier.size(22.dp),</b>
+<b class="nc">&nbsp;                    tint = if (isDark) MaterialTheme.colorScheme.primary else Color.Unspecified,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;        }</b>
+&nbsp;    }
+<b class="nc">&nbsp;}</b>
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

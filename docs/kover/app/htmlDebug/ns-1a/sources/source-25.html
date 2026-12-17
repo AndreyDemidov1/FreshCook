@@ -1,0 +1,184 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > FreshCookPortionStepperPreviewsKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.ui.components</a>
+</div>
+
+<h1>Coverage Summary for Class: FreshCookPortionStepperPreviewsKt (com.example.freshcook.presentation.ui.components)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">FreshCookPortionStepperPreviewsKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/10)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/20)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/383)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.ui.components
+&nbsp;
+&nbsp;import androidx.compose.foundation.layout.Arrangement
+&nbsp;import androidx.compose.foundation.layout.Column
+&nbsp;import androidx.compose.foundation.layout.padding
+&nbsp;import androidx.compose.material3.MaterialTheme
+&nbsp;import androidx.compose.material3.Surface
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.runtime.getValue
+&nbsp;import androidx.compose.runtime.mutableIntStateOf
+&nbsp;import androidx.compose.runtime.remember
+&nbsp;import androidx.compose.runtime.setValue
+&nbsp;import androidx.compose.ui.Modifier
+&nbsp;import androidx.compose.ui.tooling.preview.Preview
+&nbsp;import androidx.compose.ui.unit.dp
+&nbsp;import com.example.freshcook.presentation.ui.theme.FreshCookTheme
+&nbsp;
+&nbsp;@Composable
+<b class="nc">&nbsp;private fun PortionSample() {</b>
+<b class="nc">&nbsp;    var portions by remember { mutableIntStateOf(2) }</b>
+<b class="nc">&nbsp;    Surface(color = MaterialTheme.colorScheme.background) {</b>
+<b class="nc">&nbsp;        FreshCookPortionStepper(portions = portions, onPortionsChange = { portions = it }, modifier = Modifier.padding(22.dp))</b>
+&nbsp;    }
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;@Preview(name = &quot;Portions – Light&quot;, widthDp = 390, showBackground = true)
+&nbsp;@Composable
+<b class="nc">&nbsp;private fun PortionsLightPreview() {</b>
+<b class="nc">&nbsp;    FreshCookTheme(darkTheme = false) { PortionSample() }</b>
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;@Preview(name = &quot;Portions – Dark&quot;, widthDp = 390, showBackground = true)
+&nbsp;@Composable
+<b class="nc">&nbsp;private fun PortionsDarkPreview() {</b>
+<b class="nc">&nbsp;    FreshCookTheme(darkTheme = true) { PortionSample() }</b>
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;/** Проверка: при 9 → 10 порциях минус и плюс остаются на месте. */
+&nbsp;@Composable
+<b class="nc">&nbsp;private fun PortionWidthSamples() {</b>
+<b class="nc">&nbsp;    Surface(color = MaterialTheme.colorScheme.background) {</b>
+&nbsp;        Column(
+&nbsp;            modifier = Modifier.padding(22.dp),
+&nbsp;            verticalArrangement = Arrangement.spacedBy(12.dp),
+&nbsp;        ) {
+&nbsp;            FreshCookPortionStepper(portions = 9, onPortionsChange = {})
+&nbsp;            FreshCookPortionStepper(portions = 10, onPortionsChange = {})
+&nbsp;            FreshCookPortionStepper(portions = 99, onPortionsChange = {})
+&nbsp;        }
+&nbsp;    }
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;@Preview(name = &quot;Portions 9/10/99 – Light&quot;, widthDp = 390, showBackground = true)
+&nbsp;@Composable
+<b class="nc">&nbsp;private fun PortionsWidthLightPreview() {</b>
+<b class="nc">&nbsp;    FreshCookTheme(darkTheme = false) { PortionWidthSamples() }</b>
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;@Preview(name = &quot;Portions 9/10/99 – Dark&quot;, widthDp = 390, showBackground = true)
+&nbsp;@Composable
+<b class="nc">&nbsp;private fun PortionsWidthDarkPreview() {</b>
+<b class="nc">&nbsp;    FreshCookTheme(darkTheme = true) { PortionWidthSamples() }</b>
+<b class="nc">&nbsp;}</b>
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

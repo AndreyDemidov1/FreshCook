@@ -1,0 +1,377 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > RoomRecipeRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.data.local.repository</a>
+</div>
+
+<h1>Coverage Summary for Class: RoomRecipeRepository (com.example.freshcook.data.local.repository)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">RoomRecipeRepository</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    13,3%
+  </span>
+  <span class="absValue">
+    (4/30)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/33)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/322)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">RoomRecipeRepository$cacheViewed$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/42)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">RoomRecipeRepository$deletePersonal$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/74)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">RoomRecipeRepository$getDetails$1</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">RoomRecipeRepository$getRecommendationCandidates$1</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">RoomRecipeRepository$searchRecipes$1</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">RoomRecipeRepository$searchRecipes$cache$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/29)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    10%
+  </span>
+  <span class="absValue">
+    (4/40)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/48)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/467)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.data.local.repository
+&nbsp;
+&nbsp;import com.example.freshcook.data.local.db.MealPlanDao
+&nbsp;import com.example.freshcook.data.local.db.RecipeDao
+&nbsp;import com.example.freshcook.data.local.mapper.toDomain
+&nbsp;import com.example.freshcook.data.local.mapper.toEntity
+&nbsp;import com.example.freshcook.data.local.mapper.toSearchCache
+&nbsp;import com.example.freshcook.data.local.mapper.toSummaries
+&nbsp;import com.example.freshcook.data.remote.RemoteCatalogDataSource
+&nbsp;import com.example.freshcook.domain.common.DomainError
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.model.CatalogRecipeSummary
+&nbsp;import com.example.freshcook.domain.model.Recipe
+&nbsp;import com.example.freshcook.domain.repository.RecipeRepository
+&nbsp;import kotlinx.coroutines.CancellationException
+&nbsp;import kotlinx.serialization.json.Json
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;/** Room-backed implementation of the recipe repository contract. */
+&nbsp;class RoomRecipeRepository
+<b class="nc">&nbsp;    @Inject</b>
+&nbsp;    constructor(
+<b class="nc">&nbsp;        private val dao: RecipeDao,</b>
+<b class="nc">&nbsp;        private val remote: RemoteCatalogDataSource,</b>
+<b class="nc">&nbsp;        private val json: Json,</b>
+<b class="nc">&nbsp;        private val plans: MealPlanDao,</b>
+&nbsp;    ) : RecipeRepository {
+&nbsp;        /** Searches the recipe catalog using the supplied query. */
+&nbsp;        override suspend fun searchRecipes(query: String): DomainResult&lt;List&lt;CatalogRecipeSummary&gt;&gt; {
+<b class="nc">&nbsp;            val key = query.trim().lowercase()</b>
+<b class="nc">&nbsp;            if (key.isEmpty()) return DomainResult.Failure(DomainError.InvalidInput(&quot;query&quot;, &quot;Введите название блюда&quot;))</b>
+<b class="nc">&nbsp;            val result = remote.searchRecipes(query.trim())</b>
+<b class="nc">&nbsp;            return when (result) {</b>
+<b class="nc">&nbsp;                is DomainResult.Success -&gt; {</b>
+<b class="nc">&nbsp;                    when (</b>
+<b class="nc">&nbsp;                        val cache =</b>
+<b class="nc">&nbsp;                            writeSafely {</b>
+<b class="nc">&nbsp;                                dao.saveSearchCache(result.value.toSearchCache(key, System.currentTimeMillis(), json))</b>
+<b class="nc">&nbsp;                                DomainResult.Success(Unit)</b>
+&nbsp;                            }
+&nbsp;                    ) {
+<b class="nc">&nbsp;                        is DomainResult.Failure -&gt; cache</b>
+<b class="nc">&nbsp;                        is DomainResult.Success -&gt; result</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                is DomainResult.Failure -&gt; {</b>
+<b class="nc">&nbsp;                    if (result.error == DomainError.Offline || result.error == DomainError.RequestTimeout ||</b>
+<b class="nc">&nbsp;                        result.error is DomainError.ExternalFailure</b>
+&nbsp;                    ) {
+<b class="nc">&nbsp;                        val cached = dao.searchCache(key)?.toSummaries(json)</b>
+<b class="nc">&nbsp;                        if (cached != null) return DomainResult.Success(cached)</b>
+&nbsp;                    }
+<b class="nc">&nbsp;                    result</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Loads recipe details for the specified identifier. */
+&nbsp;        override suspend fun getDetails(recipeId: String): DomainResult&lt;Recipe?&gt; {
+&nbsp;            // Cached recipe is the local source of truth; offline works without any network check.
+<b class="nc">&nbsp;            dao.getById(recipeId)?.let { return DomainResult.Success(it.toDomain(json)) }</b>
+<b class="nc">&nbsp;            return when (val result = remote.recipeDetails(recipeId)) {</b>
+<b class="nc">&nbsp;                is DomainResult.Success -&gt; {</b>
+<b class="nc">&nbsp;                    when (val saved = cacheViewed(result.value)) {</b>
+<b class="nc">&nbsp;                        is DomainResult.Failure -&gt; saved</b>
+<b class="nc">&nbsp;                        is DomainResult.Success -&gt; DomainResult.Success(result.value)</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                is DomainResult.Failure -&gt; {</b>
+<b class="nc">&nbsp;                    if (result.error is DomainError.NotFound) DomainResult.Success(null) else result</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Loads recipe candidates for recommendation calculations. */
+&nbsp;        override suspend fun getRecommendationCandidates(): DomainResult&lt;List&lt;Recipe&gt;&gt; =
+&nbsp;            try {
+<b class="nc">&nbsp;                DomainResult.Success(dao.getAll().map { it.toDomain(json) })</b>
+&nbsp;            } catch (cancelled: CancellationException) {
+&nbsp;                throw cancelled
+&nbsp;            } catch (error: Exception) {
+<b class="nc">&nbsp;                DomainResult.Failure(DomainError.StorageFailure(error.message ?: &quot;Не удалось прочитать рецепты&quot;))</b>
+&nbsp;            }
+&nbsp;
+&nbsp;        /** Caches recipe data for later use. */
+&nbsp;        override suspend fun cacheViewed(recipe: Recipe): DomainResult&lt;Unit&gt; =
+<b class="nc">&nbsp;            writeSafely {</b>
+<b class="nc">&nbsp;                if (recipe.id.isBlank() || recipe.baseServings &lt;= 0) {</b>
+<b class="nc">&nbsp;                    return@writeSafely DomainResult.Failure(DomainError.InvalidInput(&quot;recipe&quot;, &quot;Некорректный рецепт&quot;))</b>
+&nbsp;                }
+<b class="nc">&nbsp;                dao.upsert(recipe.toEntity(json))</b>
+<b class="nc">&nbsp;                DomainResult.Success(Unit)</b>
+&nbsp;            }
+&nbsp;
+&nbsp;        /** Deletes a personal recipe by identifier. */
+&nbsp;        override suspend fun deletePersonal(recipeId: String): DomainResult&lt;Unit&gt; =
+<b class="nc">&nbsp;            writeSafely {</b>
+<b class="nc">&nbsp;                if (!recipeId.startsWith(&quot;personal:&quot;)) {</b>
+<b class="nc">&nbsp;                    return@writeSafely DomainResult.Failure(</b>
+<b class="nc">&nbsp;                        DomainError.InvalidInput(&quot;recipeId&quot;, &quot;Можно удалить только свой рецепт&quot;),</b>
+&nbsp;                    )
+&nbsp;                }
+<b class="nc">&nbsp;                if (plans.get(recipeId) != null) {</b>
+<b class="nc">&nbsp;                    return@writeSafely DomainResult.Failure(</b>
+<b class="nc">&nbsp;                        DomainError.Conflict(&quot;Сначала убери рецепт из плана приготовления&quot;),</b>
+&nbsp;                    )
+&nbsp;                }
+<b class="nc">&nbsp;                if (dao.deletePersonal(recipeId) == 0) {</b>
+<b class="nc">&nbsp;                    DomainResult.Failure(DomainError.NotFound(&quot;Recipe&quot;, recipeId))</b>
+&nbsp;                } else {
+<b class="nc">&nbsp;                    DomainResult.Success(Unit)</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

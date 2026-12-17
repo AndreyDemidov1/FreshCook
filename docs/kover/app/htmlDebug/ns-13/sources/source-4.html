@@ -1,0 +1,259 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > PhotoEditorViewModel</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.media</a>
+</div>
+
+<h1>Coverage Summary for Class: PhotoEditorViewModel (com.example.freshcook.presentation.media)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">PhotoEditorViewModel</td>
+<td class="coverageStat">
+  <span class="percent">
+    85,7%
+  </span>
+  <span class="absValue">
+    (6/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (6/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    88,2%
+  </span>
+  <span class="absValue">
+    (15/17)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    87,9%
+  </span>
+  <span class="absValue">
+    (124/141)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">PhotoEditorViewModel$selectPhoto$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (103/103)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    87,5%
+  </span>
+  <span class="absValue">
+    (7/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (6/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    90,5%
+  </span>
+  <span class="absValue">
+    (19/21)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    93%
+  </span>
+  <span class="absValue">
+    (227/244)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.media
+&nbsp;
+&nbsp;import androidx.lifecycle.SavedStateHandle
+&nbsp;import androidx.lifecycle.ViewModel
+&nbsp;import androidx.lifecycle.viewModelScope
+&nbsp;import com.example.freshcook.domain.usecase.ImportPhotoUseCase
+&nbsp;import dagger.hilt.android.lifecycle.HiltViewModel
+&nbsp;import kotlinx.coroutines.CancellationException
+&nbsp;import kotlinx.coroutines.flow.MutableStateFlow
+&nbsp;import kotlinx.coroutines.flow.asStateFlow
+&nbsp;import kotlinx.coroutines.launch
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;/** Image reference used by the photo editor before the surrounding form is saved. */
+&nbsp;internal data class PhotoDraft(
+&nbsp;    val initialized: Boolean = false,
+&nbsp;    val imageUri: String? = null,
+&nbsp;    val busy: Boolean = false,
+&nbsp;    val error: String? = null,
+&nbsp;)
+&nbsp;
+&nbsp;/** Manages photo editor UI state and delegates operations to domain use cases. */
+&nbsp;@HiltViewModel
+&nbsp;internal class PhotoEditorViewModel
+&nbsp;    @Inject
+&nbsp;    constructor(
+<b class="fc">&nbsp;        private val savedState: SavedStateHandle,</b>
+<b class="fc">&nbsp;        private val importPhoto: ImportPhotoUseCase,</b>
+<b class="fc">&nbsp;    ) : ViewModel() {</b>
+&nbsp;        private val _state =
+<b class="fc">&nbsp;            MutableStateFlow(</b>
+<b class="fc">&nbsp;                PhotoDraft(savedState[&quot;initialized&quot;] ?: false, savedState[&quot;imageUri&quot;]),</b>
+&nbsp;            )
+<b class="fc">&nbsp;        val state = _state.asStateFlow()</b>
+&nbsp;
+&nbsp;        /** Initializes the draft with the existing image reference. */
+&nbsp;        fun initialize(initialUri: String?) {
+<b class="fc">&nbsp;            if (!_state.value.initialized) updateImage(initialUri)</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Imports the selected image and updates the photo draft. */
+&nbsp;        fun selectPhoto(
+&nbsp;            source: String,
+<b class="fc">&nbsp;            onFinished: () -&gt; Unit = {},</b>
+&nbsp;        ) {
+<b class="pc">&nbsp;            if (_state.value.busy) {</b>
+<b class="nc">&nbsp;                onFinished()</b>
+&nbsp;                return
+&nbsp;            }
+<b class="fc">&nbsp;            _state.value = _state.value.copy(busy = true, error = null)</b>
+<b class="fc">&nbsp;            viewModelScope.launch {</b>
+&nbsp;                try {
+<b class="fc">&nbsp;                    updateImage(importPhoto(source))</b>
+&nbsp;                } catch (cancelled: CancellationException) {
+&nbsp;                    throw cancelled
+&nbsp;                } catch (_: Exception) {
+<b class="fc">&nbsp;                    _state.value = _state.value.copy(error = &quot;Не удалось прочитать фотографию. Выбери другое изображение.&quot;)</b>
+&nbsp;                } finally {
+<b class="fc">&nbsp;                    onFinished()</b>
+<b class="fc">&nbsp;                    _state.value = _state.value.copy(busy = false)</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Clears the photo editor error state. */
+&nbsp;        fun clearError() {
+<b class="nc">&nbsp;            _state.value = _state.value.copy(error = null)</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Removes the current image from the photo draft. */
+&nbsp;        fun remove() {
+<b class="pc">&nbsp;            if (!_state.value.busy) updateImage(null)</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        private fun updateImage(uri: String?) {
+<b class="fc">&nbsp;            savedState[&quot;imageUri&quot;] = uri</b>
+<b class="fc">&nbsp;            savedState[&quot;initialized&quot;] = true</b>
+<b class="fc">&nbsp;            _state.value = _state.value.copy(initialized = true, imageUri = uri, error = null)</b>
+&nbsp;        }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

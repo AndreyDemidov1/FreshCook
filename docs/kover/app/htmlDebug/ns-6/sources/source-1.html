@@ -1,0 +1,233 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > CatalogMappersKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.data.mapper</a>
+</div>
+
+<h1>Coverage Summary for Class: CatalogMappersKt (com.example.freshcook.data.mapper)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">CatalogMappersKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    42,2%
+  </span>
+  <span class="absValue">
+    (49/116)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    85%
+  </span>
+  <span class="absValue">
+    (51/60)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    71%
+  </span>
+  <span class="absValue">
+    (507/714)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.data.mapper
+&nbsp;
+&nbsp;import com.example.freshcook.data.remote.dto.ProductLookupDto
+&nbsp;import com.example.freshcook.data.remote.dto.RecipeDetailDto
+&nbsp;import com.example.freshcook.data.remote.dto.RecipeIngredientDto
+&nbsp;import com.example.freshcook.data.remote.dto.RecipeSummaryDto
+&nbsp;import com.example.freshcook.domain.model.CatalogRecipeSummary
+&nbsp;import com.example.freshcook.domain.model.MeasurementUnit
+&nbsp;import com.example.freshcook.domain.model.Product
+&nbsp;import com.example.freshcook.domain.model.Recipe
+&nbsp;import com.example.freshcook.domain.model.RecipeIngredient
+&nbsp;import java.math.BigDecimal
+&nbsp;
+&nbsp;/** id генерируется на уровне источника/хранилища, а не случайным образом внутри маппера. */
+&nbsp;fun ProductLookupDto.toDomain(localId: String): Product {
+<b class="pc">&nbsp;    require(localId.isNotBlank()) { &quot;Empty local product id&quot; }</b>
+<b class="fc">&nbsp;    require(barcode.matches(Regex(&quot;[0-9]{8,14}&quot;))) { &quot;Invalid GTIN&quot; }</b>
+<b class="fc">&nbsp;    val title = name?.trim().orEmpty().ifEmpty { &quot;Товар $barcode&quot; }</b>
+<b class="fc">&nbsp;    return Product(</b>
+<b class="fc">&nbsp;        id = localId,</b>
+<b class="fc">&nbsp;        name = title,</b>
+<b class="fc">&nbsp;        categoryId = null, // Категории Open Food Facts не являются ID категорий нашей БД.</b>
+<b class="fc">&nbsp;        gtin = barcode,</b>
+<b class="pc">&nbsp;        imageUrl = imageUrl?.takeIf { it.startsWith(&quot;https://&quot;) },</b>
+&nbsp;    )
+&nbsp;}
+&nbsp;
+&nbsp;/** Maps the receiver to the corresponding domain model. */
+&nbsp;fun RecipeSummaryDto.toDomain(): CatalogRecipeSummary {
+<b class="pc">&nbsp;    require(id.isNotBlank() &amp;&amp; name.isNotBlank()) { &quot;Recipe summary without id/name&quot; }</b>
+<b class="pc">&nbsp;    return CatalogRecipeSummary(id, name.trim(), imageUrl?.takeIf { it.startsWith(&quot;https://&quot;) })</b>
+&nbsp;}
+&nbsp;
+&nbsp;/**
+&nbsp; * TheMealDB часто отдаёт quantity=null даже при точном значении в measureText.
+&nbsp; * Восстанавливаем только однозначные метрические меры и количество штук.
+&nbsp; * &quot;1 bunch&quot; и &quot;3 tablespoons&quot; остаются исходным текстом до уточнения.
+&nbsp; */
+&nbsp;private fun parseExactMeasure(text: String): Pair&lt;BigDecimal, MeasurementUnit&gt;? {
+<b class="fc">&nbsp;    val match =</b>
+<b class="fc">&nbsp;        Regex(&quot;&quot;&quot;^\s*(\d+(?:[.,]\d+)?)\s*([\p{L}.]+)\s*$&quot;&quot;&quot;)</b>
+<b class="fc">&nbsp;            .matchEntire(text.lowercase()) ?: return null</b>
+<b class="pc">&nbsp;    val number = match.groupValues[1].replace(&#39;,&#39;, &#39;.&#39;).toBigDecimalOrNull() ?: return null</b>
+<b class="pc">&nbsp;    if (number.signum() &lt;= 0) return null</b>
+<b class="fc">&nbsp;    val unit =</b>
+<b class="pc">&nbsp;        when (match.groupValues[2].trimEnd(&#39;.&#39;)) {</b>
+<b class="fc">&nbsp;            &quot;g&quot;, &quot;gram&quot;, &quot;grams&quot;, &quot;г&quot; -&gt; MeasurementUnit.GRAM</b>
+<b class="nc">&nbsp;            &quot;kg&quot;, &quot;kilogram&quot;, &quot;kilograms&quot;, &quot;кг&quot; -&gt; MeasurementUnit.KILOGRAM</b>
+<b class="nc">&nbsp;            &quot;ml&quot;, &quot;milliliter&quot;, &quot;milliliters&quot;, &quot;мл&quot; -&gt; MeasurementUnit.MILLILITER</b>
+<b class="nc">&nbsp;            &quot;l&quot;, &quot;liter&quot;, &quot;liters&quot;, &quot;л&quot; -&gt; MeasurementUnit.LITER</b>
+<b class="nc">&nbsp;            &quot;piece&quot;, &quot;pieces&quot;, &quot;pc&quot;, &quot;pcs&quot;, &quot;шт&quot; -&gt; MeasurementUnit.PIECE</b>
+<b class="fc">&nbsp;            else -&gt; return null</b>
+&nbsp;        }
+<b class="fc">&nbsp;    return number to unit</b>
+&nbsp;}
+&nbsp;
+&nbsp;/** Неоднозначные единицы не преобразуются в граммы/штуки по догадке. */
+&nbsp;fun RecipeIngredientDto.toDomain(): RecipeIngredient {
+<b class="pc">&nbsp;    require(name.isNotBlank()) { &quot;Ingredient without name&quot; }</b>
+<b class="fc">&nbsp;    val explicitUnit =</b>
+<b class="pc">&nbsp;        when (unit?.trim()?.lowercase()) {</b>
+<b class="fc">&nbsp;            &quot;g&quot;, &quot;gram&quot;, &quot;grams&quot;, &quot;г&quot; -&gt; MeasurementUnit.GRAM</b>
+<b class="nc">&nbsp;            &quot;kg&quot;, &quot;kilogram&quot;, &quot;kilograms&quot;, &quot;кг&quot; -&gt; MeasurementUnit.KILOGRAM</b>
+<b class="nc">&nbsp;            &quot;ml&quot;, &quot;milliliter&quot;, &quot;milliliters&quot;, &quot;мл&quot; -&gt; MeasurementUnit.MILLILITER</b>
+<b class="nc">&nbsp;            &quot;l&quot;, &quot;liter&quot;, &quot;liters&quot;, &quot;л&quot; -&gt; MeasurementUnit.LITER</b>
+<b class="nc">&nbsp;            &quot;piece&quot;, &quot;pieces&quot;, &quot;pcs&quot;, &quot;шт&quot;, &quot;шт.&quot; -&gt; MeasurementUnit.PIECE</b>
+<b class="fc">&nbsp;            else -&gt; MeasurementUnit.UNKNOWN</b>
+&nbsp;        }
+<b class="fc">&nbsp;    val parsed = parseExactMeasure(measureText)</b>
+<b class="pc">&nbsp;    val resolvedUnit = if (explicitUnit == MeasurementUnit.UNKNOWN) parsed?.second ?: explicitUnit else explicitUnit</b>
+<b class="pc">&nbsp;    val explicitQuantity = quantity?.takeIf { it &gt; 0 }?.let { BigDecimal(it.toString()) }</b>
+<b class="fc">&nbsp;    val resolvedQuantity =</b>
+<b class="fc">&nbsp;        when {</b>
+<b class="fc">&nbsp;            resolvedUnit == MeasurementUnit.UNKNOWN -&gt; null</b>
+<b class="fc">&nbsp;            explicitQuantity != null -&gt; explicitQuantity</b>
+<b class="pc">&nbsp;            parsed?.second == resolvedUnit -&gt; parsed.first</b>
+<b class="nc">&nbsp;            else -&gt; null</b>
+&nbsp;        }
+<b class="fc">&nbsp;    return RecipeIngredient(</b>
+<b class="fc">&nbsp;        name = name.trim(),</b>
+<b class="fc">&nbsp;        quantity = resolvedQuantity,</b>
+<b class="fc">&nbsp;        unit = resolvedUnit,</b>
+<b class="pc">&nbsp;        originalMeasureText = measureText.ifBlank { null },</b>
+&nbsp;    )
+&nbsp;}
+&nbsp;
+&nbsp;/** Maps the receiver to the corresponding domain model. */
+&nbsp;fun RecipeDetailDto.toDomain(): Recipe {
+<b class="pc">&nbsp;    require(id.isNotBlank() &amp;&amp; name.isNotBlank()) { &quot;Recipe details without id/name&quot; }</b>
+<b class="fc">&nbsp;    return Recipe(</b>
+<b class="fc">&nbsp;        id = id,</b>
+<b class="fc">&nbsp;        title = name.trim(),</b>
+&nbsp;        // В TheMealDB нет числа порций. Техническая базовая порция = 1,
+&nbsp;        // но для расчёта покупок количества надо подтвердить (quantity=null).
+<b class="fc">&nbsp;        baseServings = 1,</b>
+<b class="fc">&nbsp;        ingredients = ingredients.map { it.toDomain() },</b>
+&nbsp;        steps =
+<b class="pc">&nbsp;            instructions</b>
+<b class="pc">&nbsp;                .orEmpty()</b>
+<b class="fc">&nbsp;                .trim()</b>
+<b class="pc">&nbsp;                .takeIf { it.isNotBlank() }</b>
+<b class="pc">&nbsp;                ?.let { listOf(it) } ?: emptyList(),</b>
+<b class="pc">&nbsp;        imageUrl = imageUrl?.takeIf { it.startsWith(&quot;https://&quot;) },</b>
+&nbsp;    )
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

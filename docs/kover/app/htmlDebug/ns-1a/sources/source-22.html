@@ -1,0 +1,171 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > FreshCookPersonalRecipeRowPreviewsKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.ui.components</a>
+</div>
+
+<h1>Coverage Summary for Class: FreshCookPersonalRecipeRowPreviewsKt (com.example.freshcook.presentation.ui.components)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">FreshCookPersonalRecipeRowPreviewsKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/147)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.ui.components
+&nbsp;
+&nbsp;import androidx.compose.foundation.layout.Arrangement
+&nbsp;import androidx.compose.foundation.layout.Column
+&nbsp;import androidx.compose.foundation.layout.fillMaxWidth
+&nbsp;import androidx.compose.foundation.layout.padding
+&nbsp;import androidx.compose.material3.MaterialTheme
+&nbsp;import androidx.compose.material3.Surface
+&nbsp;import androidx.compose.material3.Text
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.ui.Modifier
+&nbsp;import androidx.compose.ui.tooling.preview.Preview
+&nbsp;import androidx.compose.ui.unit.dp
+&nbsp;import com.example.freshcook.R
+&nbsp;import com.example.freshcook.presentation.ui.theme.FreshCookTheme
+&nbsp;
+&nbsp;/** Личная коллекция: рецепт с фотографией и без неё. */
+&nbsp;@Composable
+<b class="nc">&nbsp;private fun PersonalRecipeSamples() {</b>
+<b class="nc">&nbsp;    Surface(color = MaterialTheme.colorScheme.background) {</b>
+&nbsp;        Column(
+&nbsp;            modifier = Modifier.fillMaxWidth().padding(22.dp),
+&nbsp;            verticalArrangement = Arrangement.spacedBy(10.dp),
+&nbsp;        ) {
+&nbsp;            FreshCookPersonalRecipeRow(
+&nbsp;                name = &quot;Паста с грибами&quot;,
+&nbsp;                description = &quot;В избранном · 25 минут&quot;,
+&nbsp;                imageRes = R.drawable.img_pasta_mushrooms,
+&nbsp;                onClick = {},
+&nbsp;            )
+&nbsp;            FreshCookPersonalRecipeRow(
+&nbsp;                name = &quot;Мой рецепт&quot;,
+&nbsp;                description = &quot;Свой рецепт · 15 минут&quot;,
+&nbsp;                onClick = {},
+&nbsp;            )
+&nbsp;        }
+&nbsp;    }
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;@Preview(name = &quot;Personal recipes – Light&quot;, showBackground = true, widthDp = 390)
+&nbsp;@Composable
+<b class="nc">&nbsp;private fun PersonalRecipesLightPreview() {</b>
+<b class="nc">&nbsp;    FreshCookTheme(darkTheme = false) { PersonalRecipeSamples() }</b>
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;@Preview(name = &quot;Personal recipes – Dark&quot;, showBackground = true, widthDp = 390)
+&nbsp;@Composable
+<b class="nc">&nbsp;private fun PersonalRecipesDarkPreview() {</b>
+<b class="nc">&nbsp;    FreshCookTheme(darkTheme = true) { PersonalRecipeSamples() }</b>
+<b class="nc">&nbsp;}</b>
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

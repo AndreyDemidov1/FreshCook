@@ -1,0 +1,153 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > GtinKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.domain.common</a>
+</div>
+
+<h1>Coverage Summary for Class: GtinKt (com.example.freshcook.domain.common)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">GtinKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    90,9%
+  </span>
+  <span class="absValue">
+    (20/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (15/15)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    98,7%
+  </span>
+  <span class="absValue">
+    (152/154)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.domain.common
+&nbsp;
+&nbsp;/** Причина некорректного GTIN; пустой код допустим только в необязательном поле. */
+&nbsp;fun gtinValidationError(code: String): String? =
+<b class="fc">&nbsp;    when {</b>
+<b class="pc">&nbsp;        code.any { it !in &#39;0&#39;..&#39;9&#39; } -&gt; &quot;Штрихкод должен содержать только цифры&quot;</b>
+<b class="fc">&nbsp;        code.length !in setOf(8, 12, 13, 14) -&gt; &quot;Штрихкод должен содержать 8, 12, 13 или 14 цифр&quot;</b>
+<b class="fc">&nbsp;        !isValidGtin(code) -&gt; &quot;Неверная контрольная цифра GTIN&quot;</b>
+<b class="fc">&nbsp;        else -&gt; null</b>
+&nbsp;    }
+&nbsp;
+&nbsp;/** Проверка контрольной цифры GTIN-8/12/13/14. */
+&nbsp;fun isValidGtin(code: String): Boolean {
+<b class="pc">&nbsp;    if (code.length !in setOf(8, 12, 13, 14) || code.any { it !in &#39;0&#39;..&#39;9&#39; }) return false</b>
+&nbsp;
+<b class="fc">&nbsp;    val checksumSum =</b>
+<b class="fc">&nbsp;        code</b>
+<b class="fc">&nbsp;            .dropLast(1)</b>
+<b class="fc">&nbsp;            .reversed()</b>
+<b class="fc">&nbsp;            .mapIndexed { index, char -&gt;</b>
+<b class="fc">&nbsp;                (char - &#39;0&#39;) * if (index % 2 == 0) 3 else 1</b>
+<b class="fc">&nbsp;            }.sum()</b>
+<b class="fc">&nbsp;    val checkDigit = (10 - checksumSum % 10) % 10</b>
+<b class="fc">&nbsp;    return checkDigit == code.last() - &#39;0&#39;</b>
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

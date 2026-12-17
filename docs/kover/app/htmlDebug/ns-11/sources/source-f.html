@@ -1,0 +1,201 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > PlannedRecipe</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.calendar</a>
+</div>
+
+<h1>Coverage Summary for Class: PlannedRecipe (com.example.freshcook.presentation.calendar)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">PlannedRecipe</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (12/12)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.calendar
+&nbsp;
+&nbsp;import androidx.lifecycle.ViewModel
+&nbsp;import androidx.lifecycle.viewModelScope
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.model.MealPlanSelection
+&nbsp;import com.example.freshcook.domain.model.Recipe
+&nbsp;import com.example.freshcook.domain.usecase.GenerateShoppingListUseCase
+&nbsp;import com.example.freshcook.domain.usecase.GetRecipeDetailsUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ObserveMealPlanUseCase
+&nbsp;import com.example.freshcook.domain.usecase.RemoveFromMealPlanUseCase
+&nbsp;import com.example.freshcook.presentation.common.userMessage
+&nbsp;import dagger.hilt.android.lifecycle.HiltViewModel
+&nbsp;import kotlinx.coroutines.ExperimentalCoroutinesApi
+&nbsp;import kotlinx.coroutines.flow.MutableSharedFlow
+&nbsp;import kotlinx.coroutines.flow.SharingStarted
+&nbsp;import kotlinx.coroutines.flow.StateFlow
+&nbsp;import kotlinx.coroutines.flow.asSharedFlow
+&nbsp;import kotlinx.coroutines.flow.mapLatest
+&nbsp;import kotlinx.coroutines.flow.stateIn
+&nbsp;import kotlinx.coroutines.launch
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;/** Recipe information and selected portions displayed in the meal plan. */
+<b class="fc">&nbsp;data class PlannedRecipe(</b>
+<b class="fc">&nbsp;    val selection: MealPlanSelection,</b>
+<b class="fc">&nbsp;    val recipe: Recipe?,</b>
+&nbsp;)
+&nbsp;
+&nbsp;/** Manages meal plan UI state and delegates operations to domain use cases. */
+&nbsp;@OptIn(ExperimentalCoroutinesApi::class)
+&nbsp;@HiltViewModel
+&nbsp;class MealPlanViewModel
+&nbsp;    @Inject
+&nbsp;    constructor(
+&nbsp;        observe: ObserveMealPlanUseCase,
+&nbsp;        private val details: GetRecipeDetailsUseCase,
+&nbsp;        private val remove: RemoveFromMealPlanUseCase,
+&nbsp;        private val generate: GenerateShoppingListUseCase,
+&nbsp;    ) : ViewModel() {
+&nbsp;        private val notifications = MutableSharedFlow&lt;String&gt;(extraBufferCapacity = 1)
+&nbsp;        val messages = notifications.asSharedFlow()
+&nbsp;        val items: StateFlow&lt;List&lt;PlannedRecipe&gt;&gt; =
+&nbsp;            observe()
+&nbsp;                .mapLatest { selected -&gt;
+&nbsp;                    selected.map { selection -&gt;
+&nbsp;                        val recipe =
+&nbsp;                            when (val result = details(selection.recipeId)) {
+&nbsp;                                is DomainResult.Success -&gt; result.value
+&nbsp;                                is DomainResult.Failure -&gt; null
+&nbsp;                            }
+&nbsp;                        PlannedRecipe(selection, recipe)
+&nbsp;                    }
+&nbsp;                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+&nbsp;
+&nbsp;        /** Removes the selected recipe from the meal plan. */
+&nbsp;        fun removeRecipe(id: String) {
+&nbsp;            viewModelScope.launch {
+&nbsp;                when (val result = remove(id)) {
+&nbsp;                    is DomainResult.Failure -&gt; {
+&nbsp;                        notifications.emit(result.error.userMessage())
+&nbsp;                    }
+&nbsp;
+&nbsp;                    is DomainResult.Success -&gt; {
+&nbsp;                        when (val shopping = generate()) {
+&nbsp;                            is DomainResult.Failure -&gt; {
+&nbsp;                                notifications.emit(
+&nbsp;                                    &quot;Рецепт удалён, но список покупок не пересчитан: ${shopping.error.userMessage()}&quot;,
+&nbsp;                                )
+&nbsp;                            }
+&nbsp;
+&nbsp;                            is DomainResult.Success -&gt; {
+&nbsp;                                notifications.emit(&quot;Рецепт удалён из плана&quot;)
+&nbsp;                            }
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,192 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > FreshCookCategoryCardKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.ui.components</a>
+</div>
+
+<h1>Coverage Summary for Class: FreshCookCategoryCardKt (com.example.freshcook.presentation.ui.components)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">FreshCookCategoryCardKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/28)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/426)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.ui.components
+&nbsp;
+&nbsp;import androidx.annotation.DrawableRes
+&nbsp;import androidx.compose.foundation.BorderStroke
+&nbsp;import androidx.compose.foundation.layout.Arrangement
+&nbsp;import androidx.compose.foundation.layout.Column
+&nbsp;import androidx.compose.foundation.layout.fillMaxWidth
+&nbsp;import androidx.compose.foundation.layout.heightIn
+&nbsp;import androidx.compose.foundation.layout.padding
+&nbsp;import androidx.compose.foundation.shape.RoundedCornerShape
+&nbsp;import androidx.compose.material3.Card
+&nbsp;import androidx.compose.material3.CardDefaults
+&nbsp;import androidx.compose.material3.MaterialTheme
+&nbsp;import androidx.compose.material3.Text
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.ui.Modifier
+&nbsp;import androidx.compose.ui.platform.LocalResources
+&nbsp;import androidx.compose.ui.text.font.FontWeight
+&nbsp;import androidx.compose.ui.unit.dp
+&nbsp;import androidx.compose.ui.unit.sp
+&nbsp;import com.example.freshcook.R
+&nbsp;import com.example.freshcook.presentation.common.russianPlural
+&nbsp;
+&nbsp;/** Renders the category card component using the supplied values and callbacks. */
+&nbsp;@Composable
+&nbsp;fun FreshCookCategoryCard(
+&nbsp;    name: String,
+&nbsp;    itemCount: Int,
+&nbsp;    @DrawableRes iconRes: Int,
+&nbsp;    onClick: () -&gt; Unit,
+<b class="nc">&nbsp;    modifier: Modifier = Modifier,</b>
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    Card(</b>
+<b class="nc">&nbsp;        onClick = onClick,</b>
+<b class="nc">&nbsp;        modifier = modifier.heightIn(min = 104.dp),</b>
+<b class="nc">&nbsp;        shape = RoundedCornerShape(15.dp),</b>
+<b class="nc">&nbsp;        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),</b>
+<b class="nc">&nbsp;        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),</b>
+<b class="nc">&nbsp;    ) {</b>
+<b class="nc">&nbsp;        Column(</b>
+<b class="nc">&nbsp;            modifier = Modifier.fillMaxWidth().padding(12.dp),</b>
+<b class="nc">&nbsp;            verticalArrangement = Arrangement.spacedBy(6.dp),</b>
+&nbsp;        ) {
+<b class="nc">&nbsp;            FreshCookIconTile(iconRes = iconRes, size = 54.dp, iconSize = 40.dp)</b>
+<b class="nc">&nbsp;            Text(</b>
+<b class="nc">&nbsp;                text = name,</b>
+<b class="nc">&nbsp;                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),</b>
+<b class="nc">&nbsp;                fontWeight = FontWeight.SemiBold,</b>
+&nbsp;            )
+<b class="nc">&nbsp;            Text(</b>
+&nbsp;                text =
+<b class="nc">&nbsp;                    russianPlural(</b>
+<b class="nc">&nbsp;                        itemCount,</b>
+<b class="nc">&nbsp;                        texts.getString(R.string.product_count_one, itemCount),</b>
+<b class="nc">&nbsp;                        texts.getString(R.string.product_count_few, itemCount),</b>
+<b class="nc">&nbsp;                        texts.getString(R.string.product_count_many, itemCount),</b>
+&nbsp;                    ),
+<b class="nc">&nbsp;                color = MaterialTheme.colorScheme.onSurfaceVariant,</b>
+<b class="nc">&nbsp;                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),</b>
+&nbsp;            )
+<b class="nc">&nbsp;        }</b>
+&nbsp;    }
+<b class="nc">&nbsp;}</b>
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

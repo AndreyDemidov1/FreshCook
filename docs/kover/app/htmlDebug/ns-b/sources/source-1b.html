@@ -1,0 +1,350 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > PresentationUseCasesModule</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.di</a>
+</div>
+
+<h1>Coverage Summary for Class: PresentationUseCasesModule (com.example.freshcook.di)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">PresentationUseCasesModule</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/39)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/39)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/174)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.di
+&nbsp;
+&nbsp;import com.example.freshcook.domain.repository.AuthRepository
+&nbsp;import com.example.freshcook.domain.repository.EmailAuthRepository
+&nbsp;import com.example.freshcook.domain.repository.MealPlanRepository
+&nbsp;import com.example.freshcook.domain.repository.ProductRepository
+&nbsp;import com.example.freshcook.domain.repository.ProductStockWriter
+&nbsp;import com.example.freshcook.domain.repository.ProfileAvatarRepository
+&nbsp;import com.example.freshcook.domain.repository.RecipeRepository
+&nbsp;import com.example.freshcook.domain.repository.SettingsRepository
+&nbsp;import com.example.freshcook.domain.repository.ShoppingRepository
+&nbsp;import com.example.freshcook.domain.repository.StockRepository
+&nbsp;import com.example.freshcook.domain.usecase.CalculateMissingIngredientsUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ChangePasswordFromEmailUseCase
+&nbsp;import com.example.freshcook.domain.usecase.CreatePersonalRecipeUseCase
+&nbsp;import com.example.freshcook.domain.usecase.CreateProductWithStockUseCase
+&nbsp;import com.example.freshcook.domain.usecase.DeleteAccountUseCase
+&nbsp;import com.example.freshcook.domain.usecase.DeletePersonalRecipeUseCase
+&nbsp;import com.example.freshcook.domain.usecase.DeleteProductStockUseCase
+&nbsp;import com.example.freshcook.domain.usecase.EditProductStockUseCase
+&nbsp;import com.example.freshcook.domain.usecase.GenerateShoppingListUseCase
+&nbsp;import com.example.freshcook.domain.usecase.GetExpiringProductsUseCase
+&nbsp;import com.example.freshcook.domain.usecase.GetPlannedPortionsUseCase
+&nbsp;import com.example.freshcook.domain.usecase.GetRecipeDetailsUseCase
+&nbsp;import com.example.freshcook.domain.usecase.GetSavedRecipesUseCase
+&nbsp;import com.example.freshcook.domain.usecase.LookupProductUseCase
+&nbsp;import com.example.freshcook.domain.usecase.LookupProductWithSessionUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ManageManualShoppingItemUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ObserveCurrentUserUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ObserveMealPlanUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ObserveProfileAvatarUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ObserveShoppingItemsUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ObserveStockEntriesUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ObserveUserSettingsUseCase
+&nbsp;import com.example.freshcook.domain.usecase.RegisterUseCase
+&nbsp;import com.example.freshcook.domain.usecase.RemoveFromMealPlanUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ResendConfirmationUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ResetPasswordUseCase
+&nbsp;import com.example.freshcook.domain.usecase.RestoreSessionUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SaveProfileAvatarUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SearchRecipesUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SelectRecipeUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SetExpiryNotificationsUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SetShoppingItemCheckedUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SetThemeModeUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SignInUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SignOutUseCase
+&nbsp;import com.example.freshcook.domain.usecase.UpdateProfileNameUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ValidateAuthUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ValidateProductInputUseCase
+&nbsp;import com.example.freshcook.domain.usecase.VerifyEmailCodeUseCase
+&nbsp;import dagger.Module
+&nbsp;import dagger.Provides
+&nbsp;import dagger.hilt.InstallIn
+&nbsp;import dagger.hilt.components.SingletonComponent
+&nbsp;
+&nbsp;/** Hilt providers constructing domain use cases from their dependencies. */
+&nbsp;@Module
+&nbsp;@InstallIn(SingletonComponent::class)
+&nbsp;object PresentationUseCasesModule {
+&nbsp;    /** Provides lookup product for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideLookupProduct(repository: ProductRepository) = LookupProductUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides create personal recipe for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideCreatePersonalRecipe(repository: RecipeRepository) = CreatePersonalRecipeUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides delete personal recipe for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideDeletePersonalRecipe(repository: RecipeRepository) = DeletePersonalRecipeUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides edit product stock for dependency injection. */
+&nbsp;    @Provides fun provideEditProductStock(
+&nbsp;        writer: ProductStockWriter,
+&nbsp;        validator: ValidateProductInputUseCase,
+<b class="nc">&nbsp;    ) = EditProductStockUseCase(writer, validator)</b>
+&nbsp;
+&nbsp;    /** Provides delete product stock for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideDeleteProductStock(writer: ProductStockWriter) = DeleteProductStockUseCase(writer)</b>
+&nbsp;
+&nbsp;    /** Provides observe profile avatar for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideObserveProfileAvatar(repository: ProfileAvatarRepository) = ObserveProfileAvatarUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides save profile avatar for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideSaveProfileAvatar(repository: ProfileAvatarRepository) = SaveProfileAvatarUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides observe current user for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideObserveCurrentUser(repository: AuthRepository) = ObserveCurrentUserUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides restore session for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideRestoreSession(repository: AuthRepository) = RestoreSessionUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides sign out for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideSignOut(repository: AuthRepository) = SignOutUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides delete account for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideDeleteAccount(repository: AuthRepository) = DeleteAccountUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides lookup with session for dependency injection. */
+&nbsp;    @Provides fun provideLookupWithSession(
+&nbsp;        lookup: LookupProductUseCase,
+&nbsp;        auth: AuthRepository,
+<b class="nc">&nbsp;    ) = LookupProductWithSessionUseCase(lookup, auth)</b>
+&nbsp;
+&nbsp;    /** Provides verify email code for dependency injection. */
+&nbsp;    @Provides fun provideVerifyEmailCode(
+&nbsp;        repository: EmailAuthRepository,
+&nbsp;        validator: ValidateAuthUseCase,
+<b class="nc">&nbsp;    ) = VerifyEmailCodeUseCase(repository, validator)</b>
+&nbsp;
+&nbsp;    /** Provides change password from email for dependency injection. */
+&nbsp;    @Provides fun provideChangePasswordFromEmail(
+&nbsp;        repository: EmailAuthRepository,
+&nbsp;        validator: ValidateAuthUseCase,
+<b class="nc">&nbsp;    ) = ChangePasswordFromEmailUseCase(repository, validator)</b>
+&nbsp;
+&nbsp;    /** Provides resend confirmation for dependency injection. */
+&nbsp;    @Provides fun provideResendConfirmation(
+&nbsp;        repository: EmailAuthRepository,
+&nbsp;        validator: ValidateAuthUseCase,
+<b class="nc">&nbsp;    ) = ResendConfirmationUseCase(repository, validator)</b>
+&nbsp;
+&nbsp;    /** Provides auth validator for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideAuthValidator() = ValidateAuthUseCase()</b>
+&nbsp;
+&nbsp;    /** Provides product validator for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideProductValidator() = ValidateProductInputUseCase()</b>
+&nbsp;
+&nbsp;    /** Provides sign in for dependency injection. */
+&nbsp;    @Provides fun provideSignIn(
+&nbsp;        repository: AuthRepository,
+&nbsp;        validator: ValidateAuthUseCase,
+<b class="nc">&nbsp;    ) = SignInUseCase(repository, validator)</b>
+&nbsp;
+&nbsp;    /** Provides register for dependency injection. */
+&nbsp;    @Provides fun provideRegister(
+&nbsp;        repository: AuthRepository,
+&nbsp;        validator: ValidateAuthUseCase,
+<b class="nc">&nbsp;    ) = RegisterUseCase(repository, validator)</b>
+&nbsp;
+&nbsp;    /** Provides reset password for dependency injection. */
+&nbsp;    @Provides fun provideResetPassword(
+&nbsp;        repository: AuthRepository,
+&nbsp;        validator: ValidateAuthUseCase,
+<b class="nc">&nbsp;    ) = ResetPasswordUseCase(repository, validator)</b>
+&nbsp;
+&nbsp;    /** Provides profile update for dependency injection. */
+&nbsp;    @Provides fun provideProfileUpdate(
+&nbsp;        repository: AuthRepository,
+&nbsp;        validator: ValidateAuthUseCase,
+<b class="nc">&nbsp;    ) = UpdateProfileNameUseCase(repository, validator)</b>
+&nbsp;
+&nbsp;    /** Provides create product for dependency injection. */
+&nbsp;    @Provides fun provideCreateProduct(
+&nbsp;        writer: ProductStockWriter,
+&nbsp;        validator: ValidateProductInputUseCase,
+<b class="nc">&nbsp;    ) = CreateProductWithStockUseCase(writer, validator)</b>
+&nbsp;
+&nbsp;    /** Provides observe plan for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideObservePlan(repository: MealPlanRepository) = ObserveMealPlanUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides get planned portions for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideGetPlannedPortions(repository: MealPlanRepository) = GetPlannedPortionsUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides remove from plan for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideRemoveFromPlan(repository: MealPlanRepository) = RemoveFromMealPlanUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides expiring products for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideExpiringProducts(repository: StockRepository) = GetExpiringProductsUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides notifications for dependency injection. */
+<b class="nc">&nbsp;    @Provides fun provideNotifications(repository: SettingsRepository) = SetExpiryNotificationsUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides observe stock entries for dependency injection. */
+&nbsp;    @Provides
+<b class="nc">&nbsp;    fun provideObserveStockEntries(repository: StockRepository) = ObserveStockEntriesUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides observe settings for dependency injection. */
+&nbsp;    @Provides
+<b class="nc">&nbsp;    fun provideObserveSettings(repository: SettingsRepository) = ObserveUserSettingsUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides set theme mode for dependency injection. */
+&nbsp;    @Provides
+<b class="nc">&nbsp;    fun provideSetThemeMode(repository: SettingsRepository) = SetThemeModeUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides get saved recipes for dependency injection. */
+&nbsp;    @Provides
+<b class="nc">&nbsp;    fun provideGetSavedRecipes(repository: RecipeRepository) = GetSavedRecipesUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides search recipes for dependency injection. */
+&nbsp;    @Provides
+<b class="nc">&nbsp;    fun provideSearchRecipes(repository: RecipeRepository) = SearchRecipesUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides get recipe details for dependency injection. */
+&nbsp;    @Provides
+<b class="nc">&nbsp;    fun provideGetRecipeDetails(repository: RecipeRepository) = GetRecipeDetailsUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides select recipe for dependency injection. */
+&nbsp;    @Provides
+&nbsp;    fun provideSelectRecipe(
+&nbsp;        plan: MealPlanRepository,
+&nbsp;        details: GetRecipeDetailsUseCase,
+<b class="nc">&nbsp;    ) = SelectRecipeUseCase(plan, details)</b>
+&nbsp;
+&nbsp;    /** Provides observe shopping items for dependency injection. */
+&nbsp;    @Provides
+<b class="nc">&nbsp;    fun provideObserveShoppingItems(repository: ShoppingRepository) = ObserveShoppingItemsUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides manage shopping items for dependency injection. */
+&nbsp;    @Provides
+<b class="nc">&nbsp;    fun provideManageShoppingItems(repository: ShoppingRepository) = ManageManualShoppingItemUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides set shopping item checked for dependency injection. */
+&nbsp;    @Provides
+<b class="nc">&nbsp;    fun provideSetShoppingItemChecked(repository: ShoppingRepository) = SetShoppingItemCheckedUseCase(repository)</b>
+&nbsp;
+&nbsp;    /** Provides calculate missing for dependency injection. */
+&nbsp;    @Provides
+&nbsp;    fun provideCalculateMissing(
+&nbsp;        plan: MealPlanRepository,
+&nbsp;        details: GetRecipeDetailsUseCase,
+&nbsp;        stock: StockRepository,
+<b class="nc">&nbsp;    ) = CalculateMissingIngredientsUseCase(plan, details, stock)</b>
+&nbsp;
+&nbsp;    /** Provides generate shopping for dependency injection. */
+&nbsp;    @Provides
+&nbsp;    fun provideGenerateShopping(
+&nbsp;        calculate: CalculateMissingIngredientsUseCase,
+&nbsp;        shopping: ShoppingRepository,
+<b class="nc">&nbsp;    ) = GenerateShoppingListUseCase(calculate, shopping)</b>
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

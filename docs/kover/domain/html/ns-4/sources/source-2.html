@@ -1,0 +1,162 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > AddStockBatchUseCaseKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.domain.usecase</a>
+</div>
+
+<h1>Coverage Summary for Class: AddStockBatchUseCaseKt (com.example.freshcook.domain.usecase)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">AddStockBatchUseCaseKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    60%
+  </span>
+  <span class="absValue">
+    (6/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    61,1%
+  </span>
+  <span class="absValue">
+    (33/54)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.domain.usecase
+&nbsp;
+&nbsp;import com.example.freshcook.domain.common.DomainError
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.model.StockBatch
+&nbsp;import com.example.freshcook.domain.model.UnitFamily
+&nbsp;import com.example.freshcook.domain.repository.ProductRepository
+&nbsp;import com.example.freshcook.domain.repository.StockRepository
+&nbsp;
+&nbsp;/** Validates a stock batch before adding it to the pantry. */
+&nbsp;class AddStockBatchUseCase(
+&nbsp;    private val stockRepository: StockRepository,
+&nbsp;    private val productRepository: ProductRepository,
+&nbsp;) {
+&nbsp;    /** Validates a stock batch before adding it to the pantry. */
+&nbsp;    suspend operator fun invoke(batch: StockBatch): DomainResult&lt;Unit&gt; {
+&nbsp;        validateBatch(batch)?.let { return DomainResult.Failure(it) }
+&nbsp;        if (productRepository.getProduct(batch.productId) == null) {
+&nbsp;            return DomainResult.Failure(DomainError.NotFound(&quot;Product&quot;, batch.productId))
+&nbsp;        }
+&nbsp;        if (stockRepository.getBatch(batch.id) != null) return DomainResult.Failure(DomainError.Conflict(&quot;Партия уже существует&quot;))
+&nbsp;        return stockRepository.addBatch(batch)
+&nbsp;    }
+&nbsp;}
+&nbsp;
+&nbsp;/** Checks a stock batch and returns a domain error if its values are invalid. */
+&nbsp;internal fun validateBatch(batch: StockBatch): DomainError? =
+<b class="fc">&nbsp;    when {</b>
+<b class="pc">&nbsp;        batch.id.isBlank() || batch.productId.isBlank() -&gt; DomainError.InvalidInput(&quot;id&quot;, &quot;Отсутствует ID партии или продукта&quot;)</b>
+<b class="pc">&nbsp;        batch.storageZoneId.isBlank() -&gt; DomainError.InvalidInput(&quot;storageZoneId&quot;, &quot;Не указано место хранения&quot;)</b>
+<b class="fc">&nbsp;        batch.quantity.signum() &lt; 0 -&gt; DomainError.InvalidInput(&quot;quantity&quot;, &quot;Остаток не может быть отрицательным&quot;)</b>
+<b class="pc">&nbsp;        batch.unit.family == UnitFamily.UNRESOLVED -&gt; DomainError.InvalidInput(&quot;unit&quot;, &quot;Для партии требуется точная единица измерения&quot;)</b>
+<b class="fc">&nbsp;        else -&gt; null</b>
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

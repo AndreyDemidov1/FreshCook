@@ -5,10 +5,13 @@ import com.example.freshcook.data.local.mapper.toEntity
 import com.example.freshcook.data.local.mapper.toSearchCache
 import com.example.freshcook.data.local.mapper.toSummaries
 import com.example.freshcook.domain.model.CatalogRecipeSummary
+import com.example.freshcook.domain.model.MealPlanSelection
 import com.example.freshcook.domain.model.MeasurementUnit
 import com.example.freshcook.domain.model.Product
 import com.example.freshcook.domain.model.Recipe
 import com.example.freshcook.domain.model.RecipeIngredient
+import com.example.freshcook.domain.model.ShoppingItem
+import com.example.freshcook.domain.model.ShoppingSource
 import com.example.freshcook.domain.model.StockBatch
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -88,5 +91,19 @@ class LocalMappersTest {
         val cache = input.toSearchCache("суп", 100L, json)
         assertEquals(100L, cache.updatedAtEpochMillis)
         assertEquals(input, cache.toSummaries(json))
+    }
+
+    /** Meal plan persistence preserves the requested portions. */
+    @Test
+    fun mealPlanRoundTripPreservesPortions() {
+        val input = MealPlanSelection("personal:1", 12)
+        assertEquals(input, input.toEntity().toDomain())
+    }
+
+    /** Shopping persistence preserves exact quantity, source and checked state. */
+    @Test
+    fun shoppingRoundTripPreservesState() {
+        val input = ShoppingItem("item", "Milk", BigDecimal("0.125"), MeasurementUnit.LITER, ShoppingSource.MANUAL, true, "p1")
+        assertEquals(input, input.toEntity().toDomain())
     }
 }

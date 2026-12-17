@@ -1,0 +1,474 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > RecipeDetailsViewModel</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.recipes</a>
+</div>
+
+<h1>Coverage Summary for Class: RecipeDetailsViewModel (com.example.freshcook.presentation.recipes)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">RecipeDetailsViewModel</td>
+<td class="coverageStat">
+  <span class="percent">
+    83,3%
+  </span>
+  <span class="absValue">
+    (5/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (19/38)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    79,5%
+  </span>
+  <span class="absValue">
+    (31/39)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    89,1%
+  </span>
+  <span class="absValue">
+    (237/266)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">RecipeDetailsViewModel$addToPlan$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    42,9%
+  </span>
+  <span class="absValue">
+    (6/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    51,7%
+  </span>
+  <span class="absValue">
+    (15/29)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    57,1%
+  </span>
+  <span class="absValue">
+    (133/233)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">RecipeDetailsViewModel$deletePersonalRecipe$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (2/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66,7%
+  </span>
+  <span class="absValue">
+    (4/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    62,2%
+  </span>
+  <span class="absValue">
+    (69/111)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">RecipeDetailsViewModel$reload$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    91,7%
+  </span>
+  <span class="absValue">
+    (11/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    91,8%
+  </span>
+  <span class="absValue">
+    (90/98)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    88,9%
+  </span>
+  <span class="absValue">
+    (8/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    53,2%
+  </span>
+  <span class="absValue">
+    (33/62)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    70,9%
+  </span>
+  <span class="absValue">
+    (61/86)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    74,7%
+  </span>
+  <span class="absValue">
+    (529/708)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.recipes
+&nbsp;
+&nbsp;import androidx.lifecycle.SavedStateHandle
+&nbsp;import androidx.lifecycle.ViewModel
+&nbsp;import androidx.lifecycle.viewModelScope
+&nbsp;import androidx.navigation.toRoute
+&nbsp;import com.example.freshcook.domain.common.DomainError
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.model.Recipe
+&nbsp;import com.example.freshcook.domain.usecase.DeletePersonalRecipeUseCase
+&nbsp;import com.example.freshcook.domain.usecase.GenerateShoppingListUseCase
+&nbsp;import com.example.freshcook.domain.usecase.GetPlannedPortionsUseCase
+&nbsp;import com.example.freshcook.domain.usecase.GetRecipeDetailsUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SelectRecipeUseCase
+&nbsp;import com.example.freshcook.presentation.common.userMessage
+&nbsp;import com.example.freshcook.presentation.navigation.RecipeDetailsRoute
+&nbsp;import dagger.hilt.android.lifecycle.HiltViewModel
+&nbsp;import kotlinx.coroutines.CancellationException
+&nbsp;import kotlinx.coroutines.Job
+&nbsp;import kotlinx.coroutines.flow.MutableSharedFlow
+&nbsp;import kotlinx.coroutines.flow.MutableStateFlow
+&nbsp;import kotlinx.coroutines.flow.StateFlow
+&nbsp;import kotlinx.coroutines.flow.asSharedFlow
+&nbsp;import kotlinx.coroutines.flow.update
+&nbsp;import kotlinx.coroutines.launch
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;/** State model used to render recipe details. */
+&nbsp;sealed interface RecipeDetailsUiState {
+&nbsp;    /** Represents an in-progress request or initial load. */
+&nbsp;    data object Loading : RecipeDetailsUiState
+&nbsp;
+&nbsp;    /** Represents successfully loaded content. */
+&nbsp;    data class Content(
+&nbsp;        val recipe: Recipe,
+&nbsp;        val portions: Int,
+&nbsp;        val saving: Boolean = false,
+&nbsp;        val savedPortions: Int? = null,
+&nbsp;    ) : RecipeDetailsUiState
+&nbsp;
+&nbsp;    /** Represents a failure that can be presented to the user. */
+&nbsp;    data class Error(
+&nbsp;        val message: String,
+&nbsp;    ) : RecipeDetailsUiState
+&nbsp;}
+&nbsp;
+&nbsp;/** Manages recipe details UI state and delegates operations to domain use cases. */
+&nbsp;@HiltViewModel
+&nbsp;class RecipeDetailsViewModel internal constructor(
+&nbsp;    route: RecipeDetailsRoute,
+<b class="fc">&nbsp;    private val details: GetRecipeDetailsUseCase,</b>
+<b class="fc">&nbsp;    private val getPlannedPortions: GetPlannedPortionsUseCase,</b>
+<b class="fc">&nbsp;    private val selectRecipe: SelectRecipeUseCase,</b>
+<b class="fc">&nbsp;    private val generateShopping: GenerateShoppingListUseCase,</b>
+<b class="fc">&nbsp;    private val deletePersonal: DeletePersonalRecipeUseCase,</b>
+<b class="fc">&nbsp;) : ViewModel() {</b>
+&nbsp;    /** Resolves the typed navigation arguments in the Android entry point. */
+&nbsp;    @Inject
+&nbsp;    constructor(
+&nbsp;        savedStateHandle: SavedStateHandle,
+&nbsp;        details: GetRecipeDetailsUseCase,
+&nbsp;        getPlannedPortions: GetPlannedPortionsUseCase,
+&nbsp;        selectRecipe: SelectRecipeUseCase,
+&nbsp;        generateShopping: GenerateShoppingListUseCase,
+&nbsp;        deletePersonal: DeletePersonalRecipeUseCase,
+<b class="nc">&nbsp;    ) : this(</b>
+<b class="nc">&nbsp;        savedStateHandle.toRoute&lt;RecipeDetailsRoute&gt;(),</b>
+<b class="nc">&nbsp;        details,</b>
+<b class="nc">&nbsp;        getPlannedPortions,</b>
+<b class="nc">&nbsp;        selectRecipe,</b>
+<b class="nc">&nbsp;        generateShopping,</b>
+<b class="nc">&nbsp;        deletePersonal,</b>
+&nbsp;    )
+&nbsp;
+<b class="fc">&nbsp;    private val mutableState = MutableStateFlow&lt;RecipeDetailsUiState&gt;(RecipeDetailsUiState.Loading)</b>
+<b class="fc">&nbsp;    val uiState: StateFlow&lt;RecipeDetailsUiState&gt; = mutableState</b>
+<b class="fc">&nbsp;    private val mutableMessages = MutableSharedFlow&lt;String&gt;(extraBufferCapacity = 1)</b>
+<b class="fc">&nbsp;    val messages = mutableMessages.asSharedFlow()</b>
+<b class="fc">&nbsp;    private val removedFlow = MutableSharedFlow&lt;Unit&gt;(extraBufferCapacity = 1)</b>
+<b class="fc">&nbsp;    val removed = removedFlow.asSharedFlow()</b>
+<b class="fc">&nbsp;    val deleting = MutableStateFlow(false)</b>
+&nbsp;
+<b class="fc">&nbsp;    private val recipeId: String = route.recipeId</b>
+&nbsp;
+&nbsp;    private var reloadJob: Job? = null
+&nbsp;
+<b class="fc">&nbsp;    init {</b>
+<b class="fc">&nbsp;        reload()</b>
+<b class="fc">&nbsp;    }</b>
+&nbsp;
+&nbsp;    /** Reloads the selected recipe and updates its detail state. */
+&nbsp;    fun reload() {
+<b class="pc">&nbsp;        if (reloadJob?.isActive == true || (mutableState.value as? RecipeDetailsUiState.Content)?.saving == true) return</b>
+<b class="fc">&nbsp;        reloadJob =</b>
+<b class="fc">&nbsp;            viewModelScope.launch {</b>
+<b class="fc">&nbsp;                mutableState.value = RecipeDetailsUiState.Loading</b>
+&nbsp;                try {
+<b class="fc">&nbsp;                    when (val result = details(recipeId)) {</b>
+<b class="fc">&nbsp;                        is DomainResult.Success -&gt; {</b>
+<b class="fc">&nbsp;                            val savedPortions = getPlannedPortions(recipeId)</b>
+<b class="fc">&nbsp;                            mutableState.value =</b>
+<b class="fc">&nbsp;                                RecipeDetailsUiState.Content(</b>
+<b class="fc">&nbsp;                                    recipe = result.value,</b>
+<b class="fc">&nbsp;                                    portions = (savedPortions ?: result.value.baseServings).coerceIn(1, 99),</b>
+<b class="fc">&nbsp;                                    savedPortions = savedPortions,</b>
+&nbsp;                                )
+&nbsp;                        }
+&nbsp;
+<b class="fc">&nbsp;                        is DomainResult.Failure -&gt; {</b>
+<b class="fc">&nbsp;                            mutableState.value = RecipeDetailsUiState.Error(result.error.userMessage())</b>
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                } catch (cancelled: CancellationException) {
+&nbsp;                    throw cancelled
+&nbsp;                } catch (error: Exception) {
+<b class="nc">&nbsp;                    mutableState.value = RecipeDetailsUiState.Error(&quot;Не удалось загрузить рецепт&quot;)</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Updates the displayed portion count for the current recipe. */
+&nbsp;    fun changePortions(portions: Int) {
+<b class="fc">&nbsp;        mutableState.update { current -&gt;</b>
+<b class="pc">&nbsp;            if (current is RecipeDetailsUiState.Content &amp;&amp; !current.saving) {</b>
+<b class="fc">&nbsp;                current.copy(portions = portions.coerceIn(1, 99))</b>
+&nbsp;            } else {
+<b class="nc">&nbsp;                current</b>
+<b class="fc">&nbsp;            }</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Adds the current recipe and selected portions to the meal plan. */
+&nbsp;    fun addToPlan() {
+<b class="pc">&nbsp;        val current = mutableState.value as? RecipeDetailsUiState.Content ?: return</b>
+<b class="pc">&nbsp;        if (current.saving || deleting.value) return</b>
+<b class="fc">&nbsp;        mutableState.value = current.copy(saving = true)</b>
+<b class="fc">&nbsp;        viewModelScope.launch {</b>
+<b class="fc">&nbsp;            var planSaved = false</b>
+&nbsp;            try {
+<b class="fc">&nbsp;                when (val selected = selectRecipe(current.recipe.id, current.portions)) {</b>
+<b class="pc">&nbsp;                    is DomainResult.Failure -&gt; {</b>
+<b class="nc">&nbsp;                        mutableState.value = current.copy(saving = false)</b>
+<b class="nc">&nbsp;                        mutableMessages.emit(selected.error.userMessage())</b>
+&nbsp;                    }
+&nbsp;
+<b class="fc">&nbsp;                    is DomainResult.Success -&gt; {</b>
+<b class="fc">&nbsp;                        planSaved = true</b>
+<b class="fc">&nbsp;                        mutableState.value = current.copy(saving = true, savedPortions = current.portions)</b>
+&nbsp;                        // Обновление списка не удаляет ручные позиции и может запросить уточнение единиц.
+<b class="fc">&nbsp;                        val notice =</b>
+<b class="fc">&nbsp;                            when (val generated = generateShopping()) {</b>
+<b class="pc">&nbsp;                                is DomainResult.Success -&gt; {</b>
+<b class="nc">&nbsp;                                    if (current.savedPortions == null) {</b>
+<b class="nc">&nbsp;                                        &quot;Рецепт добавлен в план. Список покупок обновлён.&quot;</b>
+&nbsp;                                    } else {
+<b class="nc">&nbsp;                                        &quot;Порции сохранены. Список покупок обновлён.&quot;</b>
+&nbsp;                                    }
+&nbsp;                                }
+&nbsp;
+<b class="fc">&nbsp;                                is DomainResult.Failure -&gt; {</b>
+<b class="fc">&nbsp;                                    when (val reason = generated.error) {</b>
+<b class="fc">&nbsp;                                        is DomainError.ClarificationRequired -&gt; {</b>
+<b class="nc">&nbsp;                                            &quot;Рецепт в плане. Уточни меру «${reason.ingredient}» для покупок.&quot;</b>
+&nbsp;                                        }
+&nbsp;
+&nbsp;                                        else -&gt; {
+<b class="fc">&nbsp;                                            &quot;Рецепт в плане. Список покупок пока не обновлён.&quot;</b>
+&nbsp;                                        }
+&nbsp;                                    }
+&nbsp;                                }
+&nbsp;                            }
+<b class="fc">&nbsp;                        mutableState.value = current.copy(saving = false, savedPortions = current.portions)</b>
+<b class="fc">&nbsp;                        mutableMessages.emit(notice)</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            } catch (cancelled: CancellationException) {
+&nbsp;                throw cancelled
+&nbsp;            } catch (error: Exception) {
+<b class="nc">&nbsp;                mutableState.value =</b>
+<b class="nc">&nbsp;                    current.copy(</b>
+<b class="nc">&nbsp;                        saving = false,</b>
+<b class="nc">&nbsp;                        savedPortions = if (planSaved) current.portions else current.savedPortions,</b>
+&nbsp;                    )
+<b class="nc">&nbsp;                mutableMessages.emit(</b>
+<b class="nc">&nbsp;                    if (planSaved) {</b>
+<b class="nc">&nbsp;                        &quot;План сохранён, но список покупок не обновлён. Повтори сохранение.&quot;</b>
+&nbsp;                    } else {
+<b class="nc">&nbsp;                        &quot;Ошибка сохранения плана. Проверь данные и повтори.&quot;</b>
+&nbsp;                    },
+&nbsp;                )
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Requests deletion of the current personal recipe. */
+&nbsp;    fun deletePersonalRecipe() {
+<b class="pc">&nbsp;        if (!recipeId.startsWith(&quot;personal:&quot;) || deleting.value ||</b>
+<b class="pc">&nbsp;            (mutableState.value as? RecipeDetailsUiState.Content)?.saving == true</b>
+&nbsp;        ) {
+&nbsp;            return
+&nbsp;        }
+<b class="fc">&nbsp;        viewModelScope.launch {</b>
+<b class="fc">&nbsp;            deleting.value = true</b>
+&nbsp;            try {
+<b class="fc">&nbsp;                when (val result = deletePersonal(recipeId)) {</b>
+<b class="pc">&nbsp;                    is DomainResult.Success -&gt; removedFlow.emit(Unit)</b>
+<b class="nc">&nbsp;                    is DomainResult.Failure -&gt; mutableMessages.emit(result.error.userMessage())</b>
+&nbsp;                }
+&nbsp;            } catch (cancelled: CancellationException) {
+&nbsp;                throw cancelled
+&nbsp;            } catch (_: Exception) {
+<b class="nc">&nbsp;                mutableMessages.emit(&quot;Не удалось удалить рецепт&quot;)</b>
+&nbsp;            } finally {
+<b class="fc">&nbsp;                deleting.value = false</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

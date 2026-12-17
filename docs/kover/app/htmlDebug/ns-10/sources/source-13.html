@@ -1,0 +1,251 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > ExpiryNotificationControls</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.account</a>
+</div>
+
+<h1>Coverage Summary for Class: ExpiryNotificationControls (com.example.freshcook.presentation.account)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">ExpiryNotificationControls</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/39)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.account
+&nbsp;
+&nbsp;import android.Manifest
+&nbsp;import android.content.Intent
+&nbsp;import android.content.pm.PackageManager
+&nbsp;import android.os.Build
+&nbsp;import android.provider.Settings
+&nbsp;import androidx.activity.compose.rememberLauncherForActivityResult
+&nbsp;import androidx.activity.result.contract.ActivityResultContracts
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.runtime.DisposableEffect
+&nbsp;import androidx.compose.runtime.LaunchedEffect
+&nbsp;import androidx.compose.runtime.getValue
+&nbsp;import androidx.compose.runtime.mutableStateOf
+&nbsp;import androidx.compose.runtime.remember
+&nbsp;import androidx.compose.runtime.rememberUpdatedState
+&nbsp;import androidx.compose.runtime.saveable.rememberSaveable
+&nbsp;import androidx.compose.runtime.setValue
+&nbsp;import androidx.compose.ui.platform.LocalContext
+&nbsp;import androidx.compose.ui.platform.LocalInspectionMode
+&nbsp;import androidx.compose.ui.platform.LocalResources
+&nbsp;import androidx.core.content.ContextCompat
+&nbsp;import androidx.core.net.toUri
+&nbsp;import androidx.lifecycle.Lifecycle
+&nbsp;import androidx.lifecycle.LifecycleEventObserver
+&nbsp;import androidx.lifecycle.compose.LocalLifecycleOwner
+&nbsp;import com.example.freshcook.R
+&nbsp;import com.example.freshcook.di.HardwareDependencies
+&nbsp;import dagger.hilt.android.EntryPointAccessors
+&nbsp;import kotlinx.coroutines.CancellationException
+&nbsp;
+&nbsp;/** Callbacks and state used to manage the expiry notification permission and preference. */
+&nbsp;class ExpiryNotificationControls(
+<b class="nc">&nbsp;    val checked: Boolean,</b>
+<b class="nc">&nbsp;    val blocked: Boolean,</b>
+<b class="nc">&nbsp;    val toggle: (Boolean) -&gt; Unit,</b>
+<b class="nc">&nbsp;    val openSettings: () -&gt; Unit,</b>
+<b class="nc">&nbsp;    val checkNow: () -&gt; Unit,</b>
+<b class="nc">&nbsp;    val checking: Boolean = false,</b>
+<b class="nc">&nbsp;    val message: String? = null,</b>
+&nbsp;)
+&nbsp;
+&nbsp;/** Remembers expiry notification UI controls and Android permission interactions. */
+&nbsp;@Composable
+&nbsp;fun rememberExpiryNotificationControls(
+&nbsp;    enabled: Boolean,
+&nbsp;    onEnabled: (Boolean) -&gt; Unit,
+&nbsp;): ExpiryNotificationControls {
+&nbsp;    val texts = LocalResources.current
+&nbsp;    if (LocalInspectionMode.current) return ExpiryNotificationControls(enabled, false, onEnabled, {}, {})
+&nbsp;    val context = LocalContext.current
+&nbsp;    val lifecycle = LocalLifecycleOwner.current
+&nbsp;    val reminders =
+&nbsp;        remember(context) {
+&nbsp;            EntryPointAccessors.fromApplication(context.applicationContext, HardwareDependencies::class.java).manageExpiryReminders()
+&nbsp;        }
+&nbsp;    val latestOnEnabled by rememberUpdatedState(onEnabled)
+&nbsp;    var allowed by remember { mutableStateOf(reminders.isAllowed()) }
+&nbsp;    val openSettings: () -&gt; Unit = {
+&nbsp;        val opened =
+&nbsp;            if (Build.VERSION.SDK_INT &gt;= Build.VERSION_CODES.O) {
+&nbsp;                runCatching {
+&nbsp;                    context.startActivity(
+&nbsp;                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+&nbsp;                    )
+&nbsp;                }.isSuccess
+&nbsp;            } else {
+&nbsp;                false
+&nbsp;            }
+&nbsp;        if (!opened) {
+&nbsp;            runCatching {
+&nbsp;                context.startActivity(
+&nbsp;                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, &quot;package:${context.packageName}&quot;.toUri()),
+&nbsp;                )
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;    val request =
+&nbsp;        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -&gt;
+&nbsp;            allowed = granted &amp;&amp; reminders.isAllowed()
+&nbsp;            latestOnEnabled(allowed)
+&nbsp;        }
+&nbsp;    DisposableEffect(lifecycle, context) {
+&nbsp;        val observer =
+&nbsp;            LifecycleEventObserver { _, event -&gt;
+&nbsp;                if (event == Lifecycle.Event.ON_RESUME) allowed = reminders.isAllowed()
+&nbsp;            }
+&nbsp;        lifecycle.lifecycle.addObserver(observer)
+&nbsp;        onDispose { lifecycle.lifecycle.removeObserver(observer) }
+&nbsp;    }
+&nbsp;    var checkId by rememberSaveable { mutableStateOf&lt;String?&gt;(null) }
+&nbsp;    var message by rememberSaveable { mutableStateOf&lt;String?&gt;(null) }
+&nbsp;    LaunchedEffect(enabled, allowed) {
+&nbsp;        if (!enabled || !allowed) reminders.cancelVisible()
+&nbsp;    }
+&nbsp;    LaunchedEffect(checkId) {
+&nbsp;        val id = checkId ?: return@LaunchedEffect
+&nbsp;        try {
+&nbsp;            message = reminders.awaitCheck(id) ?: texts.getString(R.string.proverka_zaplanirovana_android_mozhet)
+&nbsp;        } catch (cancelled: CancellationException) {
+&nbsp;            throw cancelled
+&nbsp;        } catch (_: Exception) {
+&nbsp;            message = texts.getString(R.string.ne_udalos_proverit_sroki)
+&nbsp;        }
+&nbsp;        checkId = null
+&nbsp;    }
+&nbsp;    return ExpiryNotificationControls(enabled &amp;&amp; allowed, !allowed, toggle = { value -&gt;
+&nbsp;        if (!value) {
+&nbsp;            latestOnEnabled(false)
+&nbsp;            reminders.cancelVisible()
+&nbsp;        } else if (allowed) {
+&nbsp;            latestOnEnabled(true)
+&nbsp;        } else if (Build.VERSION.SDK_INT &gt;= 33 &amp;&amp;
+&nbsp;            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+&nbsp;        ) {
+&nbsp;            request.launch(Manifest.permission.POST_NOTIFICATIONS)
+&nbsp;        } else {
+&nbsp;            openSettings()
+&nbsp;        }
+&nbsp;    }, openSettings = openSettings, checkNow = {
+&nbsp;        if (checkId == null) {
+&nbsp;            message = null
+&nbsp;            try {
+&nbsp;                checkId = reminders.requestCheck()
+&nbsp;            } catch (_: Exception) {
+&nbsp;                message = texts.getString(R.string.ne_udalos_zapustit_proverku)
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }, checking = checkId != null, message = message)
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>
