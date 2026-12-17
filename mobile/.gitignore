@@ -8,3 +8,9 @@
 /captures
 .externalNativeBuild
 .cxx
+
+# Private release signing files
+*.jks
+*.keystore
+*.p12
+/release-signing.properties

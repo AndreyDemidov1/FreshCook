@@ -15,6 +15,12 @@ val freshCookLocalProperties = Properties().apply {
     val config = rootProject.file("local.properties")
     if (config.isFile) config.inputStream().use { load(it) }
 }
+fun clientConfig(property: String, environment: String): String =
+    providers.environmentVariable(environment).orNull ?: freshCookLocalProperties.getProperty(property, "")
+
+val releaseKeyStore = providers.environmentVariable("FRESHCOOK_RELEASE_KEYSTORE").orNull
+val releasePassword = providers.environmentVariable("FRESHCOOK_RELEASE_PASSWORD").orNull
+
 fun quoteForBuildConfig(value: String): String = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 
@@ -34,17 +40,29 @@ android {
         versionName = "1.0"
 
         buildConfigField("String", "FRESHCOOK_SUPABASE_URL", quoteForBuildConfig(
-            freshCookLocalProperties.getProperty("freshcook.supabase.url", "")))
+            clientConfig("freshcook.supabase.url", "FRESHCOOK_SUPABASE_URL")))
         buildConfigField("String", "FRESHCOOK_SUPABASE_PUBLISHABLE_KEY", quoteForBuildConfig(
-            freshCookLocalProperties.getProperty("freshcook.supabase.publishableKey", "")))
+            clientConfig("freshcook.supabase.publishableKey", "FRESHCOOK_SUPABASE_PUBLISHABLE_KEY")))
 
         testInstrumentationRunner = "com.example.freshcook.FreshCookTestRunner"
     }
 
+    signingConfigs {
+        if (!releaseKeyStore.isNullOrBlank()) {
+            create("release") {
+                storeFile = rootProject.file(releaseKeyStore)
+                storePassword = requireNotNull(releasePassword) { "Missing release password" }
+                keyAlias = "freshcook"
+                keyPassword = releasePassword
+            }
+        }
+    }
+
     buildTypes {
         release {
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             optimization {
-                enable = false
+                enable = true
             }
         }
     }
