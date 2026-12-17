@@ -29,6 +29,8 @@ coil = "3.3.0"
 navigation = "2.10.2"
 
 spotless = "8.12.0"
+kover = "0.9.11"
+mockkJvm = "1.14.11"
 
 desugarJdkLibs = "2.1.5"
 
@@ -68,6 +70,7 @@ mockwebserver3 = { group = "com.squareup.okhttp3", name = "mockwebserver3", vers
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 turbine = { group = "app.cash.turbine", name = "turbine", version.ref = "turbine" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
+mockk-jvm = { module = "io.mockk:mockk-jvm", version.ref = "mockkJvm" }
 mockk-android = { group = "io.mockk", name = "mockk-android", version.ref = "mockk" }
 
 # Стандартные иконки
@@ -118,3 +121,5 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
