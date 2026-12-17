@@ -1,0 +1,650 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > AccountScreensKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.account</a>
+</div>
+
+<h1>Coverage Summary for Class: AccountScreensKt (com.example.freshcook.presentation.account)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">AccountScreensKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/91)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/380)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/325)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/5994)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.account
+&nbsp;
+&nbsp;import androidx.compose.foundation.layout.fillMaxWidth
+&nbsp;import androidx.compose.foundation.text.KeyboardOptions
+&nbsp;import androidx.compose.material3.MaterialTheme
+&nbsp;import androidx.compose.material3.Text
+&nbsp;import androidx.compose.material3.TextButton
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.runtime.getValue
+&nbsp;import androidx.compose.runtime.key
+&nbsp;import androidx.compose.runtime.mutableStateOf
+&nbsp;import androidx.compose.runtime.saveable.rememberSaveable
+&nbsp;import androidx.compose.runtime.setValue
+&nbsp;import androidx.compose.ui.Modifier
+&nbsp;import androidx.compose.ui.platform.LocalResources
+&nbsp;import androidx.compose.ui.text.input.KeyboardType
+&nbsp;import com.example.freshcook.R
+&nbsp;import com.example.freshcook.domain.model.AuthUser
+&nbsp;import com.example.freshcook.presentation.common.FreshCookScreenFrame
+&nbsp;import com.example.freshcook.presentation.media.PhotoEditorField
+&nbsp;import com.example.freshcook.presentation.media.rememberPhotoEditor
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookButton
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookDialog
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookPasswordField
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookProfileCard
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookProfileMenuRow
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookProfileState
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookTextField
+&nbsp;
+&nbsp;@Composable
+&nbsp;private fun OutlineAction(
+&nbsp;    label: String,
+&nbsp;    onClick: () -&gt; Unit,
+<b class="nc">&nbsp;    modifier: Modifier = Modifier,</b>
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    FreshCookButton(</b>
+<b class="nc">&nbsp;        text = label,</b>
+<b class="nc">&nbsp;        onClick = onClick,</b>
+<b class="nc">&nbsp;        modifier = modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;        style = FreshCookButtonStyle.SECONDARY,</b>
+&nbsp;    )
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;/** Renders the login screen from the supplied state and event callbacks. */
+&nbsp;@Composable
+&nbsp;fun LoginScreen(
+&nbsp;    darkTheme: Boolean,
+&nbsp;    onThemeChange: (Boolean) -&gt; Unit,
+&nbsp;    onBack: () -&gt; Unit,
+&nbsp;    onLogin: (String, String) -&gt; Unit,
+&nbsp;    onRegister: () -&gt; Unit,
+&nbsp;    onRecover: () -&gt; Unit,
+&nbsp;    busy: Boolean,
+&nbsp;    errors: Map&lt;String, String&gt;,
+&nbsp;    snackbarHost: @Composable () -&gt; Unit,
+<b class="nc">&nbsp;    requestError: String? = null,</b>
+<b class="nc">&nbsp;    confirmationEmail: String? = null,</b>
+<b class="nc">&nbsp;    onConfirmEmail: ((String) -&gt; Unit)? = null,</b>
+<b class="nc">&nbsp;    onCredentialsChanged: () -&gt; Unit = {},</b>
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    var email by rememberSaveable { mutableStateOf(&quot;&quot;) }</b>
+<b class="nc">&nbsp;    var password by rememberSaveable { mutableStateOf(&quot;&quot;) }</b>
+<b class="nc">&nbsp;    val needsConfirmation = confirmationEmail != null &amp;&amp; confirmationEmail == email.trim() &amp;&amp; onConfirmEmail != null</b>
+<b class="nc">&nbsp;    FreshCookScreenFrame(</b>
+<b class="nc">&nbsp;        texts.getString(R.string.login),</b>
+<b class="nc">&nbsp;        texts.getString(R.string.vozvraschay_svoi_produkty_i),</b>
+<b class="nc">&nbsp;        darkTheme,</b>
+<b class="nc">&nbsp;        onThemeChange,</b>
+<b class="nc">&nbsp;        onBack,</b>
+<b class="nc">&nbsp;        snackbarHost = snackbarHost,</b>
+<b class="nc">&nbsp;        content = {</b>
+<b class="nc">&nbsp;            item { Text(texts.getString(R.string.s_vozvrascheniem), style = MaterialTheme.typography.titleLarge) }</b>
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookTextField(</b>
+<b class="nc">&nbsp;                    email,</b>
+<b class="nc">&nbsp;                    {</b>
+<b class="nc">&nbsp;                        email = it</b>
+<b class="nc">&nbsp;                        onCredentialsChanged()</b>
+&nbsp;                    },
+<b class="nc">&nbsp;                    texts.getString(R.string.email),</b>
+<b class="nc">&nbsp;                    error = errors[&quot;email&quot;],</b>
+<b class="nc">&nbsp;                    enabled = !busy,</b>
+<b class="nc">&nbsp;                    placeholder = &quot;name@example.com&quot;,</b>
+<b class="nc">&nbsp;                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookPasswordField(</b>
+<b class="nc">&nbsp;                    password,</b>
+<b class="nc">&nbsp;                    {</b>
+<b class="nc">&nbsp;                        password = it</b>
+<b class="nc">&nbsp;                        onCredentialsChanged()</b>
+&nbsp;                    },
+<b class="nc">&nbsp;                    texts.getString(R.string.password),</b>
+<b class="nc">&nbsp;                    error = errors[&quot;password&quot;],</b>
+<b class="nc">&nbsp;                    enabled = !busy,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookButton(</b>
+<b class="nc">&nbsp;                    when {</b>
+<b class="nc">&nbsp;                        needsConfirmation -&gt; texts.getString(R.string.confirm_email)</b>
+<b class="nc">&nbsp;                        requestError != null -&gt; texts.getString(R.string.retry)</b>
+<b class="nc">&nbsp;                        else -&gt; texts.getString(R.string.sign_in)</b>
+&nbsp;                    },
+<b class="nc">&nbsp;                    {</b>
+<b class="nc">&nbsp;                        if (needsConfirmation) {</b>
+<b class="nc">&nbsp;                            onConfirmEmail?.invoke(email.trim())</b>
+&nbsp;                        } else {
+<b class="nc">&nbsp;                            onLogin(email, password)</b>
+&nbsp;                        }
+&nbsp;                    },
+<b class="nc">&nbsp;                    Modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;                    isLoading = busy,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item { TextButton(onClick = onRecover) { Text(texts.getString(R.string.zabyli_parol)) } }</b>
+<b class="nc">&nbsp;            item { OutlineAction(texts.getString(R.string.create_account), onRegister) }</b>
+<b class="nc">&nbsp;            item { TextButton(onClick = onBack) { Text(texts.getString(R.string.prodolzhit_bez_vkhoda)) } }</b>
+&nbsp;        },
+&nbsp;    )
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;/** Renders the register screen from the supplied state and event callbacks. */
+&nbsp;@Composable
+&nbsp;fun RegisterScreen(
+&nbsp;    darkTheme: Boolean,
+&nbsp;    onThemeChange: (Boolean) -&gt; Unit,
+&nbsp;    onBack: () -&gt; Unit,
+&nbsp;    onRegister: (String, String, String) -&gt; Unit,
+&nbsp;    busy: Boolean,
+&nbsp;    errors: Map&lt;String, String&gt;,
+&nbsp;    snackbarHost: @Composable () -&gt; Unit,
+<b class="nc">&nbsp;    requestError: String? = null,</b>
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    var name by rememberSaveable { mutableStateOf(&quot;&quot;) }</b>
+<b class="nc">&nbsp;    var email by rememberSaveable { mutableStateOf(&quot;&quot;) }</b>
+<b class="nc">&nbsp;    var password by rememberSaveable { mutableStateOf(&quot;&quot;) }</b>
+<b class="nc">&nbsp;    FreshCookScreenFrame(</b>
+<b class="nc">&nbsp;        texts.getString(R.string.registration),</b>
+<b class="nc">&nbsp;        texts.getString(R.string.tvoi_produkty_ostanutsya_s),</b>
+<b class="nc">&nbsp;        darkTheme,</b>
+<b class="nc">&nbsp;        onThemeChange,</b>
+<b class="nc">&nbsp;        onBack,</b>
+<b class="nc">&nbsp;        snackbarHost = snackbarHost,</b>
+<b class="nc">&nbsp;        content = {</b>
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookTextField(</b>
+<b class="nc">&nbsp;                    name,</b>
+<b class="nc">&nbsp;                    { name = it },</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.name),</b>
+<b class="nc">&nbsp;                    placeholder = texts.getString(R.string.kak_tebya_zovut),</b>
+<b class="nc">&nbsp;                    error = errors[&quot;name&quot;],</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookTextField(</b>
+<b class="nc">&nbsp;                    email,</b>
+<b class="nc">&nbsp;                    { email = it },</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.email),</b>
+<b class="nc">&nbsp;                    placeholder = &quot;name@example.com&quot;,</b>
+<b class="nc">&nbsp;                    error = errors[&quot;email&quot;],</b>
+<b class="nc">&nbsp;                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookPasswordField(</b>
+<b class="nc">&nbsp;                    password,</b>
+<b class="nc">&nbsp;                    { password = it },</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.password),</b>
+<b class="nc">&nbsp;                    placeholder = texts.getString(R.string.ne_menee_simvolov),</b>
+<b class="nc">&nbsp;                    error = errors[&quot;password&quot;],</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                Text(</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.podtverdi_adres_elektronnoy_pochty),</b>
+<b class="nc">&nbsp;                    color = MaterialTheme.colorScheme.onSurfaceVariant,</b>
+<b class="nc">&nbsp;                    style = MaterialTheme.typography.bodyMedium,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookButton(</b>
+<b class="nc">&nbsp;                    if (requestError == null) texts.getString(R.string.zaregistrirovatsya) else texts.getString(R.string.retry),</b>
+<b class="nc">&nbsp;                    { onRegister(name, email, password) },</b>
+<b class="nc">&nbsp;                    Modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;                    isLoading = busy,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item { OutlineAction(texts.getString(R.string.uzhe_est_akkaunt), onBack) }</b>
+&nbsp;        },
+&nbsp;    )
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;/** Renders the recover screen from the supplied state and event callbacks. */
+&nbsp;@Composable
+&nbsp;fun RecoverScreen(
+&nbsp;    darkTheme: Boolean,
+&nbsp;    onThemeChange: (Boolean) -&gt; Unit,
+&nbsp;    onBack: () -&gt; Unit,
+&nbsp;    onRecover: (String) -&gt; Unit,
+&nbsp;    busy: Boolean,
+&nbsp;    errors: Map&lt;String, String&gt;,
+&nbsp;    snackbarHost: @Composable () -&gt; Unit,
+<b class="nc">&nbsp;    requestError: String? = null,</b>
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    var email by rememberSaveable { mutableStateOf(&quot;&quot;) }</b>
+<b class="nc">&nbsp;    FreshCookScreenFrame(</b>
+<b class="nc">&nbsp;        texts.getString(R.string.recovery),</b>
+<b class="nc">&nbsp;        texts.getString(R.string.vernyom_dostup_k_akkauntu),</b>
+<b class="nc">&nbsp;        darkTheme,</b>
+<b class="nc">&nbsp;        onThemeChange,</b>
+<b class="nc">&nbsp;        onBack,</b>
+<b class="nc">&nbsp;        snackbarHost = snackbarHost,</b>
+<b class="nc">&nbsp;        content = {</b>
+<b class="nc">&nbsp;            item { Text(texts.getString(R.string.vosstanovit_dostup), style = MaterialTheme.typography.titleLarge) }</b>
+<b class="nc">&nbsp;            item { Text(texts.getString(R.string.ukazhi_email_otpravim_kod), style = MaterialTheme.typography.bodyMedium) }</b>
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookTextField(</b>
+<b class="nc">&nbsp;                    email,</b>
+<b class="nc">&nbsp;                    { email = it },</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.email),</b>
+<b class="nc">&nbsp;                    error = errors[&quot;email&quot;],</b>
+<b class="nc">&nbsp;                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookButton(</b>
+<b class="nc">&nbsp;                    if (requestError == null) texts.getString(R.string.send_code) else texts.getString(R.string.retry),</b>
+<b class="nc">&nbsp;                    { onRecover(email) },</b>
+<b class="nc">&nbsp;                    Modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;                    isLoading = busy,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item { OutlineAction(texts.getString(R.string.vernutsya_ko_vkhodu), onBack) }</b>
+&nbsp;        },
+&nbsp;    )
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;/** Renders the profile screen from the supplied state and event callbacks. */
+&nbsp;@Composable
+&nbsp;fun ProfileScreen(
+&nbsp;    user: AuthUser?,
+&nbsp;    darkTheme: Boolean,
+&nbsp;    onThemeChange: (Boolean) -&gt; Unit,
+&nbsp;    onBack: () -&gt; Unit,
+&nbsp;    onLogin: () -&gt; Unit,
+&nbsp;    onEdit: () -&gt; Unit,
+&nbsp;    onSettings: () -&gt; Unit,
+&nbsp;    onSecurity: () -&gt; Unit,
+&nbsp;    onSync: () -&gt; Unit,
+&nbsp;    onLogout: () -&gt; Unit,
+&nbsp;    busy: Boolean,
+&nbsp;    snackbarHost: @Composable () -&gt; Unit,
+<b class="nc">&nbsp;    avatarUri: String? = null,</b>
+<b class="nc">&nbsp;    sessionError: String? = null,</b>
+<b class="nc">&nbsp;    onRetrySession: () -&gt; Unit = {},</b>
+<b class="nc">&nbsp;    logoutError: String? = null,</b>
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    var showLogoutConfirmation by rememberSaveable { mutableStateOf(false) }</b>
+<b class="nc">&nbsp;    if (showLogoutConfirmation &amp;&amp; user != null) {</b>
+<b class="nc">&nbsp;        FreshCookDialog(</b>
+<b class="nc">&nbsp;            title = texts.getString(R.string.vyyti_iz_akkaunta),</b>
+<b class="nc">&nbsp;            confirmText = texts.getString(R.string.sign_out),</b>
+<b class="nc">&nbsp;            onDismiss = { showLogoutConfirmation = false },</b>
+<b class="nc">&nbsp;            onConfirm = {</b>
+<b class="nc">&nbsp;                showLogoutConfirmation = false</b>
+<b class="nc">&nbsp;                if (!busy) onLogout()</b>
+&nbsp;            },
+<b class="nc">&nbsp;        ) {</b>
+<b class="nc">&nbsp;            Text(texts.getString(R.string.dlya_povtornogo_vkhoda_potrebuetsya))</b>
+&nbsp;        }
+&nbsp;    }
+<b class="nc">&nbsp;    FreshCookScreenFrame(</b>
+<b class="nc">&nbsp;        texts.getString(R.string.my_account),</b>
+<b class="nc">&nbsp;        texts.getString(R.string.dannye_retsepty_i_nastroyki),</b>
+<b class="nc">&nbsp;        darkTheme,</b>
+<b class="nc">&nbsp;        onThemeChange,</b>
+<b class="nc">&nbsp;        onBack,</b>
+<b class="nc">&nbsp;        snackbarHost = snackbarHost,</b>
+<b class="nc">&nbsp;        content = {</b>
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookProfileCard(</b>
+<b class="nc">&nbsp;                    user?.displayName,</b>
+<b class="nc">&nbsp;                    user?.email,</b>
+<b class="nc">&nbsp;                    if (user == null) FreshCookProfileState.GUEST else FreshCookProfileState.SIGNED_IN,</b>
+<b class="nc">&nbsp;                    avatarUri = avatarUri,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            if (sessionError != null) {</b>
+<b class="nc">&nbsp;                item { FreshCookButton(texts.getString(R.string.retry), onRetrySession, Modifier.fillMaxWidth(), enabled = !busy) }</b>
+&nbsp;            }
+<b class="nc">&nbsp;            if (user == null) {</b>
+<b class="nc">&nbsp;                item { FreshCookButton(texts.getString(R.string.voyti_v_akkaunt), onLogin, Modifier.fillMaxWidth()) }</b>
+<b class="nc">&nbsp;                item {</b>
+<b class="nc">&nbsp;                    Text(</b>
+<b class="nc">&nbsp;                        texts.getString(R.string.bez_vkhoda_lokalnye_produkty),</b>
+<b class="nc">&nbsp;                        color = MaterialTheme.colorScheme.onSurfaceVariant,</b>
+<b class="nc">&nbsp;                        style = MaterialTheme.typography.bodyMedium,</b>
+&nbsp;                    )
+&nbsp;                }
+&nbsp;            } else {
+<b class="nc">&nbsp;                item {</b>
+<b class="nc">&nbsp;                    FreshCookProfileMenuRow(</b>
+<b class="nc">&nbsp;                        texts.getString(R.string.lichnye_dannye),</b>
+<b class="nc">&nbsp;                        texts.getString(R.string.imya_i_adres_elektronnoy),</b>
+<b class="nc">&nbsp;                        R.drawable.ic_pencil,</b>
+<b class="nc">&nbsp;                        onEdit,</b>
+&nbsp;                    )
+&nbsp;                }
+<b class="nc">&nbsp;                item {</b>
+<b class="nc">&nbsp;                    FreshCookProfileMenuRow(</b>
+<b class="nc">&nbsp;                        texts.getString(R.string.bezopasnost),</b>
+<b class="nc">&nbsp;                        texts.getString(R.string.password_recovery),</b>
+<b class="nc">&nbsp;                        R.drawable.ic_lock,</b>
+<b class="nc">&nbsp;                        onSecurity,</b>
+&nbsp;                    )
+&nbsp;                }
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookProfileMenuRow(</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.sync),</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.dannye_na_ustroystve_i),</b>
+<b class="nc">&nbsp;                    R.drawable.ic_sync,</b>
+<b class="nc">&nbsp;                    onSync,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookProfileMenuRow(</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.settings),</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.tema_i_napominaniya),</b>
+<b class="nc">&nbsp;                    R.drawable.ic_bell,</b>
+<b class="nc">&nbsp;                    onSettings,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            if (user != null) {</b>
+<b class="nc">&nbsp;                item {</b>
+<b class="nc">&nbsp;                    FreshCookButton(</b>
+<b class="nc">&nbsp;                        if (logoutError == null) texts.getString(R.string.vyyti_iz_akkaunta_2) else texts.getString(R.string.retry),</b>
+<b class="nc">&nbsp;                        { showLogoutConfirmation = true },</b>
+<b class="nc">&nbsp;                        Modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;                        enabled = !busy,</b>
+<b class="nc">&nbsp;                        style = FreshCookButtonStyle.SECONDARY,</b>
+&nbsp;                    )
+&nbsp;                }
+&nbsp;            }
+&nbsp;        },
+&nbsp;    )
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;/** Renders the edit profile screen from the supplied state and event callbacks. */
+&nbsp;@Composable
+&nbsp;fun EditProfileScreen(
+&nbsp;    user: AuthUser?,
+&nbsp;    darkTheme: Boolean,
+&nbsp;    onThemeChange: (Boolean) -&gt; Unit,
+&nbsp;    onBack: () -&gt; Unit,
+&nbsp;    onSave: (String) -&gt; Unit,
+&nbsp;    busy: Boolean,
+&nbsp;    errors: Map&lt;String, String&gt;,
+&nbsp;    snackbarHost: @Composable () -&gt; Unit,
+<b class="nc">&nbsp;    avatar: ProfileAvatarState? = null,</b>
+<b class="nc">&nbsp;    onSaveAvatar: (String, String?) -&gt; Unit = { _, _ -&gt; },</b>
+<b class="nc">&nbsp;    requestError: String? = null,</b>
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    var name by rememberSaveable(user?.id) { mutableStateOf(user?.displayName.orEmpty()) }</b>
+<b class="nc">&nbsp;    val photo =</b>
+<b class="nc">&nbsp;        if (user != null &amp;&amp; avatar != null &amp;&amp; avatar.userId == user.id) {</b>
+<b class="nc">&nbsp;            key(user.id) { rememberPhotoEditor(&quot;profile-avatar-${user.id}&quot;, avatar.imageUri) }</b>
+<b class="nc">&nbsp;        } else {</b>
+<b class="nc">&nbsp;            null</b>
+&nbsp;        }
+<b class="nc">&nbsp;    FreshCookScreenFrame(</b>
+<b class="nc">&nbsp;        texts.getString(R.string.lichnye_dannye),</b>
+<b class="nc">&nbsp;        texts.getString(R.string.izmenenie_profilya),</b>
+<b class="nc">&nbsp;        darkTheme,</b>
+<b class="nc">&nbsp;        onThemeChange,</b>
+<b class="nc">&nbsp;        onBack,</b>
+<b class="nc">&nbsp;        snackbarHost = snackbarHost,</b>
+<b class="nc">&nbsp;        content = {</b>
+<b class="nc">&nbsp;            if (photo != null &amp;&amp; user != null &amp;&amp; avatar != null) {</b>
+<b class="nc">&nbsp;                item {</b>
+<b class="nc">&nbsp;                    PhotoEditorField(</b>
+<b class="nc">&nbsp;                        state = photo,</b>
+<b class="nc">&nbsp;                        enabled = !busy,</b>
+<b class="nc">&nbsp;                        title = texts.getString(R.string.profile_photo),</b>
+<b class="nc">&nbsp;                        removeDescription = texts.getString(R.string.fotografiya_budet_udalena_iz),</b>
+&nbsp;                    )
+&nbsp;                }
+<b class="nc">&nbsp;                item {</b>
+<b class="nc">&nbsp;                    FreshCookButton(</b>
+<b class="nc">&nbsp;                        texts.getString(R.string.sokhranit_foto),</b>
+<b class="nc">&nbsp;                        { onSaveAvatar(user.id, photo.imageUri) },</b>
+<b class="nc">&nbsp;                        Modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;                        enabled = !busy &amp;&amp; !photo.busy &amp;&amp; photo.imageUri != avatar.imageUri,</b>
+&nbsp;                    )
+&nbsp;                }
+<b class="nc">&nbsp;                item {</b>
+<b class="nc">&nbsp;                    Text(</b>
+<b class="nc">&nbsp;                        if (photo.imageUri != avatar.imageUri) {</b>
+<b class="nc">&nbsp;                            texts.getString(R.string.snachala_sokhrani_foto_profilya)</b>
+&nbsp;                        } else {
+<b class="nc">&nbsp;                            texts.getString(R.string.foto_profilya_khranitsya_na)</b>
+&nbsp;                        },
+<b class="nc">&nbsp;                        color = MaterialTheme.colorScheme.onSurfaceVariant,</b>
+<b class="nc">&nbsp;                        style = MaterialTheme.typography.bodySmall,</b>
+&nbsp;                    )
+&nbsp;                }
+&nbsp;            }
+<b class="nc">&nbsp;            item { FreshCookTextField(name, { name = it }, texts.getString(R.string.name), error = errors[&quot;name&quot;]) }</b>
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookTextField(</b>
+<b class="nc">&nbsp;                    user?.email.orEmpty(),</b>
+<b class="nc">&nbsp;                    {},</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.email),</b>
+<b class="nc">&nbsp;                    enabled = false,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                Text(</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.adres_elektronnoy_pochty_svyazan),</b>
+<b class="nc">&nbsp;                    color = MaterialTheme.colorScheme.onSurfaceVariant,</b>
+<b class="nc">&nbsp;                    style = MaterialTheme.typography.bodySmall,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookButton(</b>
+<b class="nc">&nbsp;                    if (requestError == null) texts.getString(R.string.sokhranit_imya) else texts.getString(R.string.retry),</b>
+<b class="nc">&nbsp;                    { onSave(name) },</b>
+<b class="nc">&nbsp;                    Modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;                    enabled = user != null &amp;&amp; photo?.busy != true &amp;&amp; (photo == null || photo.imageUri == avatar?.imageUri),</b>
+<b class="nc">&nbsp;                    isLoading = busy,</b>
+&nbsp;                )
+&nbsp;            }
+&nbsp;        },
+&nbsp;    )
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;/** Renders the security screen from the supplied state and event callbacks. */
+&nbsp;@Composable
+&nbsp;fun SecurityScreen(
+&nbsp;    user: AuthUser?,
+&nbsp;    darkTheme: Boolean,
+&nbsp;    onThemeChange: (Boolean) -&gt; Unit,
+&nbsp;    onBack: () -&gt; Unit,
+&nbsp;    onResetPassword: (String) -&gt; Unit,
+&nbsp;    onDeleteAccount: () -&gt; Unit,
+&nbsp;    busy: Boolean,
+&nbsp;    snackbarHost: @Composable () -&gt; Unit,
+<b class="nc">&nbsp;    recoveryError: String? = null,</b>
+<b class="nc">&nbsp;    deleteError: String? = null,</b>
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    var showDeleteConfirmation by rememberSaveable { mutableStateOf(false) }</b>
+<b class="nc">&nbsp;    if (showDeleteConfirmation) {</b>
+<b class="nc">&nbsp;        FreshCookDialog(</b>
+<b class="nc">&nbsp;            title = texts.getString(R.string.udalit_akkaunt),</b>
+<b class="nc">&nbsp;            confirmText = texts.getString(R.string.delete),</b>
+<b class="nc">&nbsp;            onDismiss = { showDeleteConfirmation = false },</b>
+<b class="nc">&nbsp;            onConfirm = {</b>
+<b class="nc">&nbsp;                showDeleteConfirmation = false</b>
+<b class="nc">&nbsp;                onDeleteAccount()</b>
+&nbsp;            },
+<b class="nc">&nbsp;        ) {</b>
+<b class="nc">&nbsp;            Text(</b>
+<b class="nc">&nbsp;                texts.getString(R.string.akkaunt_supabase_budet_udalyon) +</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.lokalnye_produkty_retsepty_i),</b>
+&nbsp;            )
+&nbsp;        }
+&nbsp;    }
+<b class="nc">&nbsp;    FreshCookScreenFrame(</b>
+<b class="nc">&nbsp;        texts.getString(R.string.bezopasnost),</b>
+<b class="nc">&nbsp;        texts.getString(R.string.zaschita_akkaunta),</b>
+<b class="nc">&nbsp;        darkTheme,</b>
+<b class="nc">&nbsp;        onThemeChange,</b>
+<b class="nc">&nbsp;        onBack,</b>
+<b class="nc">&nbsp;        snackbarHost = snackbarHost,</b>
+<b class="nc">&nbsp;        content = {</b>
+<b class="nc">&nbsp;            item { Text(texts.getString(R.string.smena_parolya), style = MaterialTheme.typography.titleMedium) }</b>
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                Text(</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.na_adres_budet_otpravlen, user?.email.orEmpty()),</b>
+<b class="nc">&nbsp;                    style = MaterialTheme.typography.bodyMedium,</b>
+<b class="nc">&nbsp;                    color = MaterialTheme.colorScheme.onSurfaceVariant,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookButton(</b>
+<b class="nc">&nbsp;                    if (recoveryError == null) texts.getString(R.string.otpravit_pismo) else texts.getString(R.string.retry),</b>
+<b class="nc">&nbsp;                    { user?.email?.let(onResetPassword) },</b>
+<b class="nc">&nbsp;                    Modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;                    enabled = user != null,</b>
+<b class="nc">&nbsp;                    isLoading = busy,</b>
+<b class="nc">&nbsp;                    style = FreshCookButtonStyle.SECONDARY,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item { Text(texts.getString(R.string.udalenie_akkaunta), style = MaterialTheme.typography.titleMedium) }</b>
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                Text(</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.udalenie_bezvozvratno_operatsiya_trebuet),</b>
+<b class="nc">&nbsp;                    style = MaterialTheme.typography.bodyMedium,</b>
+<b class="nc">&nbsp;                    color = MaterialTheme.colorScheme.onSurfaceVariant,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookButton(</b>
+<b class="nc">&nbsp;                    if (deleteError == null) texts.getString(R.string.udalit_akkaunt_2) else texts.getString(R.string.retry),</b>
+<b class="nc">&nbsp;                    { showDeleteConfirmation = true },</b>
+<b class="nc">&nbsp;                    Modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;                    enabled = user != null &amp;&amp; !busy,</b>
+<b class="nc">&nbsp;                    style = FreshCookButtonStyle.SECONDARY,</b>
+&nbsp;                )
+&nbsp;            }
+&nbsp;        },
+&nbsp;    )
+<b class="nc">&nbsp;}</b>
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

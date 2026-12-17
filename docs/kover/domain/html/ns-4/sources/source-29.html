@@ -1,0 +1,159 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > SaveProfileAvatarUseCase</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.domain.usecase</a>
+</div>
+
+<h1>Coverage Summary for Class: SaveProfileAvatarUseCase (com.example.freshcook.domain.usecase)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">SaveProfileAvatarUseCase</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (35/35)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.domain.usecase
+&nbsp;
+&nbsp;import com.example.freshcook.domain.common.DomainError
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.repository.ProfileAvatarRepository
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;
+&nbsp;/** Observes the locally stored avatar URI for the specified account. */
+&nbsp;class ObserveProfileAvatarUseCase(
+&nbsp;    private val repository: ProfileAvatarRepository,
+&nbsp;) {
+&nbsp;    /** Observes the locally stored avatar URI for the specified account. */
+&nbsp;    operator fun invoke(userId: String): Flow&lt;String?&gt; = repository.observe(userId)
+&nbsp;}
+&nbsp;
+&nbsp;/** Stores or removes the local avatar reference for the specified account. */
+<b class="fc">&nbsp;class SaveProfileAvatarUseCase(</b>
+<b class="fc">&nbsp;    private val repository: ProfileAvatarRepository,</b>
+&nbsp;) {
+&nbsp;    /** Stores or removes the local avatar reference for the specified account. */
+&nbsp;    suspend operator fun invoke(
+&nbsp;        userId: String,
+&nbsp;        imageUri: String?,
+&nbsp;    ): DomainResult&lt;Unit&gt; {
+<b class="fc">&nbsp;        if (userId.isBlank()) return DomainResult.Failure(DomainError.AuthenticationRequired)</b>
+<b class="fc">&nbsp;        if (imageUri != null &amp;&amp; imageUri.isBlank()) {</b>
+<b class="fc">&nbsp;            return DomainResult.Failure(DomainError.InvalidInput(&quot;avatar&quot;, &quot;Фотография не выбрана&quot;))</b>
+&nbsp;        }
+<b class="fc">&nbsp;        return repository.save(userId, imageUri)</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

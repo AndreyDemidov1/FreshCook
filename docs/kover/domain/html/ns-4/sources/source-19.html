@@ -1,0 +1,341 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > MissingIngredientsCalculator</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.domain.usecase</a>
+</div>
+
+<h1>Coverage Summary for Class: MissingIngredientsCalculator (com.example.freshcook.domain.usecase)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">MissingIngredientsCalculator</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    71,9%
+  </span>
+  <span class="absValue">
+    (46/64)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    81,4%
+  </span>
+  <span class="absValue">
+    (70/86)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    80,3%
+  </span>
+  <span class="absValue">
+    (466/580)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">MissingIngredientsCalculator$Demand</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (27/27)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    71,9%
+  </span>
+  <span class="absValue">
+    (46/64)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    82,6%
+  </span>
+  <span class="absValue">
+    (76/92)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    81,2%
+  </span>
+  <span class="absValue">
+    (493/607)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.domain.usecase
+&nbsp;
+&nbsp;import com.example.freshcook.domain.common.DomainError
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.model.MealPlanSelection
+&nbsp;import com.example.freshcook.domain.model.MeasurementUnit
+&nbsp;import com.example.freshcook.domain.model.MissingIngredient
+&nbsp;import com.example.freshcook.domain.model.MissingIngredientsReport
+&nbsp;import com.example.freshcook.domain.model.Recipe
+&nbsp;import com.example.freshcook.domain.model.StockEntry
+&nbsp;import com.example.freshcook.domain.model.UnitFamily
+&nbsp;import java.math.BigDecimal
+&nbsp;import java.math.MathContext
+&nbsp;import java.time.LocalDate
+&nbsp;import java.time.temporal.ChronoUnit
+&nbsp;
+&nbsp;/** Чистая (без I/O) арифметика общего плана; используется и рекомендациями. */
+&nbsp;internal object MissingIngredientsCalculator {
+&nbsp;    /** Aggregated ingredient requirement expressed in a base unit. */
+<b class="fc">&nbsp;    private data class Demand(</b>
+<b class="fc">&nbsp;        val key: String,</b>
+<b class="fc">&nbsp;        val name: String,</b>
+<b class="fc">&nbsp;        val productId: String?,</b>
+<b class="fc">&nbsp;        val family: UnitFamily,</b>
+<b class="fc">&nbsp;        val quantity: BigDecimal,</b>
+&nbsp;    )
+&nbsp;
+&nbsp;    /** Aggregates ingredient demand across selected recipes and subtracts usable stock. */
+&nbsp;    fun calculate(
+&nbsp;        selections: List&lt;MealPlanSelection&gt;,
+&nbsp;        recipes: Map&lt;String, Recipe&gt;,
+&nbsp;        stock: List&lt;StockEntry&gt;,
+&nbsp;        today: LocalDate,
+&nbsp;    ): DomainResult&lt;MissingIngredientsReport&gt; {
+<b class="fc">&nbsp;        val seen = mutableSetOf&lt;String&gt;()</b>
+<b class="fc">&nbsp;        val demands = linkedMapOf&lt;String, Demand&gt;()</b>
+<b class="fc">&nbsp;        val stockByName = stock.groupBy { normalize(it.product.name) }</b>
+<b class="fc">&nbsp;        val stockById = stock.groupBy { it.product.id }</b>
+<b class="fc">&nbsp;        for (selection in selections) {</b>
+<b class="pc">&nbsp;            if (selection.portions &lt;= 0) {</b>
+<b class="nc">&nbsp;                return DomainResult.Failure(</b>
+<b class="nc">&nbsp;                    DomainError.InvalidInput(&quot;portions&quot;, &quot;Количество порций должно быть положительным&quot;),</b>
+&nbsp;                )
+&nbsp;            }
+<b class="pc">&nbsp;            if (!seen.add(selection.recipeId)) {</b>
+<b class="nc">&nbsp;                return DomainResult.Failure(DomainError.Conflict(&quot;Рецепт выбран дважды: ${selection.recipeId}&quot;))</b>
+&nbsp;            }
+<b class="fc">&nbsp;            val recipe =</b>
+<b class="pc">&nbsp;                recipes[selection.recipeId]</b>
+<b class="nc">&nbsp;                    ?: return DomainResult.Failure(DomainError.NotFound(&quot;Recipe&quot;, selection.recipeId))</b>
+<b class="pc">&nbsp;            if (recipe.baseServings &lt;= 0) {</b>
+<b class="nc">&nbsp;                return DomainResult.Failure(</b>
+<b class="nc">&nbsp;                    DomainError.InvalidInput(&quot;baseServings&quot;, &quot;Некорректное число порций у ${recipe.title}&quot;),</b>
+&nbsp;                )
+&nbsp;            }
+<b class="fc">&nbsp;            for (ingredient in recipe.ingredients) {</b>
+<b class="fc">&nbsp;                val name = ingredient.name.trim()</b>
+<b class="pc">&nbsp;                if (name.isBlank()) {</b>
+<b class="nc">&nbsp;                    return DomainResult.Failure(</b>
+<b class="nc">&nbsp;                        DomainError.InvalidInput(&quot;ingredient&quot;, &quot;Пустое название ингредиента&quot;),</b>
+&nbsp;                    )
+&nbsp;                }
+<b class="fc">&nbsp;                val amount = ingredient.quantity</b>
+<b class="pc">&nbsp;                if (amount == null) {</b>
+<b class="nc">&nbsp;                    return DomainResult.Failure(</b>
+<b class="nc">&nbsp;                        DomainError.ClarificationRequired(name, &quot;В рецепте не указано количество&quot;),</b>
+&nbsp;                    )
+&nbsp;                }
+<b class="pc">&nbsp;                if (amount.signum() &lt;= 0) {</b>
+<b class="nc">&nbsp;                    return DomainResult.Failure(</b>
+<b class="nc">&nbsp;                        DomainError.InvalidInput(&quot;quantity&quot;, &quot;Количество ингредиента $name должно быть больше нуля&quot;),</b>
+&nbsp;                    )
+&nbsp;                }
+<b class="fc">&nbsp;                if (ingredient.unit.family == UnitFamily.UNRESOLVED) {</b>
+<b class="fc">&nbsp;                    return DomainResult.Failure(</b>
+<b class="fc">&nbsp;                        DomainError.ClarificationRequired(name, &quot;Единица ${ingredient.unit} требует уточнения&quot;),</b>
+&nbsp;                    )
+&nbsp;                }
+<b class="fc">&nbsp;                val matchingProducts = stockByName[normalize(name)].orEmpty().map { it.product.id }.distinct()</b>
+<b class="fc">&nbsp;                val id =</b>
+<b class="pc">&nbsp;                    ingredient.productId ?: when (matchingProducts.size) {</b>
+<b class="fc">&nbsp;                        0 -&gt; null</b>
+&nbsp;
+<b class="fc">&nbsp;                        1 -&gt; matchingProducts.first()</b>
+&nbsp;
+<b class="nc">&nbsp;                        else -&gt; return DomainResult.Failure(</b>
+<b class="nc">&nbsp;                            DomainError.ClarificationRequired(name, &quot;Несколько товаров совпадают по названию&quot;),</b>
+&nbsp;                        )
+&nbsp;                    }
+<b class="pc">&nbsp;                val key = id?.let { &quot;product:$it&quot; } ?: &quot;name:${normalize(name)}&quot;</b>
+<b class="fc">&nbsp;                val scaled =</b>
+<b class="fc">&nbsp;                    ingredient.unit</b>
+<b class="fc">&nbsp;                        .toBase(amount)</b>
+<b class="fc">&nbsp;                        .multiply(BigDecimal(selection.portions))</b>
+<b class="fc">&nbsp;                        .divide(BigDecimal(recipe.baseServings), MathContext.DECIMAL128)</b>
+<b class="fc">&nbsp;                val prev = demands[key]</b>
+<b class="pc">&nbsp;                if (prev != null &amp;&amp; prev.family != ingredient.unit.family) {</b>
+<b class="nc">&nbsp;                    return DomainResult.Failure(</b>
+<b class="nc">&nbsp;                        DomainError.ClarificationRequired(name, &quot;Несовместимые единицы разных рецептов&quot;),</b>
+&nbsp;                    )
+&nbsp;                }
+<b class="fc">&nbsp;                demands[key] =</b>
+<b class="fc">&nbsp;                    Demand(</b>
+<b class="fc">&nbsp;                        key = key,</b>
+<b class="pc">&nbsp;                        name = prev?.name ?: name,</b>
+<b class="fc">&nbsp;                        productId = id,</b>
+<b class="fc">&nbsp;                        family = ingredient.unit.family,</b>
+<b class="pc">&nbsp;                        quantity = (prev?.quantity ?: BigDecimal.ZERO).add(scaled),</b>
+&nbsp;                    )
+&nbsp;            }
+&nbsp;        }
+<b class="fc">&nbsp;        val missing = mutableListOf&lt;MissingIngredient&gt;()</b>
+<b class="fc">&nbsp;        for (demand in demands.values) {</b>
+<b class="fc">&nbsp;            val available =</b>
+&nbsp;                (
+<b class="fc">&nbsp;                    if (demand.productId != null) {</b>
+<b class="pc">&nbsp;                        stockById[demand.productId].orEmpty()</b>
+&nbsp;                    } else {
+<b class="pc">&nbsp;                        stockByName[normalize(demand.name)].orEmpty()</b>
+&nbsp;                    }
+<b class="fc">&nbsp;                ).filter { it.batch.isUsable(today) }</b>
+<b class="fc">&nbsp;                    .distinctBy { it.batch.id }</b>
+<b class="fc">&nbsp;            if (available.any { it.batch.unit.family != demand.family }) {</b>
+<b class="fc">&nbsp;                return DomainResult.Failure(</b>
+<b class="fc">&nbsp;                    DomainError.ClarificationRequired(demand.name, &quot;Единицы партии и рецепта несовместимы&quot;),</b>
+&nbsp;                )
+&nbsp;            }
+<b class="fc">&nbsp;            val onHand =</b>
+<b class="fc">&nbsp;                available.fold(BigDecimal.ZERO) { sum, entry -&gt;</b>
+<b class="fc">&nbsp;                    sum + entry.batch.unit.toBase(entry.batch.quantity)</b>
+&nbsp;                }
+<b class="fc">&nbsp;            val deficit = demand.quantity.subtract(onHand)</b>
+<b class="fc">&nbsp;            if (deficit.signum() &gt; 0) {</b>
+<b class="fc">&nbsp;                missing +=</b>
+<b class="fc">&nbsp;                    MissingIngredient(</b>
+<b class="fc">&nbsp;                        name = demand.name,</b>
+<b class="fc">&nbsp;                        quantity = deficit.stripTrailingZeros(),</b>
+<b class="pc">&nbsp;                        unit = requireNotNull(MeasurementUnit.baseOf(demand.family)),</b>
+<b class="fc">&nbsp;                        productId = demand.productId,</b>
+&nbsp;                    )
+&nbsp;            }
+&nbsp;        }
+<b class="fc">&nbsp;        return DomainResult.Success(MissingIngredientsReport(missing))</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    /** Finds the nearest expiry interval among stock relevant to the recipe. */
+&nbsp;    fun nearestExpiryDays(
+&nbsp;        recipe: Recipe,
+&nbsp;        stock: List&lt;StockEntry&gt;,
+&nbsp;        today: LocalDate,
+&nbsp;    ): Long? {
+<b class="fc">&nbsp;        val names = recipe.ingredients.map { normalize(it.name) }.toSet()</b>
+<b class="fc">&nbsp;        val ids = recipe.ingredients.mapNotNull { it.productId }.toSet()</b>
+<b class="fc">&nbsp;        return stock</b>
+<b class="fc">&nbsp;            .asSequence()</b>
+<b class="pc">&nbsp;            .filter { it.batch.isUsable(today) &amp;&amp; (it.product.id in ids || normalize(it.product.name) in names) }</b>
+<b class="pc">&nbsp;            .mapNotNull { it.batch.expiryDate?.let { date -&gt; ChronoUnit.DAYS.between(today, date) } }</b>
+<b class="fc">&nbsp;            .minOrNull()</b>
+&nbsp;    }
+&nbsp;
+<b class="fc">&nbsp;    private fun normalize(value: String): String = value.trim().lowercase().replace(Regex(&quot;\\s+&quot;), &quot; &quot;)</b>
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

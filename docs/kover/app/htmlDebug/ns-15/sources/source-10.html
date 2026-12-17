@@ -1,0 +1,209 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > ProductCategoriesScreenKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.products</a>
+</div>
+
+<h1>Coverage Summary for Class: ProductCategoriesScreenKt (com.example.freshcook.presentation.products)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">ProductCategoriesScreenKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/37)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/42)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/467)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.products
+&nbsp;
+&nbsp;import androidx.compose.foundation.layout.fillMaxWidth
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.ui.Modifier
+&nbsp;import androidx.compose.ui.platform.LocalResources
+&nbsp;import com.example.freshcook.R
+&nbsp;import com.example.freshcook.domain.model.BuiltInProductCategories
+&nbsp;import com.example.freshcook.presentation.common.FreshCookScreenFrame
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookCategoryCard
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookScreenState
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookStatePanel
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookTab
+&nbsp;
+&nbsp;/** Renders the product categories screen from the supplied state and event callbacks. */
+&nbsp;@Composable
+&nbsp;fun ProductCategoriesScreen(
+&nbsp;    state: ProductsUiState,
+&nbsp;    darkTheme: Boolean,
+&nbsp;    onThemeChange: (Boolean) -&gt; Unit,
+&nbsp;    onBack: () -&gt; Unit,
+&nbsp;    onCategoryClick: (String) -&gt; Unit,
+&nbsp;    snackbarHost: @Composable () -&gt; Unit,
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    FreshCookScreenFrame(</b>
+<b class="nc">&nbsp;        texts.getString(R.string.kategorii),</b>
+<b class="nc">&nbsp;        texts.getString(R.string.tvoi_zapasy_po_kategoriyam),</b>
+<b class="nc">&nbsp;        darkTheme,</b>
+<b class="nc">&nbsp;        onThemeChange,</b>
+<b class="nc">&nbsp;        onBack,</b>
+<b class="nc">&nbsp;        selectedTab = FreshCookTab.PRODUCTS,</b>
+<b class="nc">&nbsp;        snackbarHost = snackbarHost,</b>
+<b class="nc">&nbsp;        content = {</b>
+<b class="nc">&nbsp;            when (state) {</b>
+<b class="nc">&nbsp;                ProductsUiState.Loading -&gt; {</b>
+<b class="nc">&nbsp;                    item { FreshCookStatePanel(FreshCookScreenState.LOADING) }</b>
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                is ProductsUiState.Error -&gt; {</b>
+<b class="nc">&nbsp;                    item {</b>
+<b class="nc">&nbsp;                        FreshCookStatePanel(FreshCookScreenState.ERROR, description = state.message)</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                ProductsUiState.Empty -&gt; {</b>
+<b class="nc">&nbsp;                    item { FreshCookStatePanel(FreshCookScreenState.EMPTY) }</b>
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                is ProductsUiState.Content -&gt; {</b>
+<b class="nc">&nbsp;                    items(BuiltInProductCategories.entries.size) { index -&gt;</b>
+<b class="nc">&nbsp;                        val category = BuiltInProductCategories.entries[index]</b>
+<b class="nc">&nbsp;                        val count =</b>
+<b class="nc">&nbsp;                            state.products</b>
+<b class="nc">&nbsp;                                .filter { it.categoryId == category.id }</b>
+<b class="nc">&nbsp;                                .map { it.productId }</b>
+<b class="nc">&nbsp;                                .distinct()</b>
+<b class="nc">&nbsp;                                .size</b>
+<b class="nc">&nbsp;                        FreshCookCategoryCard(</b>
+<b class="nc">&nbsp;                            name = category.name,</b>
+<b class="nc">&nbsp;                            itemCount = count,</b>
+<b class="nc">&nbsp;                            iconRes = categoryIcon(category.id),</b>
+<b class="nc">&nbsp;                            onClick = { onCategoryClick(category.id) },</b>
+<b class="nc">&nbsp;                            modifier = Modifier.fillMaxWidth(),</b>
+&nbsp;                        )
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            }
+&nbsp;        },
+&nbsp;    )
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;private fun categoryIcon(id: String): Int =
+<b class="nc">&nbsp;    when (id) {</b>
+<b class="nc">&nbsp;        &quot;local:dairy&quot; -&gt; R.drawable.ic_milk</b>
+<b class="nc">&nbsp;        &quot;local:vegetables&quot; -&gt; R.drawable.ic_carrot</b>
+<b class="nc">&nbsp;        &quot;local:meat&quot;, &quot;local:fish&quot; -&gt; R.drawable.ic_meat</b>
+<b class="nc">&nbsp;        &quot;local:grains&quot;, &quot;local:bakery&quot; -&gt; R.drawable.ic_wheat</b>
+<b class="nc">&nbsp;        &quot;local:drinks&quot; -&gt; R.drawable.ic_bottle_of_milk</b>
+<b class="nc">&nbsp;        else -&gt; R.drawable.ic_fridge</b>
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

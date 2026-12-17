@@ -33,4 +33,4 @@ jobs:
         working-directory: mobile
         run: |
           chmod +x gradlew
-          ./gradlew spotlessCheck :domain:test :app:assembleDebug --stacktrace
+          ./gradlew spotlessCheck :domain:test :app:testDebugUnitTest :app:assembleDebug :app:lintDebug --stacktrace

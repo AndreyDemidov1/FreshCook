@@ -1,0 +1,393 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > ProfileAvatarState</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.account</a>
+</div>
+
+<h1>Coverage Summary for Class: ProfileAvatarState (com.example.freshcook.presentation.account)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">ProfileAvatarState</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/12)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.account
+&nbsp;
+&nbsp;import androidx.lifecycle.ViewModel
+&nbsp;import androidx.lifecycle.viewModelScope
+&nbsp;import com.example.freshcook.domain.common.DomainError
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.usecase.DeleteAccountUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ObserveCurrentUserUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ObserveProfileAvatarUseCase
+&nbsp;import com.example.freshcook.domain.usecase.RegisterUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ResetPasswordUseCase
+&nbsp;import com.example.freshcook.domain.usecase.RestoreSessionUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SaveProfileAvatarUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SignInUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SignOutUseCase
+&nbsp;import com.example.freshcook.domain.usecase.UpdateProfileNameUseCase
+&nbsp;import com.example.freshcook.presentation.common.userMessage
+&nbsp;import dagger.hilt.android.lifecycle.HiltViewModel
+&nbsp;import kotlinx.coroutines.CancellationException
+&nbsp;import kotlinx.coroutines.ExperimentalCoroutinesApi
+&nbsp;import kotlinx.coroutines.Job
+&nbsp;import kotlinx.coroutines.flow.MutableSharedFlow
+&nbsp;import kotlinx.coroutines.flow.MutableStateFlow
+&nbsp;import kotlinx.coroutines.flow.SharingStarted
+&nbsp;import kotlinx.coroutines.flow.StateFlow
+&nbsp;import kotlinx.coroutines.flow.asSharedFlow
+&nbsp;import kotlinx.coroutines.flow.distinctUntilChanged
+&nbsp;import kotlinx.coroutines.flow.flatMapLatest
+&nbsp;import kotlinx.coroutines.flow.flowOf
+&nbsp;import kotlinx.coroutines.flow.map
+&nbsp;import kotlinx.coroutines.flow.stateIn
+&nbsp;import kotlinx.coroutines.launch
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;/** One-time account events consumed by the navigation and UI layer. */
+&nbsp;enum class AccountEvent {
+&nbsp;    SIGNED_IN,
+&nbsp;    NEEDS_CONFIRMATION,
+&nbsp;    RECOVERY_SENT,
+&nbsp;    PROFILE_UPDATED,
+&nbsp;    SIGNED_OUT,
+&nbsp;    ACCOUNT_DELETED,
+&nbsp;}
+&nbsp;
+&nbsp;/** Failed account action retained for error presentation and retry. */
+&nbsp;data class AccountActionFailure(
+&nbsp;    val action: AccountEvent,
+&nbsp;    val message: String,
+&nbsp;    val confirmationEmail: String? = null,
+&nbsp;)
+&nbsp;
+&nbsp;/** State model used to render profile avatar. */
+<b class="nc">&nbsp;data class ProfileAvatarState(</b>
+<b class="nc">&nbsp;    val userId: String,</b>
+<b class="nc">&nbsp;    val imageUri: String?,</b>
+&nbsp;)
+&nbsp;
+&nbsp;/** Manages account UI state and delegates operations to domain use cases. */
+&nbsp;@OptIn(ExperimentalCoroutinesApi::class)
+&nbsp;@HiltViewModel
+&nbsp;class AccountViewModel
+&nbsp;    @Inject
+&nbsp;    constructor(
+&nbsp;        observeCurrentUser: ObserveCurrentUserUseCase,
+&nbsp;        private val restore: RestoreSessionUseCase,
+&nbsp;        private val signOut: SignOutUseCase,
+&nbsp;        private val delete: DeleteAccountUseCase,
+&nbsp;        private val signInUseCase: SignInUseCase,
+&nbsp;        private val registerUseCase: RegisterUseCase,
+&nbsp;        private val resetUseCase: ResetPasswordUseCase,
+&nbsp;        private val updateNameUseCase: UpdateProfileNameUseCase,
+&nbsp;        observeProfileAvatar: ObserveProfileAvatarUseCase,
+&nbsp;        private val saveProfileAvatar: SaveProfileAvatarUseCase,
+&nbsp;    ) : ViewModel() {
+&nbsp;        val user = observeCurrentUser()
+&nbsp;        val avatar: StateFlow&lt;ProfileAvatarState?&gt; =
+&nbsp;            user
+&nbsp;                .map { it?.id }
+&nbsp;                .distinctUntilChanged()
+&nbsp;                .flatMapLatest { id -&gt;
+&nbsp;                    if (id == null) {
+&nbsp;                        flowOf&lt;ProfileAvatarState?&gt;(null)
+&nbsp;                    } else {
+&nbsp;                        observeProfileAvatar(id).map { ProfileAvatarState(id, it) }
+&nbsp;                    }
+&nbsp;                }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+&nbsp;        val busy = MutableStateFlow(false)
+&nbsp;        private val mutableConfirmationEmail = MutableStateFlow(&quot;&quot;)
+&nbsp;        val confirmationEmail: StateFlow&lt;String&gt; = mutableConfirmationEmail
+&nbsp;        val fieldErrors = MutableStateFlow&lt;Map&lt;String, String&gt;&gt;(emptyMap())
+&nbsp;        private val mutableActionFailure = MutableStateFlow&lt;AccountActionFailure?&gt;(null)
+&nbsp;        val actionFailure: StateFlow&lt;AccountActionFailure?&gt; = mutableActionFailure
+&nbsp;        private val actionFailureEventsFlow = MutableSharedFlow&lt;String&gt;(extraBufferCapacity = 1)
+&nbsp;        val actionFailureEvents = actionFailureEventsFlow.asSharedFlow()
+&nbsp;        private val mutableSessionError = MutableStateFlow&lt;String?&gt;(null)
+&nbsp;        val sessionError: StateFlow&lt;String?&gt; = mutableSessionError
+&nbsp;        private var restoreJob: Job? = null
+&nbsp;        private val messagesFlow = MutableSharedFlow&lt;String&gt;(extraBufferCapacity = 1)
+&nbsp;        val messages = messagesFlow.asSharedFlow()
+&nbsp;        private val eventsFlow = MutableSharedFlow&lt;AccountEvent&gt;(extraBufferCapacity = 1)
+&nbsp;        val events = eventsFlow.asSharedFlow()
+&nbsp;
+&nbsp;        init {
+&nbsp;            restoreSession()
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Повторяем проверку сессии, когда приложение возвращается на передний план. */
+&nbsp;        fun restoreSession() {
+&nbsp;            if (restoreJob?.isActive == true || busy.value) return
+&nbsp;            mutableSessionError.value = null
+&nbsp;            restoreJob =
+&nbsp;                viewModelScope.launch {
+&nbsp;                    try {
+&nbsp;                        mutableSessionError.value =
+&nbsp;                            when (val result = restore()) {
+&nbsp;                                is DomainResult.Failure -&gt; result.error.userMessage()
+&nbsp;                                is DomainResult.Success -&gt; null
+&nbsp;                            }
+&nbsp;                    } catch (cancelled: CancellationException) {
+&nbsp;                        throw cancelled
+&nbsp;                    } catch (_: Exception) {
+&nbsp;                        mutableSessionError.value = &quot;Не удалось проверить сессию. Повтори попытку.&quot;
+&nbsp;                    }
+&nbsp;                }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Clears the current form validation and request errors. */
+&nbsp;        fun clearErrors() {
+&nbsp;            fieldErrors.value = emptyMap()
+&nbsp;            mutableActionFailure.value = null
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Starts sign-in with the supplied credentials and updates account UI state. */
+&nbsp;        fun login(
+&nbsp;            email: String,
+&nbsp;            password: String,
+&nbsp;        ) = runAction(AccountEvent.SIGNED_IN, loginEmail = email.trim()) { signInUseCase(email, password) }
+&nbsp;
+&nbsp;        /** Creates an account using the supplied registration data. */
+&nbsp;        fun register(
+&nbsp;            name: String,
+&nbsp;            email: String,
+&nbsp;            password: String,
+&nbsp;        ) {
+&nbsp;            if (busy.value) return
+&nbsp;            viewModelScope.launch {
+&nbsp;                busy.value = true
+&nbsp;                clearErrors()
+&nbsp;                try {
+&nbsp;                    when (val result = registerUseCase(name, email, password)) {
+&nbsp;                        is DomainResult.Failure -&gt; {
+&nbsp;                            showError(AccountEvent.NEEDS_CONFIRMATION, result.error)
+&nbsp;                        }
+&nbsp;
+&nbsp;                        is DomainResult.Success -&gt; {
+&nbsp;                            mutableSessionError.value = null
+&nbsp;                            if (result.value == null) mutableConfirmationEmail.value = email.trim()
+&nbsp;                            eventsFlow.emit(
+&nbsp;                                if (result.value == null) AccountEvent.NEEDS_CONFIRMATION else AccountEvent.SIGNED_IN,
+&nbsp;                            )
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                } catch (cancelled: CancellationException) {
+&nbsp;                    throw cancelled
+&nbsp;                } catch (_: Exception) {
+&nbsp;                    showActionFailure(AccountEvent.NEEDS_CONFIRMATION, &quot;Не удалось выполнить регистрацию&quot;)
+&nbsp;                } finally {
+&nbsp;                    busy.value = false
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Requests a password recovery message. */
+&nbsp;        fun recover(email: String) =
+&nbsp;            runAction(AccountEvent.RECOVERY_SENT) {
+&nbsp;                resetUseCase(email).also {
+&nbsp;                    if (it is DomainResult.Success) mutableConfirmationEmail.value = email.trim()
+&nbsp;                }
+&nbsp;            }
+&nbsp;
+&nbsp;        /** Requests a display name change and updates account UI state. */
+&nbsp;        fun updateName(name: String) = runAction(AccountEvent.PROFILE_UPDATED) { updateNameUseCase(name) }
+&nbsp;
+&nbsp;        /** Requests an avatar update for the specified account. */
+&nbsp;        fun updateAvatar(
+&nbsp;            userId: String,
+&nbsp;            imageUri: String?,
+&nbsp;        ) {
+&nbsp;            if (busy.value || user.value?.id != userId) return
+&nbsp;            busy.value = true
+&nbsp;            viewModelScope.launch {
+&nbsp;                try {
+&nbsp;                    when (val result = saveProfileAvatar(userId, imageUri)) {
+&nbsp;                        is DomainResult.Success -&gt; messagesFlow.emit(&quot;Фотография профиля сохранена&quot;)
+&nbsp;                        is DomainResult.Failure -&gt; messagesFlow.emit(result.error.userMessage())
+&nbsp;                    }
+&nbsp;                } catch (cancelled: CancellationException) {
+&nbsp;                    throw cancelled
+&nbsp;                } catch (_: Exception) {
+&nbsp;                    messagesFlow.emit(&quot;Не удалось сохранить фотографию профиля&quot;)
+&nbsp;                } finally {
+&nbsp;                    busy.value = false
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Starts sign-out and reports its outcome to the account UI. */
+&nbsp;        fun logout() = runAction(AccountEvent.SIGNED_OUT) { signOut() }
+&nbsp;
+&nbsp;        /** Requests deletion of the authenticated account. */
+&nbsp;        fun deleteAccount() = runAction(AccountEvent.ACCOUNT_DELETED) { delete() }
+&nbsp;
+&nbsp;        private fun &lt;T&gt; runAction(
+&nbsp;            event: AccountEvent,
+&nbsp;            loginEmail: String? = null,
+&nbsp;            operation: suspend () -&gt; DomainResult&lt;T&gt;,
+&nbsp;        ) {
+&nbsp;            if (busy.value) return
+&nbsp;            viewModelScope.launch {
+&nbsp;                busy.value = true
+&nbsp;                clearErrors()
+&nbsp;                try {
+&nbsp;                    when (val result = operation()) {
+&nbsp;                        is DomainResult.Success -&gt; {
+&nbsp;                            if (event == AccountEvent.SIGNED_IN || event == AccountEvent.SIGNED_OUT ||
+&nbsp;                                event == AccountEvent.ACCOUNT_DELETED
+&nbsp;                            ) {
+&nbsp;                                mutableSessionError.value = null
+&nbsp;                            }
+&nbsp;                            eventsFlow.emit(event)
+&nbsp;                        }
+&nbsp;
+&nbsp;                        is DomainResult.Failure -&gt; {
+&nbsp;                            if (event == AccountEvent.SIGNED_IN &amp;&amp;
+&nbsp;                                result.error == DomainError.EmailNotConfirmed &amp;&amp; loginEmail != null
+&nbsp;                            ) {
+&nbsp;                                showActionFailure(event, result.error.userMessage(), confirmationEmail = loginEmail)
+&nbsp;                            } else {
+&nbsp;                                showError(event, result.error)
+&nbsp;                            }
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                } catch (cancelled: CancellationException) {
+&nbsp;                    throw cancelled
+&nbsp;                } catch (_: Exception) {
+&nbsp;                    showActionFailure(event, &quot;Не удалось выполнить операцию. Попробуй ещё раз&quot;)
+&nbsp;                } finally {
+&nbsp;                    busy.value = false
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        private suspend fun showError(
+&nbsp;            action: AccountEvent,
+&nbsp;            error: DomainError,
+&nbsp;        ) {
+&nbsp;            if (error is DomainError.InvalidInput &amp;&amp; error.field in setOf(&quot;email&quot;, &quot;password&quot;, &quot;name&quot;)) {
+&nbsp;                fieldErrors.value = mapOf(error.field to error.reason)
+&nbsp;            } else {
+&nbsp;                showActionFailure(action, error.userMessage())
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        private suspend fun showActionFailure(
+&nbsp;            action: AccountEvent,
+&nbsp;            message: String,
+&nbsp;            confirmationEmail: String? = null,
+&nbsp;        ) {
+&nbsp;            mutableActionFailure.value = AccountActionFailure(action, message, confirmationEmail)
+&nbsp;            actionFailureEventsFlow.emit(message)
+&nbsp;        }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

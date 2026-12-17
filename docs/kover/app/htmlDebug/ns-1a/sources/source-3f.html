@@ -1,0 +1,300 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > FreshCookTab</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.ui.components</a>
+</div>
+
+<h1>Coverage Summary for Class: FreshCookTab (com.example.freshcook.presentation.ui.components)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">FreshCookTab</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/70)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.ui.components
+&nbsp;
+&nbsp;import androidx.annotation.DrawableRes
+&nbsp;import androidx.annotation.StringRes
+&nbsp;import androidx.compose.animation.Crossfade
+&nbsp;import androidx.compose.animation.animateColorAsState
+&nbsp;import androidx.compose.animation.core.FastOutSlowInEasing
+&nbsp;import androidx.compose.animation.core.animateFloatAsState
+&nbsp;import androidx.compose.animation.core.tween
+&nbsp;import androidx.compose.foundation.BorderStroke
+&nbsp;import androidx.compose.foundation.LocalIndication
+&nbsp;import androidx.compose.foundation.interaction.MutableInteractionSource
+&nbsp;import androidx.compose.foundation.interaction.collectIsPressedAsState
+&nbsp;import androidx.compose.foundation.layout.Arrangement
+&nbsp;import androidx.compose.foundation.layout.Column
+&nbsp;import androidx.compose.foundation.layout.Row
+&nbsp;import androidx.compose.foundation.layout.WindowInsets
+&nbsp;import androidx.compose.foundation.layout.WindowInsetsSides
+&nbsp;import androidx.compose.foundation.layout.fillMaxWidth
+&nbsp;import androidx.compose.foundation.layout.heightIn
+&nbsp;import androidx.compose.foundation.layout.only
+&nbsp;import androidx.compose.foundation.layout.padding
+&nbsp;import androidx.compose.foundation.layout.safeDrawing
+&nbsp;import androidx.compose.foundation.layout.size
+&nbsp;import androidx.compose.foundation.layout.windowInsetsPadding
+&nbsp;import androidx.compose.foundation.selection.selectable
+&nbsp;import androidx.compose.foundation.selection.selectableGroup
+&nbsp;import androidx.compose.material3.Icon
+&nbsp;import androidx.compose.material3.MaterialTheme
+&nbsp;import androidx.compose.material3.Surface
+&nbsp;import androidx.compose.material3.Text
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.runtime.getValue
+&nbsp;import androidx.compose.runtime.remember
+&nbsp;import androidx.compose.ui.Alignment
+&nbsp;import androidx.compose.ui.Modifier
+&nbsp;import androidx.compose.ui.draw.alpha
+&nbsp;import androidx.compose.ui.draw.scale
+&nbsp;import androidx.compose.ui.graphics.Color
+&nbsp;import androidx.compose.ui.graphics.luminance
+&nbsp;import androidx.compose.ui.res.painterResource
+&nbsp;import androidx.compose.ui.res.stringResource
+&nbsp;import androidx.compose.ui.semantics.Role
+&nbsp;import androidx.compose.ui.semantics.contentDescription
+&nbsp;import androidx.compose.ui.semantics.disabled
+&nbsp;import androidx.compose.ui.semantics.semantics
+&nbsp;import androidx.compose.ui.text.font.FontWeight
+&nbsp;import androidx.compose.ui.text.style.TextAlign
+&nbsp;import androidx.compose.ui.unit.dp
+&nbsp;import androidx.compose.ui.unit.sp
+&nbsp;import com.example.freshcook.R
+&nbsp;import com.example.freshcook.presentation.common.LocalCompactHeight
+&nbsp;import com.example.freshcook.presentation.common.LocalCompactWidth
+&nbsp;
+&nbsp;/** Destinations displayed in the main bottom navigation bar. */
+<b class="nc">&nbsp;enum class FreshCookTab(</b>
+<b class="nc">&nbsp;    @param:StringRes val labelRes: Int,</b>
+<b class="nc">&nbsp;    @param:DrawableRes val iconRes: Int,</b>
+<b class="nc">&nbsp;    @param:DrawableRes val selectedIconRes: Int,</b>
+<b class="nc">&nbsp;    @param:DrawableRes val darkSelectedIconRes: Int,</b>
+&nbsp;) {
+<b class="nc">&nbsp;    PRODUCTS(R.string.products, R.drawable.ic_fridge, R.drawable.ic_fridge_selected, R.drawable.ic_fridge_selected_dark),</b>
+<b class="nc">&nbsp;    RECIPES(R.string.recipes, R.drawable.ic_recipe, R.drawable.ic_recipe_selected, R.drawable.ic_recipe_selected_dark),</b>
+<b class="nc">&nbsp;    SHOPPING(R.string.shopping, R.drawable.ic_bag, R.drawable.ic_bag_selected, R.drawable.ic_bag_selected_dark),</b>
+<b class="nc">&nbsp;    CALENDAR(R.string.calendar, R.drawable.ic_calendar, R.drawable.ic_calendar_selected, R.drawable.ic_calendar_selected_dark),</b>
+&nbsp;}
+&nbsp;
+&nbsp;/** Renders the bottom navigation component using the supplied values and callbacks. */
+&nbsp;@Composable
+&nbsp;fun FreshCookBottomNavigation(
+&nbsp;    selectedTab: FreshCookTab,
+&nbsp;    onTabSelected: (FreshCookTab) -&gt; Unit,
+&nbsp;    modifier: Modifier = Modifier,
+&nbsp;    enabledTabs: Set&lt;FreshCookTab&gt; = FreshCookTab.entries.toSet(),
+&nbsp;) {
+&nbsp;    // Учитываем тему MaterialTheme, а не только системную тему:
+&nbsp;    // Переключатель темы в галерее тоже меняет обводку выбранной иконки.
+&nbsp;    val compactHeight = LocalCompactHeight.current
+&nbsp;    val horizontalTabs = compactHeight &amp;&amp; !LocalCompactWidth.current
+&nbsp;    val showLabels = !compactHeight || horizontalTabs
+&nbsp;    val isDarkTheme = MaterialTheme.colorScheme.surface.luminance() &lt; 0.5f
+&nbsp;
+&nbsp;    Surface(
+&nbsp;        modifier = modifier.fillMaxWidth(),
+&nbsp;        color = MaterialTheme.colorScheme.surface,
+&nbsp;        border = BorderStroke(0.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+&nbsp;    ) {
+&nbsp;        Row(
+&nbsp;            modifier =
+&nbsp;                Modifier
+&nbsp;                    .fillMaxWidth()
+&nbsp;                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+&nbsp;                    .padding(vertical = if (compactHeight) 2.dp else 7.dp)
+&nbsp;                    .selectableGroup(),
+&nbsp;        ) {
+&nbsp;            FreshCookTab.entries.forEach { tab -&gt;
+&nbsp;                val tabLabel = stringResource(tab.labelRes)
+&nbsp;                val selected = selectedTab == tab
+&nbsp;                val enabled = tab in enabledTabs
+&nbsp;                val interactionSource = remember(tab) { MutableInteractionSource() }
+&nbsp;                val isPressed by interactionSource.collectIsPressedAsState()
+&nbsp;                val labelColor by animateColorAsState(
+&nbsp;                    targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+&nbsp;                    animationSpec = tween(durationMillis = 200),
+&nbsp;                    label = &quot;tab-color-${tab.name}&quot;,
+&nbsp;                )
+&nbsp;                val pressScale by animateFloatAsState(
+&nbsp;                    targetValue = if (isPressed &amp;&amp; enabled) 0.94f else 1f,
+&nbsp;                    animationSpec = tween(durationMillis = 150, easing = FastOutSlowInEasing),
+&nbsp;                    label = &quot;tab-press-${tab.name}&quot;,
+&nbsp;                )
+&nbsp;                Column(
+&nbsp;                    modifier =
+&nbsp;                        Modifier
+&nbsp;                            .weight(1f)
+&nbsp;                            .heightIn(min = if (compactHeight) 48.dp else 60.dp)
+&nbsp;                            .alpha(if (enabled) 1f else 0.45f)
+&nbsp;                            .scale(pressScale)
+&nbsp;                            .semantics {
+&nbsp;                                if (!showLabels) contentDescription = tabLabel
+&nbsp;                                if (!enabled) disabled()
+&nbsp;                            }.selectable(
+&nbsp;                                selected = selected,
+&nbsp;                                role = Role.Tab,
+&nbsp;                                interactionSource = interactionSource,
+&nbsp;                                indication = LocalIndication.current,
+&nbsp;                                enabled = enabled,
+&nbsp;                                onClick = { onTabSelected(tab) },
+&nbsp;                            ),
+&nbsp;                    horizontalAlignment = Alignment.CenterHorizontally,
+&nbsp;                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
+&nbsp;                ) {
+&nbsp;                    val tabIcon: @Composable () -&gt; Unit = {
+&nbsp;                        Crossfade(
+&nbsp;                            targetState = selected,
+&nbsp;                            animationSpec = tween(durationMillis = 190),
+&nbsp;                            label = &quot;tab-icon-${tab.name}&quot;,
+&nbsp;                        ) { active -&gt;
+&nbsp;                            Icon(
+&nbsp;                                painter =
+&nbsp;                                    painterResource(
+&nbsp;                                        when {
+&nbsp;                                            !active -&gt; tab.iconRes
+&nbsp;                                            isDarkTheme -&gt; tab.darkSelectedIconRes
+&nbsp;                                            else -&gt; tab.selectedIconRes
+&nbsp;                                        },
+&nbsp;                                    ),
+&nbsp;                                contentDescription = null,
+&nbsp;                                modifier = Modifier.size(29.dp),
+&nbsp;                                tint = if (!active &amp;&amp; isDarkTheme) MaterialTheme.colorScheme.primary else Color.Unspecified,
+&nbsp;                            )
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                    val tabText: @Composable () -&gt; Unit = {
+&nbsp;                        Text(
+&nbsp;                            text = tabLabel,
+&nbsp;                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+&nbsp;                            color = labelColor,
+&nbsp;                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+&nbsp;                            textAlign = TextAlign.Center,
+&nbsp;                        )
+&nbsp;                    }
+&nbsp;                    if (horizontalTabs) {
+&nbsp;                        Row(
+&nbsp;                            verticalAlignment = Alignment.CenterVertically,
+&nbsp;                            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+&nbsp;                        ) {
+&nbsp;                            tabIcon()
+&nbsp;                            tabText()
+&nbsp;                        }
+&nbsp;                    } else {
+&nbsp;                        tabIcon()
+&nbsp;                        if (showLabels) tabText()
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

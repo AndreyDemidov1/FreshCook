@@ -1,0 +1,153 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > SupabaseAuthInterceptor</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.data.remote.auth</a>
+</div>
+
+<h1>Coverage Summary for Class: SupabaseAuthInterceptor (com.example.freshcook.data.remote.auth)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">SupabaseAuthInterceptor</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (6/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (11/11)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    97,6%
+  </span>
+  <span class="absValue">
+    (81/83)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.data.remote.auth
+&nbsp;
+&nbsp;import okhttp3.Interceptor
+&nbsp;import okhttp3.Response
+&nbsp;
+&nbsp;/** apikey — только publishable, Authorization — только пользовательский JWT. */
+<b class="fc">&nbsp;class SupabaseAuthInterceptor(</b>
+<b class="fc">&nbsp;    private val publishableKey: String,</b>
+<b class="fc">&nbsp;    private val tokenProvider: AccessTokenProvider,</b>
+&nbsp;) : Interceptor {
+&nbsp;    /** Adds the API key and, where appropriate, the current user token without replacing explicit authorization. */
+&nbsp;    override fun intercept(chain: Interceptor.Chain): Response {
+<b class="fc">&nbsp;        val path = chain.request().url.encodedPath</b>
+<b class="fc">&nbsp;        val request = chain.request().newBuilder()</b>
+<b class="pc">&nbsp;        if (publishableKey.isNotBlank()) request.header(&quot;apikey&quot;, publishableKey)</b>
+&nbsp;        // Refresh и вход не должны отправлять старый (возможно истёкший) пользовательский JWT.
+<b class="fc">&nbsp;        val anonymousAuthCall =</b>
+<b class="fc">&nbsp;            path in setOf(&quot;/auth/v1/token&quot;, &quot;/auth/v1/signup&quot;, &quot;/auth/v1/recover&quot;, &quot;/auth/v1/resend&quot;, &quot;/auth/v1/verify&quot;)</b>
+&nbsp;        // A recovery code may belong to another account. Never overwrite its explicit bearer.
+<b class="fc">&nbsp;        if (!anonymousAuthCall &amp;&amp; chain.request().header(&quot;Authorization&quot;) == null) {</b>
+<b class="pc">&nbsp;            tokenProvider.currentAccessToken()?.let { request.header(&quot;Authorization&quot;, &quot;Bearer $it&quot;) }</b>
+&nbsp;        }
+<b class="fc">&nbsp;        return chain.proceed(request.build())</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

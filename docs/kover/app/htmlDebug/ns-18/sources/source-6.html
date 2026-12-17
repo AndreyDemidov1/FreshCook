@@ -1,0 +1,156 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > ShoppingScreenPreviewsKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.shopping</a>
+</div>
+
+<h1>Coverage Summary for Class: ShoppingScreenPreviewsKt (com.example.freshcook.presentation.shopping)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">ShoppingScreenPreviewsKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/46)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.shopping
+&nbsp;
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.ui.tooling.preview.Preview
+&nbsp;import com.example.freshcook.domain.model.MeasurementUnit
+&nbsp;import com.example.freshcook.domain.model.ShoppingItem
+&nbsp;import com.example.freshcook.domain.model.ShoppingSource
+&nbsp;import com.example.freshcook.presentation.ui.theme.FreshCookTheme
+&nbsp;import java.math.BigDecimal
+&nbsp;
+&nbsp;@Preview(name = &quot;Покупки – светлая&quot;, widthDp = 390, heightDp = 844, showBackground = true)
+&nbsp;@Composable
+<b class="nc">&nbsp;private fun ShoppingLightPreview() {</b>
+<b class="nc">&nbsp;    FreshCookTheme(darkTheme = false) {</b>
+&nbsp;        ShoppingScreen(
+&nbsp;            state =
+&nbsp;                ShoppingUiState(
+&nbsp;                    loading = false,
+&nbsp;                    items =
+&nbsp;                        listOf(
+&nbsp;                            ShoppingItem(&quot;g1&quot;, &quot;Молоко&quot;, BigDecimal.ONE, MeasurementUnit.LITER, ShoppingSource.GENERATED),
+&nbsp;                            ShoppingItem(&quot;m1&quot;, &quot;Хлеб&quot;, BigDecimal.ONE, MeasurementUnit.PIECE, ShoppingSource.MANUAL, true),
+&nbsp;                        ),
+&nbsp;                ),
+&nbsp;            darkTheme = false,
+&nbsp;            onThemeChange = {},
+&nbsp;            onProfileClick = {},
+&nbsp;            onTabSelected = {},
+&nbsp;            onAddManual = { _, _, _ -&gt; },
+&nbsp;            onCheckedChange = { _, _ -&gt; },
+&nbsp;            onDelete = {},
+&nbsp;            onRefreshGenerated = {},
+&nbsp;        )
+&nbsp;    }
+<b class="nc">&nbsp;}</b>
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

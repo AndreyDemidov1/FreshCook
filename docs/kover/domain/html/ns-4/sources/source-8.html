@@ -1,0 +1,185 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > CreateProductWithStockUseCase</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.domain.usecase</a>
+</div>
+
+<h1>Coverage Summary for Class: CreateProductWithStockUseCase (com.example.freshcook.domain.usecase)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">CreateProductWithStockUseCase</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    41,7%
+  </span>
+  <span class="absValue">
+    (5/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    86,7%
+  </span>
+  <span class="absValue">
+    (26/30)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    83,8%
+  </span>
+  <span class="absValue">
+    (129/154)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.domain.usecase
+&nbsp;
+&nbsp;import com.example.freshcook.domain.common.DomainError
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.model.BuiltInProductCategories
+&nbsp;import com.example.freshcook.domain.model.MeasurementUnit
+&nbsp;import com.example.freshcook.domain.model.Product
+&nbsp;import com.example.freshcook.domain.model.StockBatch
+&nbsp;import com.example.freshcook.domain.repository.ProductStockWriter
+&nbsp;import java.util.UUID
+&nbsp;
+&nbsp;/** Validates input and creates a product and stock batch through an atomic writer. */
+<b class="fc">&nbsp;class CreateProductWithStockUseCase(</b>
+<b class="fc">&nbsp;    private val writer: ProductStockWriter,</b>
+<b class="fc">&nbsp;    private val validate: ValidateProductInputUseCase,</b>
+&nbsp;) {
+&nbsp;    /** Validates input and creates a product and stock batch through an atomic writer. */
+&nbsp;    suspend operator fun invoke(
+&nbsp;        name: String,
+&nbsp;        quantity: String,
+&nbsp;        unit: MeasurementUnit,
+&nbsp;        storage: String,
+&nbsp;        expiry: String,
+<b class="fc">&nbsp;        gtin: String = &quot;&quot;,</b>
+<b class="nc">&nbsp;        confirmedWithoutExpiry: Boolean = false,</b>
+<b class="fc">&nbsp;        categoryId: String? = null,</b>
+<b class="nc">&nbsp;        customImageUri: String? = null,</b>
+&nbsp;    ): DomainResult&lt;Unit&gt; {
+<b class="fc">&nbsp;        val input =</b>
+<b class="fc">&nbsp;            when (val result = validate(name, quantity, unit, storage, expiry, gtin, confirmedWithoutExpiry)) {</b>
+<b class="pc">&nbsp;                is DomainResult.Success -&gt; result.value</b>
+<b class="nc">&nbsp;                is DomainResult.Failure -&gt; return result</b>
+&nbsp;            }
+<b class="pc">&nbsp;        if (categoryId != null &amp;&amp; BuiltInProductCategories.entries.none { it.id == categoryId }) {</b>
+<b class="nc">&nbsp;            return DomainResult.Failure(DomainError.InvalidInput(&quot;category&quot;, &quot;Выбери категорию продукта&quot;))</b>
+&nbsp;        }
+<b class="fc">&nbsp;        val product =</b>
+<b class="fc">&nbsp;            Product(</b>
+<b class="fc">&nbsp;                UUID.randomUUID().toString(),</b>
+<b class="fc">&nbsp;                input.name,</b>
+<b class="fc">&nbsp;                categoryId = categoryId,</b>
+<b class="fc">&nbsp;                gtin = input.gtin,</b>
+<b class="pc">&nbsp;                customImageUri = customImageUri?.takeIf { it.isNotBlank() },</b>
+&nbsp;            )
+<b class="fc">&nbsp;        val batch =</b>
+<b class="fc">&nbsp;            StockBatch(</b>
+<b class="fc">&nbsp;                UUID.randomUUID().toString(),</b>
+<b class="fc">&nbsp;                product.id,</b>
+<b class="fc">&nbsp;                input.quantity,</b>
+<b class="fc">&nbsp;                input.unit,</b>
+<b class="fc">&nbsp;                input.expiryDate,</b>
+<b class="fc">&nbsp;                input.storageZoneId,</b>
+<b class="fc">&nbsp;                input.confirmedWithoutExpiry,</b>
+&nbsp;            )
+<b class="fc">&nbsp;        return writer.create(product, batch)</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

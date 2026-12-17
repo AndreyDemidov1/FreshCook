@@ -1,0 +1,464 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > PersonalRecipeScreensKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.recipes</a>
+</div>
+
+<h1>Coverage Summary for Class: PersonalRecipeScreensKt (com.example.freshcook.presentation.recipes)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">PersonalRecipeScreensKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/50)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/162)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/184)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3035)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">PersonalRecipeScreensKt$WhenMappings</td>
+    <td class="coverageStat"/>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/50)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/162)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/184)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3035)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.recipes
+&nbsp;
+&nbsp;import androidx.compose.foundation.layout.Arrangement
+&nbsp;import androidx.compose.foundation.layout.Column
+&nbsp;import androidx.compose.foundation.layout.fillMaxWidth
+&nbsp;import androidx.compose.foundation.layout.padding
+&nbsp;import androidx.compose.material3.MaterialTheme
+&nbsp;import androidx.compose.material3.Text
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.runtime.getValue
+&nbsp;import androidx.compose.runtime.mutableStateListOf
+&nbsp;import androidx.compose.runtime.mutableStateOf
+&nbsp;import androidx.compose.runtime.saveable.listSaver
+&nbsp;import androidx.compose.runtime.saveable.rememberSaveable
+&nbsp;import androidx.compose.runtime.setValue
+&nbsp;import androidx.compose.runtime.snapshots.SnapshotStateList
+&nbsp;import androidx.compose.runtime.toMutableStateList
+&nbsp;import androidx.compose.ui.Modifier
+&nbsp;import androidx.compose.ui.platform.LocalResources
+&nbsp;import androidx.compose.ui.text.font.FontWeight
+&nbsp;import androidx.compose.ui.unit.dp
+&nbsp;import com.example.freshcook.R
+&nbsp;import com.example.freshcook.domain.model.MeasurementUnit
+&nbsp;import com.example.freshcook.domain.model.Recipe
+&nbsp;import com.example.freshcook.domain.usecase.PersonalRecipeIngredientInput
+&nbsp;import com.example.freshcook.domain.usecase.PersonalRecipeInput
+&nbsp;import com.example.freshcook.presentation.common.FreshCookScreenFrame
+&nbsp;import com.example.freshcook.presentation.media.PhotoEditorField
+&nbsp;import com.example.freshcook.presentation.media.rememberPhotoEditor
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookButton
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookDialog
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookIngredientInputRow
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookPersonalRecipeRow
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookRemoveFieldAction
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookScreenState
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookStatePanel
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookTab
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookTextField
+&nbsp;
+&nbsp;/** Renders the my recipes screen from the supplied state and event callbacks. */
+&nbsp;@Composable
+&nbsp;fun MyRecipesScreen(
+&nbsp;    recipes: List&lt;Recipe&gt;,
+&nbsp;    loading: Boolean,
+&nbsp;    error: String?,
+&nbsp;    darkTheme: Boolean,
+&nbsp;    onThemeChange: (Boolean) -&gt; Unit,
+&nbsp;    onBack: () -&gt; Unit,
+&nbsp;    onOpenRecipe: (String) -&gt; Unit,
+&nbsp;    onAddRecipe: () -&gt; Unit,
+&nbsp;    onRetry: () -&gt; Unit,
+&nbsp;    snackbarHost: @Composable () -&gt; Unit,
+&nbsp;    onTabSelected: (FreshCookTab) -&gt; Unit,
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    FreshCookScreenFrame(</b>
+<b class="nc">&nbsp;        texts.getString(R.string.my_recipes),</b>
+<b class="nc">&nbsp;        texts.getString(R.string.retsepty_sozdannye_toboy_i),</b>
+<b class="nc">&nbsp;        darkTheme,</b>
+<b class="nc">&nbsp;        onThemeChange,</b>
+<b class="nc">&nbsp;        onBack,</b>
+<b class="nc">&nbsp;        selectedTab = FreshCookTab.RECIPES,</b>
+<b class="nc">&nbsp;        onTabSelected = onTabSelected,</b>
+<b class="nc">&nbsp;        snackbarHost = snackbarHost,</b>
+<b class="nc">&nbsp;        content = {</b>
+<b class="nc">&nbsp;            when {</b>
+<b class="nc">&nbsp;                loading -&gt; {</b>
+<b class="nc">&nbsp;                    item { FreshCookStatePanel(FreshCookScreenState.LOADING) }</b>
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                error != null -&gt; {</b>
+<b class="nc">&nbsp;                    item { FreshCookStatePanel(FreshCookScreenState.ERROR, description = error) }</b>
+<b class="nc">&nbsp;                    item { FreshCookButton(texts.getString(R.string.retry), onRetry, Modifier.fillMaxWidth()) }</b>
+&nbsp;                }
+&nbsp;
+<b class="nc">&nbsp;                recipes.isEmpty() -&gt; {</b>
+<b class="nc">&nbsp;                    item {</b>
+<b class="nc">&nbsp;                        FreshCookStatePanel(</b>
+<b class="nc">&nbsp;                            state = FreshCookScreenState.EMPTY,</b>
+<b class="nc">&nbsp;                            title = texts.getString(R.string.svoikh_retseptov_poka_net),</b>
+<b class="nc">&nbsp;                            description = texts.getString(R.string.sokhrani_pervyy_retsept_chtoby),</b>
+&nbsp;                        )
+&nbsp;                    }
+&nbsp;                }
+&nbsp;
+&nbsp;                else -&gt; {
+<b class="nc">&nbsp;                    items(recipes.size, key = { recipes[it].id }) { index -&gt;</b>
+<b class="nc">&nbsp;                        val recipe = recipes[index]</b>
+<b class="nc">&nbsp;                        FreshCookPersonalRecipeRow(</b>
+<b class="nc">&nbsp;                            name = recipe.title,</b>
+<b class="nc">&nbsp;                            description = texts.getString(R.string.portsiy_ingredientov, recipe.baseServings, recipe.ingredients.size),</b>
+<b class="nc">&nbsp;                            imageUrl = recipe.imageUrl,</b>
+<b class="nc">&nbsp;                            onClick = { onOpenRecipe(recipe.id) },</b>
+&nbsp;                        )
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            }
+<b class="nc">&nbsp;            item(key = &quot;add-personal-recipe&quot;) {</b>
+<b class="nc">&nbsp;                FreshCookButton(texts.getString(R.string.dobavit_retsept), onAddRecipe, Modifier.fillMaxWidth())</b>
+&nbsp;            }
+&nbsp;        },
+&nbsp;    )
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;/** Renders the add personal recipe screen from the supplied state and event callbacks. */
+&nbsp;@Composable
+&nbsp;fun AddPersonalRecipeScreen(
+&nbsp;    darkTheme: Boolean,
+&nbsp;    onThemeChange: (Boolean) -&gt; Unit,
+&nbsp;    onBack: () -&gt; Unit,
+&nbsp;    onSave: (PersonalRecipeInput) -&gt; Unit,
+&nbsp;    saving: Boolean,
+&nbsp;    error: String?,
+&nbsp;    snackbarHost: @Composable () -&gt; Unit,
+<b class="nc">&nbsp;    initialRecipe: Recipe? = null,</b>
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    val photo = rememberPhotoEditor(initialRecipe?.id.orEmpty(), initialRecipe?.imageUrl)</b>
+<b class="nc">&nbsp;    var title by rememberSaveable(initialRecipe?.id) { mutableStateOf(initialRecipe?.title.orEmpty()) }</b>
+<b class="nc">&nbsp;    var servings by rememberSaveable(initialRecipe?.id) {</b>
+<b class="nc">&nbsp;        mutableStateOf(initialRecipe?.baseServings?.toString() ?: &quot;1&quot;)</b>
+&nbsp;    }
+<b class="nc">&nbsp;    val ingredients =</b>
+<b class="nc">&nbsp;        rememberSaveable(</b>
+<b class="nc">&nbsp;            initialRecipe?.id,</b>
+&nbsp;            saver =
+<b class="nc">&nbsp;                listSaver&lt;SnapshotStateList&lt;IngredientField&gt;, String&gt;(</b>
+<b class="nc">&nbsp;                    save = { list -&gt; list.flatMap { listOf(it.name, it.quantity, it.unit) } },</b>
+<b class="nc">&nbsp;                    restore = { values -&gt; values.chunked(3).map { IngredientField(it[0], it[1], it[2]) }.toMutableStateList() },</b>
+&nbsp;                ),
+<b class="nc">&nbsp;        ) {</b>
+<b class="nc">&nbsp;            mutableStateListOf&lt;IngredientField&gt;().apply {</b>
+<b class="nc">&nbsp;                val source = initialRecipe?.ingredients.orEmpty()</b>
+<b class="nc">&nbsp;                if (source.isEmpty()) {</b>
+<b class="nc">&nbsp;                    add(IngredientField())</b>
+&nbsp;                } else {
+<b class="nc">&nbsp;                    addAll(</b>
+<b class="nc">&nbsp;                        source.map { ingredient -&gt;</b>
+<b class="nc">&nbsp;                            IngredientField(</b>
+<b class="nc">&nbsp;                                name = ingredient.name,</b>
+<b class="nc">&nbsp;                                quantity = ingredient.quantity?.stripTrailingZeros()?.toPlainString() ?: &quot;1&quot;,</b>
+&nbsp;                                unit =
+<b class="nc">&nbsp;                                    when (ingredient.unit) {</b>
+<b class="nc">&nbsp;                                        MeasurementUnit.GRAM -&gt; &quot;г&quot;</b>
+<b class="nc">&nbsp;                                        MeasurementUnit.KILOGRAM -&gt; &quot;кг&quot;</b>
+<b class="nc">&nbsp;                                        MeasurementUnit.MILLILITER -&gt; &quot;мл&quot;</b>
+<b class="nc">&nbsp;                                        MeasurementUnit.LITER -&gt; &quot;л&quot;</b>
+<b class="nc">&nbsp;                                        else -&gt; &quot;шт.&quot;</b>
+&nbsp;                                    },
+<b class="nc">&nbsp;                            )</b>
+&nbsp;                        },
+&nbsp;                    )
+&nbsp;                }
+<b class="nc">&nbsp;            }</b>
+&nbsp;        }
+<b class="nc">&nbsp;    val steps =</b>
+<b class="nc">&nbsp;        rememberSaveable(</b>
+<b class="nc">&nbsp;            initialRecipe?.id,</b>
+<b class="nc">&nbsp;            saver = listSaver&lt;SnapshotStateList&lt;String&gt;, String&gt;(save = { it.toList() }, restore = { it.toMutableStateList() }),</b>
+<b class="nc">&nbsp;        ) {</b>
+<b class="nc">&nbsp;            mutableStateListOf&lt;String&gt;().apply { addAll(initialRecipe?.steps.orEmpty().ifEmpty { listOf(&quot;&quot;) }) }</b>
+&nbsp;        }
+<b class="nc">&nbsp;    var pendingIngredient by rememberSaveable(initialRecipe?.id) { mutableStateOf&lt;Int?&gt;(null) }</b>
+<b class="nc">&nbsp;    var pendingStep by rememberSaveable(initialRecipe?.id) { mutableStateOf&lt;Int?&gt;(null) }</b>
+<b class="nc">&nbsp;    pendingIngredient?.let { index -&gt;</b>
+<b class="nc">&nbsp;        FreshCookDialog(</b>
+<b class="nc">&nbsp;            title = texts.getString(R.string.udalit_ingredient),</b>
+<b class="nc">&nbsp;            confirmText = texts.getString(R.string.delete),</b>
+<b class="nc">&nbsp;            onDismiss = { pendingIngredient = null },</b>
+<b class="nc">&nbsp;            onConfirm = {</b>
+<b class="nc">&nbsp;                if (ingredients.size &gt; 1 &amp;&amp; index in ingredients.indices) ingredients.removeAt(index)</b>
+<b class="nc">&nbsp;                pendingIngredient = null</b>
+&nbsp;            },
+<b class="nc">&nbsp;        ) {</b>
+<b class="nc">&nbsp;            Text(texts.getString(R.string.ingredient_budet_udalyon_iz))</b>
+&nbsp;        }
+<b class="nc">&nbsp;    }</b>
+<b class="nc">&nbsp;    pendingStep?.let { index -&gt;</b>
+<b class="nc">&nbsp;        FreshCookDialog(</b>
+<b class="nc">&nbsp;            title = texts.getString(R.string.udalit_shag),</b>
+<b class="nc">&nbsp;            confirmText = texts.getString(R.string.delete),</b>
+<b class="nc">&nbsp;            onDismiss = { pendingStep = null },</b>
+<b class="nc">&nbsp;            onConfirm = {</b>
+<b class="nc">&nbsp;                if (steps.size &gt; 1 &amp;&amp; index in steps.indices) steps.removeAt(index)</b>
+<b class="nc">&nbsp;                pendingStep = null</b>
+&nbsp;            },
+<b class="nc">&nbsp;        ) {</b>
+<b class="nc">&nbsp;            Text(texts.getString(R.string.shag_prigotovleniya_budet_udalyon))</b>
+&nbsp;        }
+<b class="nc">&nbsp;    }</b>
+<b class="nc">&nbsp;    val units =</b>
+<b class="nc">&nbsp;        mapOf(</b>
+<b class="nc">&nbsp;            &quot;шт.&quot; to MeasurementUnit.PIECE,</b>
+<b class="nc">&nbsp;            &quot;г&quot; to MeasurementUnit.GRAM,</b>
+<b class="nc">&nbsp;            &quot;кг&quot; to MeasurementUnit.KILOGRAM,</b>
+<b class="nc">&nbsp;            &quot;мл&quot; to MeasurementUnit.MILLILITER,</b>
+<b class="nc">&nbsp;            &quot;л&quot; to MeasurementUnit.LITER,</b>
+&nbsp;        )
+<b class="nc">&nbsp;    FreshCookScreenFrame(</b>
+<b class="nc">&nbsp;        if (initialRecipe == null) texts.getString(R.string.dobavit_retsept) else texts.getString(R.string.izmenit_retsept),</b>
+<b class="nc">&nbsp;        texts.getString(R.string.retsept_sokhranyaetsya_na_ustroystve),</b>
+<b class="nc">&nbsp;        darkTheme,</b>
+<b class="nc">&nbsp;        onThemeChange,</b>
+<b class="nc">&nbsp;        onBack,</b>
+<b class="nc">&nbsp;        selectedTab = FreshCookTab.RECIPES,</b>
+<b class="nc">&nbsp;        snackbarHost = snackbarHost,</b>
+<b class="nc">&nbsp;        content = {</b>
+<b class="nc">&nbsp;            item { PhotoEditorField(photo, enabled = !saving) }</b>
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookTextField(</b>
+<b class="nc">&nbsp;                    title,</b>
+<b class="nc">&nbsp;                    { title = it },</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.nazvanie_retsepta),</b>
+<b class="nc">&nbsp;                    placeholder = texts.getString(R.string.naprimer_ovoschnoy_salat),</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item { FreshCookTextField(servings, { servings = it }, texts.getString(R.string.kolichestvo_portsiy)) }</b>
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                Text(texts.getString(R.string.ingredienty), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)</b>
+&nbsp;            }
+<b class="nc">&nbsp;            items(ingredients.size) { index -&gt;</b>
+<b class="nc">&nbsp;                val item = ingredients[index]</b>
+<b class="nc">&nbsp;                FreshCookIngredientInputRow(</b>
+<b class="nc">&nbsp;                    name = item.name,</b>
+<b class="nc">&nbsp;                    onNameChange = { ingredients[index] = item.copy(name = it) },</b>
+<b class="nc">&nbsp;                    quantity = item.quantity,</b>
+<b class="nc">&nbsp;                    onQuantityChange = { ingredients[index] = item.copy(quantity = it) },</b>
+<b class="nc">&nbsp;                    unit = item.unit,</b>
+<b class="nc">&nbsp;                    onUnitChange = { ingredients[index] = item.copy(unit = it) },</b>
+&nbsp;                    onRemove =
+<b class="nc">&nbsp;                        if (ingredients.size &gt; 1) {</b>
+<b class="nc">&nbsp;                            { pendingIngredient = index }</b>
+<b class="nc">&nbsp;                        } else {</b>
+<b class="nc">&nbsp;                            null</b>
+&nbsp;                        },
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookButton(</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.dobavit_ingredient),</b>
+<b class="nc">&nbsp;                    { ingredients.add(IngredientField()) },</b>
+<b class="nc">&nbsp;                    Modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;                    enabled = ingredients.size &lt; 30,</b>
+<b class="nc">&nbsp;                    style = FreshCookButtonStyle.SECONDARY,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                Text(</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.shagi_prigotovleniya),</b>
+<b class="nc">&nbsp;                    style = MaterialTheme.typography.titleMedium,</b>
+<b class="nc">&nbsp;                    fontWeight = FontWeight.SemiBold,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            items(steps.size) { index -&gt;</b>
+<b class="nc">&nbsp;                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {</b>
+<b class="nc">&nbsp;                    FreshCookTextField(</b>
+<b class="nc">&nbsp;                        value = steps[index],</b>
+<b class="nc">&nbsp;                        onValueChange = { steps[index] = it },</b>
+<b class="nc">&nbsp;                        label = texts.getString(R.string.shag, index + 1),</b>
+<b class="nc">&nbsp;                        placeholder = texts.getString(R.string.opishi_deystvie),</b>
+<b class="nc">&nbsp;                        singleLine = false,</b>
+&nbsp;                    )
+<b class="nc">&nbsp;                    if (steps.size &gt; 1) {</b>
+<b class="nc">&nbsp;                        FreshCookRemoveFieldAction(texts.getString(R.string.udalit_shag_2), { pendingStep = index })</b>
+&nbsp;                    }
+<b class="nc">&nbsp;                }</b>
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookButton(</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.dobavit_shag),</b>
+<b class="nc">&nbsp;                    { steps.add(&quot;&quot;) },</b>
+<b class="nc">&nbsp;                    Modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;                    enabled = steps.size &lt; 30,</b>
+<b class="nc">&nbsp;                    style = FreshCookButtonStyle.SECONDARY,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            if (error != null) {</b>
+<b class="nc">&nbsp;                item {</b>
+<b class="nc">&nbsp;                    Text(error, modifier = Modifier.padding(vertical = 4.dp), color = MaterialTheme.colorScheme.error)</b>
+&nbsp;                }
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookButton(</b>
+&nbsp;                    text =
+<b class="nc">&nbsp;                        if (initialRecipe == null) texts.getString(R.string.sokhranit_retsept) else texts.getString(R.string.save_changes),</b>
+<b class="nc">&nbsp;                    onClick = {</b>
+<b class="nc">&nbsp;                        onSave(</b>
+<b class="nc">&nbsp;                            PersonalRecipeInput(</b>
+<b class="nc">&nbsp;                                title = title,</b>
+<b class="nc">&nbsp;                                servings = servings,</b>
+&nbsp;                                ingredients =
+<b class="nc">&nbsp;                                    ingredients.map {</b>
+<b class="nc">&nbsp;                                        PersonalRecipeIngredientInput(it.name, it.quantity, units.getValue(it.unit))</b>
+&nbsp;                                    },
+<b class="nc">&nbsp;                                steps = steps.toList(),</b>
+<b class="nc">&nbsp;                                imageUri = photo.imageUri,</b>
+<b class="nc">&nbsp;                                recipeId = initialRecipe?.id,</b>
+&nbsp;                            ),
+&nbsp;                        )
+&nbsp;                    },
+<b class="nc">&nbsp;                    modifier = Modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;                    enabled = !photo.busy,</b>
+<b class="nc">&nbsp;                    isLoading = saving,</b>
+&nbsp;                )
+&nbsp;            }
+&nbsp;        },
+&nbsp;    )
+<b class="nc">&nbsp;}</b>
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

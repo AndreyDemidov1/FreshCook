@@ -1,0 +1,786 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > GalleryRecipeStep</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.ui.gallery</a>
+</div>
+
+<h1>Coverage Summary for Class: GalleryRecipeStep (com.example.freshcook.presentation.ui.gallery)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">GalleryRecipeStep</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/12)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.ui.gallery
+&nbsp;
+&nbsp;import androidx.compose.foundation.gestures.detectTapGestures
+&nbsp;import androidx.compose.foundation.isSystemInDarkTheme
+&nbsp;import androidx.compose.foundation.layout.Arrangement
+&nbsp;import androidx.compose.foundation.layout.Column
+&nbsp;import androidx.compose.foundation.layout.Row
+&nbsp;import androidx.compose.foundation.layout.fillMaxSize
+&nbsp;import androidx.compose.foundation.layout.fillMaxWidth
+&nbsp;import androidx.compose.foundation.layout.padding
+&nbsp;import androidx.compose.foundation.rememberScrollState
+&nbsp;import androidx.compose.foundation.shape.RoundedCornerShape
+&nbsp;import androidx.compose.foundation.text.KeyboardOptions
+&nbsp;import androidx.compose.foundation.verticalScroll
+&nbsp;import androidx.compose.material3.MaterialTheme
+&nbsp;import androidx.compose.material3.OutlinedTextField
+&nbsp;import androidx.compose.material3.Scaffold
+&nbsp;import androidx.compose.material3.Text
+&nbsp;import androidx.compose.material3.TextButton
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.runtime.getValue
+&nbsp;import androidx.compose.runtime.key
+&nbsp;import androidx.compose.runtime.mutableIntStateOf
+&nbsp;import androidx.compose.runtime.mutableStateListOf
+&nbsp;import androidx.compose.runtime.mutableStateOf
+&nbsp;import androidx.compose.runtime.remember
+&nbsp;import androidx.compose.runtime.saveable.rememberSaveable
+&nbsp;import androidx.compose.runtime.setValue
+&nbsp;import androidx.compose.ui.Modifier
+&nbsp;import androidx.compose.ui.input.pointer.pointerInput
+&nbsp;import androidx.compose.ui.platform.LocalFocusManager
+&nbsp;import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+&nbsp;import androidx.compose.ui.text.input.KeyboardType
+&nbsp;import androidx.compose.ui.tooling.preview.Preview
+&nbsp;import androidx.compose.ui.unit.dp
+&nbsp;import com.example.freshcook.R
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookActionRow
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookActionRowStyle
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookBannerStyle
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookBottomNavigation
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookButton
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookCategoryCard
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookCategoryChip
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookDeviceCard
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookInfoBanner
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookIngredientInputRow
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookNotice
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookNoticeType
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookPasswordField
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookPersonalRecipeRow
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookPortionStepper
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookProductCard
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookProfileCard
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookProfileMenuRow
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookProfileState
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookQuantityUnitRow
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookRecipeCard
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookRecipePhotoField
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookScreenState
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookSelectionRow
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookShoppingItemRow
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookStatePanel
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookStatusBadge
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookSyncState
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookSyncStatusCard
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookTab
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookTextField
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookTopAppBar
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshnessStatus
+&nbsp;import com.example.freshcook.presentation.ui.theme.FreshCookTheme
+&nbsp;
+&nbsp;/** Интерактивная галерея дизайн-системы. Это не готовые экраны приложения. */
+&nbsp;@Composable
+&nbsp;fun FreshCookComponentGalleryDemo(startInDarkTheme: Boolean = isSystemInDarkTheme()) {
+&nbsp;    val focusManager = LocalFocusManager.current
+&nbsp;    val keyboardController = LocalSoftwareKeyboardController.current
+&nbsp;
+&nbsp;    fun dismissKeyboard() {
+&nbsp;        focusManager.clearFocus()
+&nbsp;        keyboardController?.hide()
+&nbsp;    }
+&nbsp;    var darkTheme by rememberSaveable { mutableStateOf(startInDarkTheme) }
+&nbsp;    var selectedTab by rememberSaveable { mutableStateOf(FreshCookTab.PRODUCTS) }
+&nbsp;    var showProfile by rememberSaveable { mutableStateOf(false) }
+&nbsp;
+&nbsp;    FreshCookTheme(darkTheme = darkTheme) {
+&nbsp;        Scaffold(
+&nbsp;            containerColor = MaterialTheme.colorScheme.background,
+&nbsp;            topBar = {
+&nbsp;                FreshCookTopAppBar(
+&nbsp;                    title = if (showProfile) &quot;Мой аккаунт&quot; else &quot;Дизайн-система&quot;,
+&nbsp;                    subtitle = if (showProfile) &quot;Данные, рецепты и настройки&quot; else &quot;Компоненты FreshCook по макетам Figma&quot;,
+&nbsp;                    darkTheme = darkTheme,
+&nbsp;                    onThemeChange = {
+&nbsp;                        dismissKeyboard()
+&nbsp;                        darkTheme = it
+&nbsp;                    },
+&nbsp;                    onBackClick =
+&nbsp;                        if (showProfile) {
+&nbsp;                            (
+&nbsp;                                {
+&nbsp;                                    dismissKeyboard()
+&nbsp;                                    showProfile = false
+&nbsp;                                }
+&nbsp;                            )
+&nbsp;                        } else {
+&nbsp;                            null
+&nbsp;                        },
+&nbsp;                    onProfileClick = {
+&nbsp;                        dismissKeyboard()
+&nbsp;                        showProfile = true
+&nbsp;                    },
+&nbsp;                )
+&nbsp;            },
+&nbsp;            bottomBar = {
+&nbsp;                FreshCookBottomNavigation(
+&nbsp;                    selectedTab = selectedTab,
+&nbsp;                    onTabSelected = {
+&nbsp;                        dismissKeyboard()
+&nbsp;                        selectedTab = it
+&nbsp;                        showProfile = false
+&nbsp;                    },
+&nbsp;                )
+&nbsp;            },
+&nbsp;        ) { innerPadding -&gt;
+&nbsp;            GalleryContent(modifier = Modifier.padding(innerPadding))
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+&nbsp;
+&nbsp;@Composable
+&nbsp;private fun GalleryContent(modifier: Modifier = Modifier) {
+&nbsp;    val focusManager = LocalFocusManager.current
+&nbsp;    val keyboardController = LocalSoftwareKeyboardController.current
+&nbsp;
+&nbsp;    fun dismissKeyboard() {
+&nbsp;        focusManager.clearFocus()
+&nbsp;        keyboardController?.hide()
+&nbsp;    }
+&nbsp;    var productName by remember { mutableStateOf(&quot;Молоко&quot;) }
+&nbsp;    var productQuantity by remember { mutableStateOf(&quot;200&quot;) }
+&nbsp;    var productUnit by remember { mutableStateOf(&quot;г&quot;) }
+&nbsp;    var demoPassword by rememberSaveable { mutableStateOf(&quot;FreshCook123!&quot;) }
+&nbsp;    var chosenCategory by remember { mutableStateOf(&quot;Молочные&quot;) }
+&nbsp;    var creamPurchased by remember { mutableStateOf(false) }
+&nbsp;    var breadPurchased by remember { mutableStateOf(true) }
+&nbsp;    var portions by remember { mutableIntStateOf(2) }
+&nbsp;    var accountName by remember { mutableStateOf(&quot;name&quot;) }
+&nbsp;    var accountEmail by remember { mutableStateOf(&quot;name@example.com&quot;) }
+&nbsp;    var recipeTitle by remember { mutableStateOf(&quot;Паста с грибами&quot;) }
+&nbsp;    var recipeTime by remember { mutableStateOf(&quot;25&quot;) }
+&nbsp;    val recipeSteps =
+&nbsp;        remember {
+&nbsp;            mutableStateListOf(GalleryRecipeStep(0, &quot;Отвари макароны до готовности&quot;))
+&nbsp;        }
+&nbsp;    var nextStepId by remember { mutableIntStateOf(1) }
+&nbsp;    var backupProducts by remember { mutableStateOf(true) }
+&nbsp;    var backupRecipes by remember { mutableStateOf(true) }
+&nbsp;    var backupShopping by remember { mutableStateOf(true) }
+&nbsp;    var backupSettings by remember { mutableStateOf(true) }
+&nbsp;    val demoIngredients =
+&nbsp;        remember {
+&nbsp;            mutableStateListOf(GalleryIngredient(0, &quot;Макароны&quot;, &quot;200&quot;, &quot;г&quot;))
+&nbsp;        }
+&nbsp;    var nextIngredientId by remember { mutableIntStateOf(1) }
+&nbsp;
+&nbsp;    Column(
+&nbsp;        modifier =
+&nbsp;            modifier
+&nbsp;                .fillMaxSize()
+&nbsp;                // На пустом месте экрана снимаем фокус с поля и скрываем клавиатуру.
+&nbsp;                .pointerInput(Unit) {
+&nbsp;                    detectTapGestures(onTap = {
+&nbsp;                        focusManager.clearFocus()
+&nbsp;                        keyboardController?.hide()
+&nbsp;                    })
+&nbsp;                }.verticalScroll(rememberScrollState())
+&nbsp;                .padding(horizontal = 22.dp, vertical = 16.dp),
+&nbsp;        verticalArrangement = Arrangement.spacedBy(14.dp),
+&nbsp;    ) {
+&nbsp;        GallerySectionTitle(&quot;Информационные блоки&quot;)
+&nbsp;        FreshCookInfoBanner(
+&nbsp;            title = &quot;3 продукта требуют внимания&quot;,
+&nbsp;            description = &quot;Пора выбрать, что приготовить&quot;,
+&nbsp;        )
+&nbsp;        FreshCookInfoBanner(
+&nbsp;            title = &quot;Копия данных&quot;,
+&nbsp;            description = &quot;Последняя синхронизация: не выполнена&quot;,
+&nbsp;            style = FreshCookBannerStyle.INFO,
+&nbsp;        )
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Категории&quot;)
+&nbsp;        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+&nbsp;            FreshCookCategoryCard(
+&nbsp;                name = &quot;Молочные&quot;,
+&nbsp;                itemCount = 6,
+&nbsp;                iconRes = R.drawable.ic_milk,
+&nbsp;                onClick = { dismissKeyboard() },
+&nbsp;                modifier = Modifier.weight(1f),
+&nbsp;            )
+&nbsp;            FreshCookCategoryCard(
+&nbsp;                name = &quot;Овощи&quot;,
+&nbsp;                itemCount = 4,
+&nbsp;                iconRes = R.drawable.ic_carrot,
+&nbsp;                onClick = { dismissKeyboard() },
+&nbsp;                modifier = Modifier.weight(1f),
+&nbsp;            )
+&nbsp;        }
+&nbsp;        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+&nbsp;            FreshCookCategoryCard(
+&nbsp;                name = &quot;Крупы&quot;,
+&nbsp;                itemCount = 8,
+&nbsp;                iconRes = R.drawable.ic_wheat,
+&nbsp;                onClick = { dismissKeyboard() },
+&nbsp;                modifier = Modifier.weight(1f),
+&nbsp;            )
+&nbsp;            FreshCookCategoryCard(
+&nbsp;                name = &quot;Мясо&quot;,
+&nbsp;                itemCount = 2,
+&nbsp;                iconRes = R.drawable.ic_meat,
+&nbsp;                onClick = { dismissKeyboard() },
+&nbsp;                modifier = Modifier.weight(1f),
+&nbsp;            )
+&nbsp;        }
+&nbsp;        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+&nbsp;            listOf(&quot;Молочные&quot;, &quot;Овощи&quot;).forEach { category -&gt;
+&nbsp;                FreshCookCategoryChip(
+&nbsp;                    label = category,
+&nbsp;                    selected = chosenCategory == category,
+&nbsp;                    onClick = {
+&nbsp;                        dismissKeyboard()
+&nbsp;                        chosenCategory = category
+&nbsp;                    },
+&nbsp;                )
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Карточки продуктов&quot;)
+&nbsp;        FreshCookProductCard(
+&nbsp;            name = &quot;Молоко&quot;,
+&nbsp;            quantityText = &quot;1 л&quot;,
+&nbsp;            storagePlace = &quot;Холодильник&quot;,
+&nbsp;            expiryText = &quot;до 02.11&quot;,
+&nbsp;            status = FreshnessStatus.EXPIRING,
+&nbsp;            placeholderRes = R.drawable.ic_bottle_of_milk,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookProductCard(
+&nbsp;            name = &quot;Йогурт&quot;,
+&nbsp;            quantityText = &quot;2 шт.&quot;,
+&nbsp;            storagePlace = &quot;Холодильник&quot;,
+&nbsp;            expiryText = &quot;до 03.11&quot;,
+&nbsp;            status = FreshnessStatus.FRESH,
+&nbsp;            placeholderRes = R.drawable.ic_yogurt,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookProductCard(
+&nbsp;            name = &quot;Твёрдый сыр&quot;,
+&nbsp;            quantityText = &quot;200 г&quot;,
+&nbsp;            storagePlace = &quot;Холодильник&quot;,
+&nbsp;            expiryText = &quot;до 09.11&quot;,
+&nbsp;            status = FreshnessStatus.FRESH,
+&nbsp;            placeholderRes = R.drawable.ic_cheese,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Рецепты&quot;)
+&nbsp;        FreshCookRecipeCard(
+&nbsp;            name = &quot;Паста с грибами&quot;,
+&nbsp;            cookingMinutes = 25,
+&nbsp;            servings = 2,
+&nbsp;            availableIngredients = 5,
+&nbsp;            totalIngredients = 6,
+&nbsp;            imageRes = R.drawable.img_pasta_mushrooms,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookRecipeCard(
+&nbsp;            name = &quot;Овощной омлет&quot;,
+&nbsp;            cookingMinutes = 15,
+&nbsp;            servings = 1,
+&nbsp;            availableIngredients = 4,
+&nbsp;            totalIngredients = 4,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookRecipeCard(
+&nbsp;            name = &quot;Загрузка рецепта&quot;,
+&nbsp;            cookingMinutes = 0,
+&nbsp;            servings = 0,
+&nbsp;            availableIngredients = 0,
+&nbsp;            totalIngredients = 0,
+&nbsp;            isLoading = true,
+&nbsp;        )
+&nbsp;        FreshCookPortionStepper(portions = portions, onPortionsChange = {
+&nbsp;            dismissKeyboard()
+&nbsp;            portions = it
+&nbsp;        })
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Список покупок&quot;)
+&nbsp;        FreshCookShoppingItemRow(
+&nbsp;            name = &quot;Сливки&quot;,
+&nbsp;            quantityText = &quot;100 мл&quot;,
+&nbsp;            checked = creamPurchased,
+&nbsp;            isManual = false,
+&nbsp;            onCheckedChange = {
+&nbsp;                dismissKeyboard()
+&nbsp;                creamPurchased = it
+&nbsp;            },
+&nbsp;        )
+&nbsp;        FreshCookShoppingItemRow(
+&nbsp;            name = &quot;Хлеб&quot;,
+&nbsp;            quantityText = &quot;1 шт.&quot;,
+&nbsp;            checked = breadPurchased,
+&nbsp;            isManual = true,
+&nbsp;            onCheckedChange = {
+&nbsp;                dismissKeyboard()
+&nbsp;                breadPurchased = it
+&nbsp;            },
+&nbsp;        )
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Поля ввода&quot;)
+&nbsp;        FreshCookTextField(
+&nbsp;            value = productName,
+&nbsp;            onValueChange = { productName = it },
+&nbsp;            label = &quot;Название продукта&quot;,
+&nbsp;            placeholder = &quot;Название продукта&quot;,
+&nbsp;        )
+&nbsp;        FreshCookQuantityUnitRow(
+&nbsp;            quantity = productQuantity,
+&nbsp;            onQuantityChange = { productQuantity = it },
+&nbsp;            unit = productUnit,
+&nbsp;            onUnitChange = { productUnit = it },
+&nbsp;            quantityError = if (productQuantity.isBlank()) &quot;Укажите количество&quot; else null,
+&nbsp;        )
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Поле пароля&quot;)
+&nbsp;        FreshCookPasswordField(
+&nbsp;            value = demoPassword,
+&nbsp;            onValueChange = { demoPassword = it },
+&nbsp;            label = &quot;Пароль&quot;,
+&nbsp;            placeholder = &quot;Введите пароль&quot;,
+&nbsp;        )
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Кнопки&quot;)
+&nbsp;        FreshCookButton(text = &quot;Добавить продукт&quot;, onClick = { dismissKeyboard() }, modifier = Modifier.fillMaxWidth())
+&nbsp;        FreshCookButton(
+&nbsp;            text = &quot;Изменить&quot;,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;            modifier = Modifier.fillMaxWidth(),
+&nbsp;            style = FreshCookButtonStyle.SECONDARY,
+&nbsp;        )
+&nbsp;        FreshCookButton(text = &quot;Сохранение&quot;, onClick = { dismissKeyboard() }, isLoading = true, modifier = Modifier.fillMaxWidth())
+&nbsp;        FreshCookButton(text = &quot;Недоступно&quot;, onClick = { dismissKeyboard() }, enabled = false, modifier = Modifier.fillMaxWidth())
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Профиль&quot;)
+&nbsp;        FreshCookProfileCard(
+&nbsp;            userName = &quot;Name&quot;,
+&nbsp;            email = &quot;name@example.com&quot;,
+&nbsp;            state = FreshCookProfileState.SIGNED_IN,
+&nbsp;        )
+&nbsp;        FreshCookProfileMenuRow(
+&nbsp;            title = &quot;Редактировать профиль&quot;,
+&nbsp;            description = &quot;Имя и электронная почта&quot;,
+&nbsp;            iconRes = R.drawable.ic_pencil,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookProfileMenuRow(
+&nbsp;            title = &quot;Мои рецепты&quot;,
+&nbsp;            description = &quot;Созданные и сохранённые блюда&quot;,
+&nbsp;            iconRes = R.drawable.ic_recipe,
+&nbsp;            iconTint = MaterialTheme.colorScheme.secondary,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookProfileMenuRow(
+&nbsp;            title = &quot;Синхронизация&quot;,
+&nbsp;            description = &quot;Резервное копирование&quot;,
+&nbsp;            iconRes = R.drawable.ic_sync,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;
+&nbsp;        // Продолжение той же галереи: элементы из макетов 21–26, а не новые экраны.
+&nbsp;        GallerySectionTitle(&quot;Поля профиля и выбор фотографии&quot;)
+&nbsp;        FreshCookTextField(
+&nbsp;            value = accountName,
+&nbsp;            onValueChange = { accountName = it },
+&nbsp;            label = &quot;Имя&quot;,
+&nbsp;        )
+&nbsp;        FreshCookTextField(
+&nbsp;            value = accountEmail,
+&nbsp;            onValueChange = { accountEmail = it },
+&nbsp;            label = &quot;Электронная почта&quot;,
+&nbsp;            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+&nbsp;        )
+&nbsp;        FreshCookActionRow(
+&nbsp;            text = &quot;Изменить фото профиля&quot;,
+&nbsp;            iconRes = R.drawable.ic_user_big,
+&nbsp;            style = FreshCookActionRowStyle.FILLED,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookNotice(
+&nbsp;            message = &quot;При изменении почты понадобится её подтвердить.&quot;,
+&nbsp;            type = FreshCookNoticeType.WARNING,
+&nbsp;        )
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Безопасность: сессии и действия&quot;)
+&nbsp;        FreshCookProfileMenuRow(
+&nbsp;            title = &quot;Электронная почта&quot;,
+&nbsp;            description = &quot;Подтверждена&quot;,
+&nbsp;            iconRes = R.drawable.ic_user,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookProfileMenuRow(
+&nbsp;            title = &quot;Изменить пароль&quot;,
+&nbsp;            description = &quot;Переустановить пароль&quot;,
+&nbsp;            iconRes = R.drawable.ic_lock,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookDeviceCard(deviceName = &quot;Текущее устройство&quot;, sessionDescription = &quot;Android · активный сеанс&quot;)
+&nbsp;        FreshCookNotice(&quot;Перед выходом синхронизируйте локальные изменения.&quot;)
+&nbsp;        FreshCookButton(
+&nbsp;            text = &quot;Выйти на всех устройствах&quot;,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;            style = FreshCookButtonStyle.SECONDARY,
+&nbsp;            modifier = Modifier.fillMaxWidth(),
+&nbsp;        )
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Синхронизация: статус и выбор данных&quot;)
+&nbsp;        FreshCookSyncStatusCard(state = FreshCookSyncState.NOT_CONNECTED)
+&nbsp;        FreshCookSelectionRow(
+&nbsp;            label = &quot;Продукты и сроки&quot;,
+&nbsp;            iconRes = R.drawable.ic_fridge,
+&nbsp;            checked = backupProducts,
+&nbsp;            onCheckedChange = {
+&nbsp;                dismissKeyboard()
+&nbsp;                backupProducts = it
+&nbsp;            },
+&nbsp;        )
+&nbsp;        FreshCookSelectionRow(
+&nbsp;            label = &quot;Собственные рецепты&quot;,
+&nbsp;            iconRes = R.drawable.ic_recipe,
+&nbsp;            checked = backupRecipes,
+&nbsp;            onCheckedChange = {
+&nbsp;                dismissKeyboard()
+&nbsp;                backupRecipes = it
+&nbsp;            },
+&nbsp;        )
+&nbsp;        FreshCookSelectionRow(
+&nbsp;            label = &quot;Список покупок&quot;,
+&nbsp;            iconRes = R.drawable.ic_bag,
+&nbsp;            checked = backupShopping,
+&nbsp;            onCheckedChange = {
+&nbsp;                dismissKeyboard()
+&nbsp;                backupShopping = it
+&nbsp;            },
+&nbsp;        )
+&nbsp;        FreshCookSelectionRow(
+&nbsp;            label = &quot;Настройки&quot;,
+&nbsp;            iconRes = R.drawable.ic_bell,
+&nbsp;            checked = backupSettings,
+&nbsp;            onCheckedChange = {
+&nbsp;                dismissKeyboard()
+&nbsp;                backupSettings = it
+&nbsp;            },
+&nbsp;        )
+&nbsp;        FreshCookNotice(&quot;Синхронизация станет доступна после подключения API и авторизации.&quot;)
+&nbsp;        FreshCookSyncStatusCard(state = FreshCookSyncState.COMPLETED, statusText = &quot;Пример состояния: копия сохранена&quot;)
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Строки настроек&quot;)
+&nbsp;        FreshCookProfileMenuRow(
+&nbsp;            title = &quot;Тема оформления&quot;,
+&nbsp;            description = &quot;Светлая / тёмная&quot;,
+&nbsp;            iconRes = R.drawable.ic_sun,
+&nbsp;            iconTint = MaterialTheme.colorScheme.secondary,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookProfileMenuRow(
+&nbsp;            title = &quot;Напоминания о сроках&quot;,
+&nbsp;            description = &quot;За 3 дня до окончания&quot;,
+&nbsp;            iconRes = R.drawable.ic_calendar,
+&nbsp;            iconTint = MaterialTheme.colorScheme.secondary,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookProfileMenuRow(
+&nbsp;            title = &quot;Единицы измерения&quot;,
+&nbsp;            description = &quot;Граммы и миллилитры&quot;,
+&nbsp;            iconRes = R.drawable.ic_recipe,
+&nbsp;            iconTint = MaterialTheme.colorScheme.secondary,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookProfileMenuRow(
+&nbsp;            title = &quot;Места хранения&quot;,
+&nbsp;            description = &quot;Холодильник, морозильник, кладовая&quot;,
+&nbsp;            iconRes = R.drawable.ic_fridge,
+&nbsp;            iconTint = MaterialTheme.colorScheme.secondary,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookProfileMenuRow(
+&nbsp;            title = &quot;О FreshCook&quot;,
+&nbsp;            description = &quot;Версия 0.1&quot;,
+&nbsp;            iconRes = R.drawable.ic_check_large,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Компактные карточки своих рецептов&quot;)
+&nbsp;        FreshCookPersonalRecipeRow(
+&nbsp;            name = &quot;Овощной омлет&quot;,
+&nbsp;            description = &quot;Свой рецепт · 15 минут&quot;,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookPersonalRecipeRow(
+&nbsp;            name = &quot;Паста с грибами&quot;,
+&nbsp;            description = &quot;В избранном · 25 минут&quot;,
+&nbsp;            imageRes = R.drawable.img_pasta_mushrooms,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Редактирование рецепта: элементы формы&quot;)
+&nbsp;        FreshCookRecipePhotoField(
+&nbsp;            caption = &quot;Простой домашний ужин&quot;,
+&nbsp;            imageRes = R.drawable.img_pasta_mushrooms,
+&nbsp;            onClick = { dismissKeyboard() },
+&nbsp;        )
+&nbsp;        FreshCookTextField(
+&nbsp;            value = recipeTitle,
+&nbsp;            onValueChange = { recipeTitle = it },
+&nbsp;            label = &quot;Название блюда&quot;,
+&nbsp;        )
+&nbsp;        FreshCookTextField(
+&nbsp;            value = recipeTime,
+&nbsp;            onValueChange = { recipeTime = it },
+&nbsp;            label = &quot;Время приготовления (мин)&quot;,
+&nbsp;            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+&nbsp;        )
+&nbsp;        demoIngredients.forEach { ingredient -&gt;
+&nbsp;            key(ingredient.id) {
+&nbsp;                FreshCookIngredientInputRow(
+&nbsp;                    name = ingredient.name,
+&nbsp;                    onNameChange = { updated -&gt;
+&nbsp;                        val index = demoIngredients.indexOfFirst { it.id == ingredient.id }
+&nbsp;                        if (index &gt;= 0) demoIngredients[index] = ingredient.copy(name = updated)
+&nbsp;                    },
+&nbsp;                    quantity = ingredient.quantity,
+&nbsp;                    onQuantityChange = { updated -&gt;
+&nbsp;                        val index = demoIngredients.indexOfFirst { it.id == ingredient.id }
+&nbsp;                        if (index &gt;= 0) demoIngredients[index] = ingredient.copy(quantity = updated)
+&nbsp;                    },
+&nbsp;                    unit = ingredient.unit,
+&nbsp;                    onUnitChange = { updated -&gt;
+&nbsp;                        val index = demoIngredients.indexOfFirst { it.id == ingredient.id }
+&nbsp;                        if (index &gt;= 0) demoIngredients[index] = ingredient.copy(unit = updated)
+&nbsp;                    },
+&nbsp;                    onRemove = {
+&nbsp;                        dismissKeyboard()
+&nbsp;                        demoIngredients.removeAll { it.id == ingredient.id }
+&nbsp;                    },
+&nbsp;                )
+&nbsp;            }
+&nbsp;        }
+&nbsp;        FreshCookActionRow(
+&nbsp;            text = &quot;Добавить ингредиент&quot;,
+&nbsp;            iconRes = R.drawable.ic_plus,
+&nbsp;            onClick = {
+&nbsp;                dismissKeyboard()
+&nbsp;                demoIngredients.add(GalleryIngredient(nextIngredientId++, &quot;&quot;, &quot;&quot;, &quot;г&quot;))
+&nbsp;            },
+&nbsp;        )
+&nbsp;        Text(
+&nbsp;            text = &quot;Способ приготовления&quot;,
+&nbsp;            style = MaterialTheme.typography.bodyMedium,
+&nbsp;            color = MaterialTheme.colorScheme.onSurfaceVariant,
+&nbsp;        )
+&nbsp;        recipeSteps.forEachIndexed { index, step -&gt;
+&nbsp;            key(step.id) {
+&nbsp;                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+&nbsp;                    Row(
+&nbsp;                        modifier = Modifier.fillMaxWidth(),
+&nbsp;                        horizontalArrangement = Arrangement.SpaceBetween,
+&nbsp;                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+&nbsp;                    ) {
+&nbsp;                        Text(
+&nbsp;                            text = &quot;Шаг ${index + 1}&quot;,
+&nbsp;                            style = MaterialTheme.typography.bodySmall,
+&nbsp;                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+&nbsp;                        )
+&nbsp;                        TextButton(
+&nbsp;                            onClick = {
+&nbsp;                                dismissKeyboard()
+&nbsp;                                recipeSteps.removeAll { it.id == step.id }
+&nbsp;                            },
+&nbsp;                        ) {
+&nbsp;                            Text(&quot;Удалить шаг&quot;, style = MaterialTheme.typography.bodySmall)
+&nbsp;                        }
+&nbsp;                    }
+&nbsp;                    OutlinedTextField(
+&nbsp;                        value = step.description,
+&nbsp;                        onValueChange = { description -&gt;
+&nbsp;                            val stepIndex = recipeSteps.indexOfFirst { it.id == step.id }
+&nbsp;                            if (stepIndex != -1) {
+&nbsp;                                recipeSteps[stepIndex] = step.copy(description = description)
+&nbsp;                            }
+&nbsp;                        },
+&nbsp;                        modifier = Modifier.fillMaxWidth(),
+&nbsp;                        placeholder = { Text(&quot;Опишите действие&quot;) },
+&nbsp;                        textStyle = MaterialTheme.typography.bodyMedium,
+&nbsp;                        shape = RoundedCornerShape(12.dp),
+&nbsp;                        minLines = 1,
+&nbsp;                        maxLines = 4,
+&nbsp;                    )
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+&nbsp;        FreshCookActionRow(
+&nbsp;            text = &quot;Добавить шаг&quot;,
+&nbsp;            iconRes = R.drawable.ic_plus,
+&nbsp;            onClick = {
+&nbsp;                dismissKeyboard()
+&nbsp;                recipeSteps.add(GalleryRecipeStep(nextStepId++, &quot;&quot;))
+&nbsp;            },
+&nbsp;        )
+&nbsp;        FreshCookButton(text = &quot;Сохранить рецепт&quot;, onClick = { dismissKeyboard() }, modifier = Modifier.fillMaxWidth())
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Статусы&quot;)
+&nbsp;        FreshCookStatusBadge(FreshnessStatus.FRESH)
+&nbsp;        FreshCookStatusBadge(FreshnessStatus.EXPIRING)
+&nbsp;        FreshCookStatusBadge(FreshnessStatus.EXPIRED)
+&nbsp;        FreshCookStatusBadge(FreshnessStatus.UNKNOWN)
+&nbsp;
+&nbsp;        GallerySectionTitle(&quot;Экраны состояний&quot;)
+&nbsp;        FreshCookStatePanel(FreshCookScreenState.EMPTY)
+&nbsp;        FreshCookStatePanel(FreshCookScreenState.OFFLINE)
+&nbsp;        FreshCookStatePanel(FreshCookScreenState.ERROR)
+&nbsp;        FreshCookStatePanel(FreshCookScreenState.NO_CAMERA)
+&nbsp;    }
+&nbsp;}
+&nbsp;
+&nbsp;/** Только данные интерактивного примера в галерее, не доменная модель рецепта. */
+&nbsp;private data class GalleryIngredient(
+&nbsp;    val id: Int,
+&nbsp;    val name: String,
+&nbsp;    val quantity: String,
+&nbsp;    val unit: String,
+&nbsp;)
+&nbsp;
+&nbsp;/** Recipe step model used in the component gallery. */
+<b class="nc">&nbsp;private data class GalleryRecipeStep(</b>
+<b class="nc">&nbsp;    val id: Int,</b>
+<b class="nc">&nbsp;    val description: String,</b>
+&nbsp;)
+&nbsp;
+&nbsp;@Composable
+&nbsp;private fun GallerySectionTitle(text: String) {
+&nbsp;    Text(text = text, style = MaterialTheme.typography.titleMedium)
+&nbsp;}
+&nbsp;
+&nbsp;@Preview(name = &quot;Component Gallery – Light&quot;, showBackground = true, widthDp = 390, heightDp = 820)
+&nbsp;@Composable
+&nbsp;private fun ComponentGalleryLightPreview() {
+&nbsp;    FreshCookComponentGalleryDemo(startInDarkTheme = false)
+&nbsp;}
+&nbsp;
+&nbsp;@Preview(name = &quot;Component Gallery – Dark&quot;, showBackground = true, widthDp = 390, heightDp = 820)
+&nbsp;@Composable
+&nbsp;private fun ComponentGalleryDarkPreview() {
+&nbsp;    FreshCookComponentGalleryDemo(startInDarkTheme = true)
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

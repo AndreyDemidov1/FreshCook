@@ -1,0 +1,364 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > RecipesViewModel</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.recipes</a>
+</div>
+
+<h1>Coverage Summary for Class: RecipesViewModel (com.example.freshcook.presentation.recipes)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">RecipesViewModel</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (7/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    96,9%
+  </span>
+  <span class="absValue">
+    (31/32)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    93,2%
+  </span>
+  <span class="absValue">
+    (165/177)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">RecipesViewModel$reloadSaved$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (2/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    69,2%
+  </span>
+  <span class="absValue">
+    (9/13)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    60%
+  </span>
+  <span class="absValue">
+    (66/110)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">RecipesViewModel$reloadSaved$1$invokeSuspend$lambda$2$$inlined$sortedBy$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">RecipesViewModel$search$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    86,7%
+  </span>
+  <span class="absValue">
+    (13/15)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    78,6%
+  </span>
+  <span class="absValue">
+    (81/103)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    85,7%
+  </span>
+  <span class="absValue">
+    (6/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    59,1%
+  </span>
+  <span class="absValue">
+    (13/22)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    88,3%
+  </span>
+  <span class="absValue">
+    (53/60)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    80%
+  </span>
+  <span class="absValue">
+    (312/390)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.recipes
+&nbsp;
+&nbsp;import androidx.lifecycle.ViewModel
+&nbsp;import androidx.lifecycle.viewModelScope
+&nbsp;import com.example.freshcook.domain.common.DomainError
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.usecase.GetSavedRecipesUseCase
+&nbsp;import com.example.freshcook.domain.usecase.SearchRecipesUseCase
+&nbsp;import com.example.freshcook.presentation.common.userMessage
+&nbsp;import dagger.hilt.android.lifecycle.HiltViewModel
+&nbsp;import kotlinx.coroutines.CancellationException
+&nbsp;import kotlinx.coroutines.Job
+&nbsp;import kotlinx.coroutines.ensureActive
+&nbsp;import kotlinx.coroutines.flow.MutableSharedFlow
+&nbsp;import kotlinx.coroutines.flow.MutableStateFlow
+&nbsp;import kotlinx.coroutines.flow.StateFlow
+&nbsp;import kotlinx.coroutines.flow.asSharedFlow
+&nbsp;import kotlinx.coroutines.flow.update
+&nbsp;import kotlinx.coroutines.launch
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;/** Manages recipes UI state and delegates operations to domain use cases. */
+&nbsp;@HiltViewModel
+&nbsp;class RecipesViewModel
+&nbsp;    @Inject
+&nbsp;    constructor(
+<b class="fc">&nbsp;        private val savedRecipes: GetSavedRecipesUseCase,</b>
+<b class="fc">&nbsp;        private val searchRecipes: SearchRecipesUseCase,</b>
+<b class="fc">&nbsp;    ) : ViewModel() {</b>
+<b class="fc">&nbsp;        private val mutableState = MutableStateFlow(RecipesUiState())</b>
+<b class="fc">&nbsp;        val uiState: StateFlow&lt;RecipesUiState&gt; = mutableState</b>
+<b class="fc">&nbsp;        private val mutableMessages = MutableSharedFlow&lt;String&gt;(extraBufferCapacity = 1)</b>
+<b class="fc">&nbsp;        val messages = mutableMessages.asSharedFlow()</b>
+&nbsp;
+&nbsp;        private var searchJob: Job? = null
+&nbsp;        private var savedJob: Job? = null
+&nbsp;
+<b class="fc">&nbsp;        init {</b>
+<b class="fc">&nbsp;            reloadSaved()</b>
+<b class="fc">&nbsp;        }</b>
+&nbsp;
+&nbsp;        /** Updates the recipe query and invalidates obsolete search state. */
+&nbsp;        fun onQueryChange(query: String) {
+<b class="pc">&nbsp;            if (query == mutableState.value.query) return</b>
+<b class="fc">&nbsp;            searchJob?.cancel()</b>
+<b class="fc">&nbsp;            mutableState.update {</b>
+<b class="fc">&nbsp;                it.copy(</b>
+<b class="fc">&nbsp;                    query = query,</b>
+<b class="fc">&nbsp;                    searching = false,</b>
+<b class="fc">&nbsp;                    searched = false,</b>
+<b class="fc">&nbsp;                    results = emptyList(),</b>
+<b class="fc">&nbsp;                    searchError = null,</b>
+<b class="fc">&nbsp;                    searchOffline = false,</b>
+<b class="fc">&nbsp;                )</b>
+&nbsp;            }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Reloads the saved recipes and updates their loading or error state. */
+&nbsp;        fun reloadSaved() {
+<b class="pc">&nbsp;            if (savedJob?.isActive == true) return</b>
+<b class="fc">&nbsp;            savedJob =</b>
+<b class="fc">&nbsp;                viewModelScope.launch {</b>
+<b class="fc">&nbsp;                    mutableState.update { it.copy(loadingSaved = true, savedError = null) }</b>
+&nbsp;                    try {
+<b class="fc">&nbsp;                        when (val result = savedRecipes()) {</b>
+<b class="pc">&nbsp;                            is DomainResult.Success -&gt; {</b>
+<b class="fc">&nbsp;                                mutableState.update {</b>
+<b class="fc">&nbsp;                                    it.copy(</b>
+<b class="fc">&nbsp;                                        saved = result.value.sortedBy { recipe -&gt; recipe.title },</b>
+<b class="fc">&nbsp;                                        loadingSaved = false,</b>
+<b class="fc">&nbsp;                                        savedError = null,</b>
+<b class="fc">&nbsp;                                    )</b>
+&nbsp;                                }
+&nbsp;                            }
+&nbsp;
+<b class="nc">&nbsp;                            is DomainResult.Failure -&gt; {</b>
+<b class="nc">&nbsp;                                mutableState.update {</b>
+<b class="nc">&nbsp;                                    it.copy(loadingSaved = false, savedError = result.error.userMessage())</b>
+&nbsp;                                }
+&nbsp;                            }
+&nbsp;                        }
+&nbsp;                    } catch (cancelled: CancellationException) {
+&nbsp;                        throw cancelled
+&nbsp;                    } catch (error: Exception) {
+<b class="nc">&nbsp;                        mutableState.update { it.copy(loadingSaved = false, savedError = &quot;Не удалось прочитать сохранённые рецепты&quot;) }</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Starts a search for the current query and tracks its result. */
+&nbsp;        fun search() {
+<b class="fc">&nbsp;            val query = mutableState.value.query.trim()</b>
+<b class="pc">&nbsp;            if (query.isBlank()) {</b>
+<b class="nc">&nbsp;                mutableMessages.tryEmit(&quot;Введи название блюда&quot;)</b>
+&nbsp;                return
+&nbsp;            }
+<b class="pc">&nbsp;            if (mutableState.value.searching) return</b>
+<b class="fc">&nbsp;            mutableState.update {</b>
+<b class="fc">&nbsp;                it.copy(searching = true, searched = false, results = emptyList(), searchError = null, searchOffline = false)</b>
+&nbsp;            }
+<b class="fc">&nbsp;            searchJob =</b>
+<b class="fc">&nbsp;                viewModelScope.launch {</b>
+&nbsp;                    try {
+<b class="fc">&nbsp;                        val result = searchRecipes(query)</b>
+<b class="fc">&nbsp;                        coroutineContext.ensureActive()</b>
+<b class="fc">&nbsp;                        when (result) {</b>
+<b class="fc">&nbsp;                            is DomainResult.Success -&gt; {</b>
+<b class="fc">&nbsp;                                mutableState.update {</b>
+<b class="fc">&nbsp;                                    it.copy(searching = false, searched = true, results = result.value)</b>
+&nbsp;                                }
+&nbsp;                            }
+&nbsp;
+<b class="fc">&nbsp;                            is DomainResult.Failure -&gt; {</b>
+<b class="fc">&nbsp;                                mutableState.update {</b>
+<b class="fc">&nbsp;                                    it.copy(</b>
+<b class="fc">&nbsp;                                        searching = false,</b>
+<b class="fc">&nbsp;                                        searchError = result.error.userMessage(),</b>
+<b class="fc">&nbsp;                                        searchOffline = result.error == DomainError.Offline,</b>
+<b class="fc">&nbsp;                                    )</b>
+&nbsp;                                }
+&nbsp;                            }
+&nbsp;                        }
+&nbsp;                    } catch (cancelled: CancellationException) {
+&nbsp;                        throw cancelled
+&nbsp;                    } catch (error: Exception) {
+<b class="nc">&nbsp;                        coroutineContext.ensureActive()</b>
+<b class="nc">&nbsp;                        mutableState.update { it.copy(searching = false, searchError = &quot;Не удалось получить рецепты&quot;) }</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;        }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,247 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > MealPlanDao</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.data.local.db</a>
+</div>
+
+<h1>Coverage Summary for Class: MealPlanDao (com.example.freshcook.data.local.db)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+</tr>
+<tr>
+  <td class="name">MealPlanDao</td>
+    <td class="coverageStat"/>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.data.local.db
+&nbsp;
+&nbsp;import androidx.room3.Dao
+&nbsp;import androidx.room3.Insert
+&nbsp;import androidx.room3.OnConflictStrategy
+&nbsp;import androidx.room3.Query
+&nbsp;import androidx.room3.Update
+&nbsp;import androidx.room3.Upsert
+&nbsp;import kotlinx.coroutines.flow.Flow
+&nbsp;
+&nbsp;/** Room queries and mutations for product records. */
+&nbsp;@Dao
+&nbsp;interface ProductDao {
+&nbsp;    /** Queries the row with the supplied identifier, or null if absent. */
+&nbsp;    @Query(&quot;SELECT * FROM products WHERE id = :id LIMIT 1&quot;)
+&nbsp;    suspend fun getById(id: String): ProductEntity?
+&nbsp;
+&nbsp;    /** Queries a product row by GTIN. */
+&nbsp;    @Query(&quot;SELECT * FROM products WHERE gtin = :gtin LIMIT 1&quot;)
+&nbsp;    suspend fun getByGtin(gtin: String): ProductEntity?
+&nbsp;
+&nbsp;    /** Queries all rows managed by this DAO. */
+&nbsp;    @Query(&quot;SELECT * FROM products&quot;)
+&nbsp;    suspend fun getAll(): List&lt;ProductEntity&gt;
+&nbsp;
+&nbsp;    /** Observes changes to rows managed by this DAO. */
+&nbsp;    @Query(&quot;SELECT * FROM products&quot;)
+&nbsp;    fun observeAll(): Flow&lt;List&lt;ProductEntity&gt;&gt;
+&nbsp;
+&nbsp;    /** Inserts the supplied row or updates its existing value. */
+&nbsp;    @Upsert
+&nbsp;    suspend fun upsert(product: ProductEntity)
+&nbsp;
+&nbsp;    /** Deletes the specified product row. */
+&nbsp;    @Query(&quot;DELETE FROM products WHERE id = :id&quot;)
+&nbsp;    suspend fun delete(id: String): Int
+&nbsp;}
+&nbsp;
+&nbsp;/** Room queries and mutations for stock records. */
+&nbsp;@Dao
+&nbsp;interface StockDao {
+&nbsp;    /** Queries all rows managed by this DAO. */
+&nbsp;    @Query(&quot;SELECT * FROM stock_batches ORDER BY id&quot;)
+&nbsp;    suspend fun getAll(): List&lt;StockBatchEntity&gt;
+&nbsp;
+&nbsp;    /** Observes changes to rows managed by this DAO. */
+&nbsp;    @Query(&quot;SELECT * FROM stock_batches ORDER BY id&quot;)
+&nbsp;    fun observeAll(): Flow&lt;List&lt;StockBatchEntity&gt;&gt;
+&nbsp;
+&nbsp;    /** Queries the row with the supplied identifier, or null if absent. */
+&nbsp;    @Query(&quot;SELECT * FROM stock_batches WHERE id = :id LIMIT 1&quot;)
+&nbsp;    suspend fun getById(id: String): StockBatchEntity?
+&nbsp;
+&nbsp;    /** Counts stock batches belonging to the specified product. */
+&nbsp;    @Query(&quot;SELECT COUNT(*) FROM stock_batches WHERE productId = :productId&quot;)
+&nbsp;    suspend fun countForProduct(productId: String): Int
+&nbsp;
+&nbsp;    /** Inserts the supplied row. */
+&nbsp;    @Insert(onConflict = OnConflictStrategy.ABORT)
+&nbsp;    suspend fun insert(batch: StockBatchEntity)
+&nbsp;
+&nbsp;    /** Updates the supplied stock batch row. */
+&nbsp;    @Update
+&nbsp;    suspend fun update(batch: StockBatchEntity): Int
+&nbsp;
+&nbsp;    /** Deletes the specified stock row. */
+&nbsp;    @Query(&quot;DELETE FROM stock_batches WHERE id = :id&quot;)
+&nbsp;    suspend fun delete(id: String): Int
+&nbsp;}
+&nbsp;
+&nbsp;/** Room queries and mutations for recipe records. */
+&nbsp;@Dao
+&nbsp;interface RecipeDao {
+&nbsp;    /** Queries the row with the supplied identifier, or null if absent. */
+&nbsp;    @Query(&quot;SELECT * FROM recipes WHERE id = :id LIMIT 1&quot;)
+&nbsp;    suspend fun getById(id: String): RecipeEntity?
+&nbsp;
+&nbsp;    /** Queries all rows managed by this DAO. */
+&nbsp;    @Query(&quot;SELECT * FROM recipes ORDER BY title&quot;)
+&nbsp;    suspend fun getAll(): List&lt;RecipeEntity&gt;
+&nbsp;
+&nbsp;    /** Inserts the supplied row or updates its existing value. */
+&nbsp;    @Insert(onConflict = OnConflictStrategy.REPLACE)
+&nbsp;    suspend fun upsert(recipe: RecipeEntity)
+&nbsp;
+&nbsp;    /** Deletes a personal recipe by identifier. */
+&nbsp;    @Query(&quot;DELETE FROM recipes WHERE id = :id AND id LIKE &#39;personal:%&#39;&quot;)
+&nbsp;    suspend fun deletePersonal(id: String): Int
+&nbsp;
+&nbsp;    /** Reads cached recipe search results for the supplied query. */
+&nbsp;    @Query(&quot;SELECT * FROM recipe_searches WHERE query = :query LIMIT 1&quot;)
+&nbsp;    suspend fun searchCache(query: String): RecipeSearchEntity?
+&nbsp;
+&nbsp;    /** Persists the recipe search cache entry. */
+&nbsp;    @Insert(onConflict = OnConflictStrategy.REPLACE)
+&nbsp;    suspend fun saveSearchCache(cache: RecipeSearchEntity)
+&nbsp;}
+&nbsp;
+&nbsp;/** Room queries and mutations for meal plan records. */
+&nbsp;@Dao
+&nbsp;interface MealPlanDao {
+&nbsp;    /** Observes changes to meal plan records. */
+&nbsp;    @Query(&quot;SELECT * FROM meal_plan_selections ORDER BY recipeId&quot;)
+&nbsp;    fun observe(): Flow&lt;List&lt;MealPlanEntity&gt;&gt;
+&nbsp;
+&nbsp;    /** Queries all rows managed by this DAO. */
+&nbsp;    @Query(&quot;SELECT * FROM meal_plan_selections ORDER BY recipeId&quot;)
+&nbsp;    suspend fun getAll(): List&lt;MealPlanEntity&gt;
+&nbsp;
+&nbsp;    /** Reads the meal plan row for the specified recipe, or null if absent. */
+&nbsp;    @Query(&quot;SELECT * FROM meal_plan_selections WHERE recipeId = :recipeId LIMIT 1&quot;)
+&nbsp;    suspend fun get(recipeId: String): MealPlanEntity?
+&nbsp;
+&nbsp;    /** Inserts the supplied row or updates its existing value. */
+&nbsp;    @Insert(onConflict = OnConflictStrategy.REPLACE)
+&nbsp;    suspend fun upsert(selection: MealPlanEntity)
+&nbsp;
+&nbsp;    /** Updates the portion count for the selected recipe. */
+&nbsp;    @Query(&quot;UPDATE meal_plan_selections SET portions = :portions WHERE recipeId = :recipeId&quot;)
+&nbsp;    suspend fun setPortions(
+&nbsp;        recipeId: String,
+&nbsp;        portions: Int,
+&nbsp;    ): Int
+&nbsp;
+&nbsp;    /** Deletes the specified meal plan row. */
+&nbsp;    @Query(&quot;DELETE FROM meal_plan_selections WHERE recipeId = :recipeId&quot;)
+&nbsp;    suspend fun delete(recipeId: String): Int
+&nbsp;}
+&nbsp;
+&nbsp;/** Room queries and mutations for shopping records. */
+&nbsp;@Dao
+&nbsp;interface ShoppingDao {
+&nbsp;    /** Observes changes to shopping records. */
+&nbsp;    @Query(&quot;SELECT * FROM shopping_items ORDER BY name&quot;)
+&nbsp;    fun observe(): Flow&lt;List&lt;ShoppingItemEntity&gt;&gt;
+&nbsp;
+&nbsp;    /** Queries all rows managed by this DAO. */
+&nbsp;    @Query(&quot;SELECT * FROM shopping_items ORDER BY name&quot;)
+&nbsp;    suspend fun getAll(): List&lt;ShoppingItemEntity&gt;
+&nbsp;
+&nbsp;    /** Queries the row with the supplied identifier, or null if absent. */
+&nbsp;    @Query(&quot;SELECT * FROM shopping_items WHERE id = :id LIMIT 1&quot;)
+&nbsp;    suspend fun getById(id: String): ShoppingItemEntity?
+&nbsp;
+&nbsp;    /** Removes generated shopping rows. */
+&nbsp;    @Query(&quot;DELETE FROM shopping_items WHERE source = &#39;GENERATED&#39;&quot;)
+&nbsp;    suspend fun deleteGenerated()
+&nbsp;
+&nbsp;    /** Inserts the supplied row or updates its existing value. */
+&nbsp;    @Insert(onConflict = OnConflictStrategy.REPLACE)
+&nbsp;    suspend fun upsert(item: ShoppingItemEntity)
+&nbsp;
+&nbsp;    /** Inserts the supplied collection of rows. */
+&nbsp;    @Insert(onConflict = OnConflictStrategy.ABORT)
+&nbsp;    suspend fun insertAll(items: List&lt;ShoppingItemEntity&gt;)
+&nbsp;
+&nbsp;    /** Deletes the specified manual shopping row. */
+&nbsp;    @Query(&quot;DELETE FROM shopping_items WHERE id = :id AND source = &#39;MANUAL&#39;&quot;)
+&nbsp;    suspend fun deleteManual(id: String): Int
+&nbsp;
+&nbsp;    /** Updates the checked state of a generated shopping item. */
+&nbsp;    @Query(&quot;UPDATE shopping_items SET checked = :checked WHERE id = :id AND source = &#39;GENERATED&#39;&quot;)
+&nbsp;    suspend fun setGeneratedChecked(
+&nbsp;        id: String,
+&nbsp;        checked: Boolean,
+&nbsp;    ): Int
+&nbsp;
+&nbsp;    /** Updates the checked state of a manual shopping item. */
+&nbsp;    @Query(&quot;UPDATE shopping_items SET checked = :checked WHERE id = :id AND source = &#39;MANUAL&#39;&quot;)
+&nbsp;    suspend fun setManualChecked(
+&nbsp;        id: String,
+&nbsp;        checked: Boolean,
+&nbsp;    ): Int
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

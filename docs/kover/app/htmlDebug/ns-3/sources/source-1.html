@@ -1,0 +1,187 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > LocalMappersKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.data.local.mapper</a>
+</div>
+
+<h1>Coverage Summary for Class: LocalMappersKt (com.example.freshcook.data.local.mapper)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">LocalMappersKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (8/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (4/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (24/24)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (173/173)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.data.local.mapper
+&nbsp;
+&nbsp;import com.example.freshcook.data.local.db.MealPlanEntity
+&nbsp;import com.example.freshcook.data.local.db.ProductEntity
+&nbsp;import com.example.freshcook.data.local.db.ShoppingItemEntity
+&nbsp;import com.example.freshcook.data.local.db.StockBatchEntity
+&nbsp;import com.example.freshcook.domain.model.MealPlanSelection
+&nbsp;import com.example.freshcook.domain.model.MeasurementUnit
+&nbsp;import com.example.freshcook.domain.model.Product
+&nbsp;import com.example.freshcook.domain.model.ShoppingItem
+&nbsp;import com.example.freshcook.domain.model.ShoppingSource
+&nbsp;import com.example.freshcook.domain.model.StockBatch
+&nbsp;import java.math.BigDecimal
+&nbsp;import java.time.LocalDate
+&nbsp;
+&nbsp;/** Maps the receiver to its local persistence representation. */
+<b class="fc">&nbsp;fun Product.toEntity() = ProductEntity(id, name, categoryId, gtin, imageUrl, customImageUri)</b>
+&nbsp;
+&nbsp;/** Maps the receiver to the corresponding domain model. */
+<b class="fc">&nbsp;fun ProductEntity.toDomain() = Product(id, name, categoryId, gtin, imageUrl, customImageUri)</b>
+&nbsp;
+&nbsp;/** Maps the receiver to its local persistence representation. */
+&nbsp;fun StockBatch.toEntity() =
+<b class="fc">&nbsp;    StockBatchEntity(</b>
+<b class="fc">&nbsp;        id,</b>
+<b class="fc">&nbsp;        productId,</b>
+<b class="fc">&nbsp;        quantity.toPlainString(),</b>
+<b class="fc">&nbsp;        unit.name,</b>
+<b class="fc">&nbsp;        expiryDate?.toString(),</b>
+<b class="fc">&nbsp;        storageZoneId,</b>
+<b class="fc">&nbsp;        locationId,</b>
+<b class="fc">&nbsp;        confirmedUsableWithoutExpiry,</b>
+&nbsp;    )
+&nbsp;
+&nbsp;/** Maps the receiver to the corresponding domain model. */
+&nbsp;fun StockBatchEntity.toDomain() =
+<b class="fc">&nbsp;    StockBatch(</b>
+<b class="fc">&nbsp;        id = id,</b>
+<b class="fc">&nbsp;        productId = productId,</b>
+<b class="fc">&nbsp;        quantity = BigDecimal(quantity),</b>
+<b class="fc">&nbsp;        unit = MeasurementUnit.valueOf(unit),</b>
+<b class="fc">&nbsp;        expiryDate = expiryDate?.let(LocalDate::parse),</b>
+<b class="fc">&nbsp;        storageZoneId = storageZoneId,</b>
+<b class="fc">&nbsp;        confirmedUsableWithoutExpiry = confirmedUsableWithoutExpiry,</b>
+<b class="fc">&nbsp;        locationId = locationId,</b>
+&nbsp;    )
+&nbsp;
+&nbsp;/** Maps the receiver to its local persistence representation. */
+<b class="fc">&nbsp;fun MealPlanSelection.toEntity() = MealPlanEntity(recipeId, portions)</b>
+&nbsp;
+&nbsp;/** Maps the receiver to the corresponding domain model. */
+<b class="fc">&nbsp;fun MealPlanEntity.toDomain() = MealPlanSelection(recipeId, portions)</b>
+&nbsp;
+&nbsp;/** Maps the receiver to its local persistence representation. */
+<b class="fc">&nbsp;fun ShoppingItem.toEntity() = ShoppingItemEntity(id, name, quantity.toPlainString(), unit.name, source.name, checked, productId)</b>
+&nbsp;
+&nbsp;/** Maps the receiver to the corresponding domain model. */
+&nbsp;fun ShoppingItemEntity.toDomain() =
+<b class="fc">&nbsp;    ShoppingItem(id, name, BigDecimal(quantity), MeasurementUnit.valueOf(unit), ShoppingSource.valueOf(source), checked, productId)</b>
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

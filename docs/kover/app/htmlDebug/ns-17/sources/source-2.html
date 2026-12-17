@@ -1,0 +1,293 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > BarcodeResultViewModel</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.scanner</a>
+</div>
+
+<h1>Coverage Summary for Class: BarcodeResultViewModel (com.example.freshcook.presentation.scanner)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">BarcodeResultViewModel</td>
+<td class="coverageStat">
+  <span class="percent">
+    66,7%
+  </span>
+  <span class="absValue">
+    (2/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66,7%
+  </span>
+  <span class="absValue">
+    (4/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    73,3%
+  </span>
+  <span class="absValue">
+    (11/15)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    86,7%
+  </span>
+  <span class="absValue">
+    (52/60)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">BarcodeResultViewModel$retry$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    62,5%
+  </span>
+  <span class="absValue">
+    (5/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    63,2%
+  </span>
+  <span class="absValue">
+    (12/19)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    75,3%
+  </span>
+  <span class="absValue">
+    (70/93)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    75%
+  </span>
+  <span class="absValue">
+    (3/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    64,3%
+  </span>
+  <span class="absValue">
+    (9/14)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    67,6%
+  </span>
+  <span class="absValue">
+    (23/34)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    79,7%
+  </span>
+  <span class="absValue">
+    (122/153)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.scanner
+&nbsp;
+&nbsp;import androidx.lifecycle.SavedStateHandle
+&nbsp;import androidx.lifecycle.ViewModel
+&nbsp;import androidx.lifecycle.viewModelScope
+&nbsp;import androidx.navigation.toRoute
+&nbsp;import com.example.freshcook.domain.common.DomainError
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.model.Product
+&nbsp;import com.example.freshcook.domain.usecase.LookupProductWithSessionUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ObserveCurrentUserUseCase
+&nbsp;import com.example.freshcook.presentation.common.userMessage
+&nbsp;import com.example.freshcook.presentation.navigation.BarcodeResultRoute
+&nbsp;import dagger.hilt.android.lifecycle.HiltViewModel
+&nbsp;import kotlinx.coroutines.CancellationException
+&nbsp;import kotlinx.coroutines.Job
+&nbsp;import kotlinx.coroutines.flow.MutableStateFlow
+&nbsp;import kotlinx.coroutines.launch
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;/** State model used to render barcode lookup. */
+&nbsp;sealed interface BarcodeLookupState {
+&nbsp;    /** Represents an in-progress request or initial load. */
+&nbsp;    data object Loading : BarcodeLookupState
+&nbsp;
+&nbsp;    /** Represents a successful barcode lookup. */
+&nbsp;    data class Found(
+&nbsp;        val product: Product,
+&nbsp;    ) : BarcodeLookupState
+&nbsp;
+&nbsp;    /** Represents a barcode lookup that did not return a usable product. */
+&nbsp;    data class Unavailable(
+&nbsp;        val explanation: String,
+&nbsp;        val notFound: Boolean = false,
+&nbsp;    ) : BarcodeLookupState
+&nbsp;}
+&nbsp;
+&nbsp;/** Manages barcode result UI state and delegates operations to domain use cases. */
+&nbsp;@HiltViewModel
+&nbsp;class BarcodeResultViewModel internal constructor(
+&nbsp;    route: BarcodeResultRoute,
+<b class="fc">&nbsp;    private val lookup: LookupProductWithSessionUseCase,</b>
+<b class="fc">&nbsp;    private val observeCurrentUser: ObserveCurrentUserUseCase,</b>
+<b class="fc">&nbsp;) : ViewModel() {</b>
+&nbsp;    /** Resolves the typed navigation arguments in the Android entry point. */
+&nbsp;    @Inject
+&nbsp;    constructor(
+&nbsp;        savedStateHandle: SavedStateHandle,
+&nbsp;        lookup: LookupProductWithSessionUseCase,
+&nbsp;        observeCurrentUser: ObserveCurrentUserUseCase,
+<b class="nc">&nbsp;    ) : this(</b>
+<b class="nc">&nbsp;        savedStateHandle.toRoute&lt;BarcodeResultRoute&gt;(),</b>
+<b class="nc">&nbsp;        lookup,</b>
+<b class="nc">&nbsp;        observeCurrentUser,</b>
+&nbsp;    )
+&nbsp;
+<b class="fc">&nbsp;    val code = route.gtin</b>
+<b class="fc">&nbsp;    val state = MutableStateFlow&lt;BarcodeLookupState&gt;(BarcodeLookupState.Loading)</b>
+&nbsp;
+&nbsp;    private var lookupJob: Job? = null
+&nbsp;
+<b class="fc">&nbsp;    init {</b>
+<b class="fc">&nbsp;        retry()</b>
+<b class="fc">&nbsp;    }</b>
+&nbsp;
+&nbsp;    /** Repeats product lookup for the scanned barcode. */
+&nbsp;    fun retry() {
+<b class="pc">&nbsp;        if (lookupJob?.isActive == true) return</b>
+<b class="fc">&nbsp;        lookupJob =</b>
+<b class="fc">&nbsp;            viewModelScope.launch {</b>
+<b class="fc">&nbsp;                state.value = BarcodeLookupState.Loading</b>
+&nbsp;                try {
+<b class="fc">&nbsp;                    val result = lookup(code)</b>
+<b class="fc">&nbsp;                    state.value =</b>
+<b class="fc">&nbsp;                        when (result) {</b>
+<b class="fc">&nbsp;                            is DomainResult.Success -&gt; {</b>
+<b class="fc">&nbsp;                                BarcodeLookupState.Found(result.value)</b>
+&nbsp;                            }
+&nbsp;
+<b class="fc">&nbsp;                            is DomainResult.Failure -&gt; {</b>
+<b class="fc">&nbsp;                                BarcodeLookupState.Unavailable(</b>
+<b class="pc">&nbsp;                                    if (result.error == DomainError.AuthenticationRequired) {</b>
+<b class="nc">&nbsp;                                        if (observeCurrentUser().value == null) {</b>
+<b class="nc">&nbsp;                                            &quot;Для поиска товара по штрихкоду нужно войти в аккаунт&quot;</b>
+&nbsp;                                        } else {
+<b class="nc">&nbsp;                                            &quot;Сессия не подтверждена сервером. Войди в аккаунт снова и повтори поиск.&quot;</b>
+&nbsp;                                        }
+<b class="fc">&nbsp;                                    } else if (result.error is DomainError.NotFound) {</b>
+<b class="nc">&nbsp;                                        &quot;В каталоге нет товара с этим штрихкодом. Можно добавить его вручную.&quot;</b>
+&nbsp;                                    } else {
+<b class="fc">&nbsp;                                        result.error.userMessage()</b>
+&nbsp;                                    },
+<b class="fc">&nbsp;                                    notFound = result.error is DomainError.NotFound,</b>
+&nbsp;                                )
+&nbsp;                            }
+&nbsp;                        }
+&nbsp;                } catch (cancelled: CancellationException) {
+&nbsp;                    throw cancelled
+&nbsp;                } catch (_: Exception) {
+<b class="nc">&nbsp;                    state.value =</b>
+<b class="nc">&nbsp;                        BarcodeLookupState.Unavailable(</b>
+<b class="nc">&nbsp;                            &quot;Не удалось выполнить поиск. Можно добавить продукт вручную&quot;,</b>
+&nbsp;                        )
+&nbsp;                }
+&nbsp;            }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

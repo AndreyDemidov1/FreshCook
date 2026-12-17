@@ -1,0 +1,246 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > CreatePersonalRecipeUseCase</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.domain.usecase</a>
+</div>
+
+<h1>Coverage Summary for Class: CreatePersonalRecipeUseCase (com.example.freshcook.domain.usecase)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">CreatePersonalRecipeUseCase</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    63%
+  </span>
+  <span class="absValue">
+    (29/46)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    84,1%
+  </span>
+  <span class="absValue">
+    (37/44)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    80,7%
+  </span>
+  <span class="absValue">
+    (285/353)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">CreatePersonalRecipeUseCase$invoke$1</td>
+    <td class="coverageStat"/>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    63%
+  </span>
+  <span class="absValue">
+    (29/46)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    84,1%
+  </span>
+  <span class="absValue">
+    (37/44)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    80,7%
+  </span>
+  <span class="absValue">
+    (285/353)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.domain.usecase
+&nbsp;
+&nbsp;import com.example.freshcook.domain.common.DomainError
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.model.MeasurementUnit
+&nbsp;import com.example.freshcook.domain.model.Recipe
+&nbsp;import com.example.freshcook.domain.model.RecipeIngredient
+&nbsp;import com.example.freshcook.domain.model.UnitFamily
+&nbsp;import com.example.freshcook.domain.repository.RecipeRepository
+&nbsp;import java.util.UUID
+&nbsp;
+&nbsp;/** Input values for one ingredient of a personal recipe. */
+&nbsp;data class PersonalRecipeIngredientInput(
+&nbsp;    val name: String,
+&nbsp;    val quantity: String,
+&nbsp;    val unit: MeasurementUnit,
+&nbsp;)
+&nbsp;
+&nbsp;/** Input values required to create or edit a personal recipe. */
+&nbsp;data class PersonalRecipeInput(
+&nbsp;    val title: String,
+&nbsp;    val servings: String,
+&nbsp;    val ingredients: List&lt;PersonalRecipeIngredientInput&gt;,
+&nbsp;    val steps: List&lt;String&gt;,
+&nbsp;    val imageUri: String? = null,
+&nbsp;    val recipeId: String? = null,
+&nbsp;)
+&nbsp;
+&nbsp;/** Проверка пользовательского рецепта живёт в Domain, сохранение — в репозитории. */
+<b class="fc">&nbsp;class CreatePersonalRecipeUseCase(</b>
+<b class="fc">&nbsp;    private val recipes: RecipeRepository,</b>
+&nbsp;) {
+&nbsp;    /** Validates recipe input and persists a personal recipe. */
+&nbsp;    suspend operator fun invoke(input: PersonalRecipeInput): DomainResult&lt;Recipe&gt; {
+<b class="fc">&nbsp;        val title = input.title.trim()</b>
+<b class="pc">&nbsp;        if (title.length !in 2..120) {</b>
+<b class="nc">&nbsp;            return DomainResult.Failure(DomainError.InvalidInput(&quot;title&quot;, &quot;Укажи название (2–120 символов)&quot;))</b>
+&nbsp;        }
+<b class="fc">&nbsp;        val servings = input.servings.toIntOrNull()</b>
+<b class="pc">&nbsp;        if (servings == null || servings !in 1..100) {</b>
+<b class="nc">&nbsp;            return DomainResult.Failure(DomainError.InvalidInput(&quot;servings&quot;, &quot;Количество порций: от 1 до 100&quot;))</b>
+&nbsp;        }
+<b class="pc">&nbsp;        if (input.ingredients.isEmpty()) {</b>
+<b class="nc">&nbsp;            return DomainResult.Failure(DomainError.InvalidInput(&quot;ingredients&quot;, &quot;Добавь хотя бы один ингредиент&quot;))</b>
+&nbsp;        }
+<b class="fc">&nbsp;        val ingredients =</b>
+<b class="fc">&nbsp;            input.ingredients.mapIndexed { index, item -&gt;</b>
+<b class="fc">&nbsp;                val name = item.name.trim()</b>
+<b class="pc">&nbsp;                if (name.length !in 1..120) {</b>
+<b class="nc">&nbsp;                    return DomainResult.Failure(DomainError.InvalidInput(&quot;ingredients&quot;, &quot;Укажи название ингредиента №${index + 1}&quot;))</b>
+&nbsp;                }
+<b class="fc">&nbsp;                val amount =</b>
+<b class="fc">&nbsp;                    item.quantity</b>
+<b class="fc">&nbsp;                        .trim()</b>
+<b class="fc">&nbsp;                        .replace(&#39;,&#39;, &#39;.&#39;)</b>
+<b class="fc">&nbsp;                        .toBigDecimalOrNull()</b>
+<b class="pc">&nbsp;                if (amount == null || amount.signum() &lt;= 0 || amount.precision() &gt; 12 || amount.scale() &gt; 3) {</b>
+<b class="fc">&nbsp;                    return DomainResult.Failure(</b>
+<b class="fc">&nbsp;                        DomainError.InvalidInput(&quot;ingredients&quot;, &quot;Количество ингредиента №${index + 1} должно быть положительным&quot;),</b>
+&nbsp;                    )
+&nbsp;                }
+<b class="fc">&nbsp;                if (item.unit.family == UnitFamily.UNRESOLVED) {</b>
+<b class="fc">&nbsp;                    return DomainResult.Failure(DomainError.InvalidInput(&quot;ingredients&quot;, &quot;Уточни единицу ингредиента №${index + 1}&quot;))</b>
+&nbsp;                }
+<b class="fc">&nbsp;                RecipeIngredient(name = name, quantity = amount, unit = item.unit)</b>
+&nbsp;            }
+<b class="fc">&nbsp;        val steps = input.steps.map { it.trim() }</b>
+<b class="pc">&nbsp;        if (steps.isEmpty() || steps.any { it.isBlank() }) {</b>
+<b class="fc">&nbsp;            return DomainResult.Failure(DomainError.InvalidInput(&quot;steps&quot;, &quot;Заполни все шаги приготовления&quot;))</b>
+&nbsp;        }
+<b class="pc">&nbsp;        if (steps.size &gt; 30) {</b>
+<b class="nc">&nbsp;            return DomainResult.Failure(DomainError.InvalidInput(&quot;steps&quot;, &quot;Не более 30 шагов&quot;))</b>
+&nbsp;        }
+<b class="pc">&nbsp;        if (input.recipeId != null &amp;&amp; !input.recipeId.startsWith(&quot;personal:&quot;)) {</b>
+<b class="nc">&nbsp;            return DomainResult.Failure(DomainError.InvalidInput(&quot;recipeId&quot;, &quot;Можно изменять только свои рецепты&quot;))</b>
+&nbsp;        }
+<b class="fc">&nbsp;        val recipe =</b>
+<b class="fc">&nbsp;            Recipe(</b>
+<b class="fc">&nbsp;                id = input.recipeId ?: &quot;personal:${UUID.randomUUID()}&quot;,</b>
+<b class="fc">&nbsp;                title = title,</b>
+<b class="fc">&nbsp;                baseServings = servings,</b>
+<b class="fc">&nbsp;                ingredients = ingredients,</b>
+<b class="fc">&nbsp;                steps = steps,</b>
+<b class="pc">&nbsp;                imageUrl = input.imageUri?.takeIf { it.isNotBlank() },</b>
+&nbsp;            )
+<b class="fc">&nbsp;        return when (val saved = recipes.cacheViewed(recipe)) {</b>
+<b class="pc">&nbsp;            is DomainResult.Success -&gt; DomainResult.Success(recipe)</b>
+<b class="nc">&nbsp;            is DomainResult.Failure -&gt; saved</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,144 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > HardwareDependencies</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.di</a>
+</div>
+
+<h1>Coverage Summary for Class: HardwareDependencies (com.example.freshcook.di)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+</tr>
+<tr>
+  <td class="name">HardwareDependencies</td>
+    <td class="coverageStat"/>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.di
+&nbsp;
+&nbsp;import android.content.Context
+&nbsp;import com.example.freshcook.domain.repository.ExpiryReminderGateway
+&nbsp;import com.example.freshcook.domain.repository.PhotoStore
+&nbsp;import com.example.freshcook.domain.scanner.AmbientLightSensor
+&nbsp;import com.example.freshcook.domain.usecase.ImportPhotoUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ManageExpiryRemindersUseCase
+&nbsp;import com.example.freshcook.domain.usecase.ObserveLowLightUseCase
+&nbsp;import com.example.freshcook.platform.media.LocalPhotoStore
+&nbsp;import com.example.freshcook.platform.notifications.AndroidExpiryReminderGateway
+&nbsp;import com.example.freshcook.platform.scanner.AndroidAmbientLightSensor
+&nbsp;import com.example.freshcook.platform.scanner.CameraScanSessionFactory
+&nbsp;import com.example.freshcook.platform.scanner.MlKitCameraScanSession
+&nbsp;import dagger.Module
+&nbsp;import dagger.Provides
+&nbsp;import dagger.hilt.EntryPoint
+&nbsp;import dagger.hilt.InstallIn
+&nbsp;import dagger.hilt.android.qualifiers.ApplicationContext
+&nbsp;import dagger.hilt.components.SingletonComponent
+&nbsp;
+&nbsp;/** Hilt providers connecting hardware and notification contracts to Android implementations. */
+&nbsp;@Module
+&nbsp;@InstallIn(SingletonComponent::class)
+&nbsp;object HardwareModule {
+&nbsp;    /** Provides expiry reminder gateway for dependency injection. */
+&nbsp;    @Provides fun provideExpiryReminderGateway(
+&nbsp;        @ApplicationContext context: Context,
+&nbsp;    ): ExpiryReminderGateway = AndroidExpiryReminderGateway(context)
+&nbsp;
+&nbsp;    /** Provides manage expiry reminders for dependency injection. */
+&nbsp;    @Provides fun provideManageExpiryReminders(gateway: ExpiryReminderGateway) = ManageExpiryRemindersUseCase(gateway)
+&nbsp;
+&nbsp;    /** Provides photo store for dependency injection. */
+&nbsp;    @Provides fun providePhotoStore(
+&nbsp;        @ApplicationContext context: Context,
+&nbsp;    ): PhotoStore = LocalPhotoStore(context)
+&nbsp;
+&nbsp;    /** Provides import photo for dependency injection. */
+&nbsp;    @Provides fun provideImportPhoto(store: PhotoStore) = ImportPhotoUseCase(store)
+&nbsp;
+&nbsp;    /** Provides light sensor for dependency injection. */
+&nbsp;    @Provides fun provideLightSensor(
+&nbsp;        @ApplicationContext context: Context,
+&nbsp;    ): AmbientLightSensor = AndroidAmbientLightSensor(context)
+&nbsp;
+&nbsp;    /** Provides observe low light for dependency injection. */
+&nbsp;    @Provides fun provideObserveLowLight(sensor: AmbientLightSensor) = ObserveLowLightUseCase(sensor)
+&nbsp;
+&nbsp;    /** Provides camera session factory for dependency injection. */
+&nbsp;    @Provides fun provideCameraSessionFactory(
+&nbsp;        @ApplicationContext context: Context,
+&nbsp;    ): CameraScanSessionFactory = CameraScanSessionFactory { onError -&gt; MlKitCameraScanSession(context, onError) }
+&nbsp;}
+&nbsp;
+&nbsp;/** Hilt entry point used to obtain hardware-related dependencies from Compose. */
+&nbsp;@EntryPoint
+&nbsp;@InstallIn(SingletonComponent::class)
+&nbsp;interface HardwareDependencies {
+&nbsp;    /** Exposes manage expiry reminders to the Android entry point. */
+&nbsp;    fun manageExpiryReminders(): ManageExpiryRemindersUseCase
+&nbsp;
+&nbsp;    /** Imports the source image into application-owned storage and returns its reference. */
+&nbsp;    fun importPhoto(): ImportPhotoUseCase
+&nbsp;
+&nbsp;    /** Exposes observe low light to the Android entry point. */
+&nbsp;    fun observeLowLight(): ObserveLowLightUseCase
+&nbsp;
+&nbsp;    /** Exposes camera session factory to the Android entry point. */
+&nbsp;    fun cameraSessionFactory(): CameraScanSessionFactory
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

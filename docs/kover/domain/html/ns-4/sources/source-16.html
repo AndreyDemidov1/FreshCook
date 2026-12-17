@@ -1,0 +1,141 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > ManageExpiryRemindersUseCase</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.domain.usecase</a>
+</div>
+
+<h1>Coverage Summary for Class: ManageExpiryRemindersUseCase (com.example.freshcook.domain.usecase)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">ManageExpiryRemindersUseCase</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (5/5)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (19/19)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.domain.usecase
+&nbsp;
+&nbsp;import com.example.freshcook.domain.repository.ExpiryReminderGateway
+&nbsp;
+&nbsp;/** Coordinates expiry reminder actions through the domain gateway. */
+<b class="fc">&nbsp;class ManageExpiryRemindersUseCase(</b>
+<b class="fc">&nbsp;    private val gateway: ExpiryReminderGateway,</b>
+&nbsp;) {
+&nbsp;    /** Checks whether expiry notifications are permitted. */
+<b class="fc">&nbsp;    fun isAllowed() = gateway.isAllowed()</b>
+&nbsp;
+&nbsp;    /** Dismisses currently displayed expiry notifications. */
+<b class="fc">&nbsp;    fun cancelVisible() = gateway.cancelVisible()</b>
+&nbsp;
+&nbsp;    /** Requests an immediate expiry reminder check. */
+<b class="fc">&nbsp;    fun requestCheck() = gateway.requestCheck()</b>
+&nbsp;
+&nbsp;    /** Observes the requested expiry check until its result is available. */
+<b class="fc">&nbsp;    suspend fun awaitCheck(id: String) = gateway.awaitCheck(id)</b>
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

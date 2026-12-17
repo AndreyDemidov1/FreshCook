@@ -1,0 +1,157 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > AndroidNetworkStatus</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.data.remote</a>
+</div>
+
+<h1>Coverage Summary for Class: AndroidNetworkStatus (com.example.freshcook.data.remote)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">AndroidNetworkStatus</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/31)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.data.remote
+&nbsp;
+&nbsp;import android.content.Context
+&nbsp;import android.net.ConnectivityManager
+&nbsp;import android.net.NetworkCapabilities
+&nbsp;import dagger.hilt.android.qualifiers.ApplicationContext
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;/** Проверка сети — подсказка; реальные сбои всё равно обрабатывает сетевой слой. */
+&nbsp;fun interface NetworkStatus {
+&nbsp;    /** Reports whether a network connection is available. */
+&nbsp;    fun hasNetwork(): Boolean
+&nbsp;}
+&nbsp;
+&nbsp;/** Checks network availability using Android connectivity services. */
+&nbsp;class AndroidNetworkStatus
+<b class="nc">&nbsp;    @Inject</b>
+&nbsp;    constructor(
+&nbsp;        @ApplicationContext context: Context,
+&nbsp;    ) : NetworkStatus {
+<b class="nc">&nbsp;        private val connectivity = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager</b>
+&nbsp;
+&nbsp;        /** Reports whether a network connection is available. */
+&nbsp;        override fun hasNetwork(): Boolean {
+<b class="nc">&nbsp;            val active = connectivity.activeNetwork ?: return false</b>
+<b class="nc">&nbsp;            val capabilities = connectivity.getNetworkCapabilities(active) ?: return false</b>
+<b class="nc">&nbsp;            return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)</b>
+&nbsp;        }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

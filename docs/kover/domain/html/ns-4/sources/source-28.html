@@ -1,0 +1,236 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > RestoreSessionUseCase</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.domain.usecase</a>
+</div>
+
+<h1>Coverage Summary for Class: RestoreSessionUseCase (com.example.freshcook.domain.usecase)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">RestoreSessionUseCase</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (9/9)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.domain.usecase
+&nbsp;
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.model.AuthUser
+&nbsp;import com.example.freshcook.domain.repository.AuthRepository
+&nbsp;
+&nbsp;/** Validates credentials and requests authentication. */
+&nbsp;class SignInUseCase(
+&nbsp;    private val repository: AuthRepository,
+&nbsp;    private val validate: ValidateAuthUseCase,
+&nbsp;) {
+&nbsp;    /** Validates credentials and requests authentication. */
+&nbsp;    suspend operator fun invoke(
+&nbsp;        email: String,
+&nbsp;        password: String,
+&nbsp;    ): DomainResult&lt;AuthUser&gt; {
+&nbsp;        val address =
+&nbsp;            when (val result = validate.email(email)) {
+&nbsp;                is DomainResult.Success -&gt; result.value
+&nbsp;                is DomainResult.Failure -&gt; return result
+&nbsp;            }
+&nbsp;        when (val result = validate.password(password)) {
+&nbsp;            is DomainResult.Failure -&gt; return result
+&nbsp;            is DomainResult.Success -&gt; Unit
+&nbsp;        }
+&nbsp;        return repository.signIn(address, password)
+&nbsp;    }
+&nbsp;}
+&nbsp;
+&nbsp;/** Validates registration data and requests account creation. */
+&nbsp;class RegisterUseCase(
+&nbsp;    private val repository: AuthRepository,
+&nbsp;    private val validate: ValidateAuthUseCase,
+&nbsp;) {
+&nbsp;    /** Validates registration data and requests account creation. */
+&nbsp;    suspend operator fun invoke(
+&nbsp;        name: String,
+&nbsp;        email: String,
+&nbsp;        password: String,
+&nbsp;    ): DomainResult&lt;AuthUser?&gt; {
+&nbsp;        val displayName =
+&nbsp;            when (val result = validate.name(name)) {
+&nbsp;                is DomainResult.Success -&gt; result.value
+&nbsp;                is DomainResult.Failure -&gt; return result
+&nbsp;            }
+&nbsp;        val address =
+&nbsp;            when (val result = validate.email(email)) {
+&nbsp;                is DomainResult.Success -&gt; result.value
+&nbsp;                is DomainResult.Failure -&gt; return result
+&nbsp;            }
+&nbsp;        when (val result = validate.password(password)) {
+&nbsp;            is DomainResult.Failure -&gt; return result
+&nbsp;            is DomainResult.Success -&gt; Unit
+&nbsp;        }
+&nbsp;        return repository.register(displayName, address, password)
+&nbsp;    }
+&nbsp;}
+&nbsp;
+&nbsp;/** Validates the email and requests a password recovery message. */
+&nbsp;class ResetPasswordUseCase(
+&nbsp;    private val repository: AuthRepository,
+&nbsp;    private val validate: ValidateAuthUseCase,
+&nbsp;) {
+&nbsp;    /** Validates the email and requests a password recovery message. */
+&nbsp;    suspend operator fun invoke(email: String): DomainResult&lt;Unit&gt; =
+&nbsp;        when (val result = validate.email(email)) {
+&nbsp;            is DomainResult.Success -&gt; repository.requestPasswordReset(result.value)
+&nbsp;            is DomainResult.Failure -&gt; result
+&nbsp;        }
+&nbsp;}
+&nbsp;
+&nbsp;/** Validates the display name and requests a profile update. */
+&nbsp;class UpdateProfileNameUseCase(
+&nbsp;    private val repository: AuthRepository,
+&nbsp;    private val validate: ValidateAuthUseCase,
+&nbsp;) {
+&nbsp;    /** Validates the display name and requests a profile update. */
+&nbsp;    suspend operator fun invoke(name: String): DomainResult&lt;AuthUser&gt; =
+&nbsp;        when (val result = validate.name(name)) {
+&nbsp;            is DomainResult.Success -&gt; repository.updateDisplayName(result.value)
+&nbsp;            is DomainResult.Failure -&gt; result
+&nbsp;        }
+&nbsp;}
+&nbsp;
+&nbsp;/** Exposes the current user state; null denotes an unauthenticated session. */
+&nbsp;class ObserveCurrentUserUseCase(
+&nbsp;    private val repository: AuthRepository,
+&nbsp;) {
+&nbsp;    /** Exposes the current user state; null denotes an unauthenticated session. */
+&nbsp;    operator fun invoke() = repository.currentUser
+&nbsp;}
+&nbsp;
+&nbsp;/** Requests restoration of the saved authentication session. */
+<b class="fc">&nbsp;class RestoreSessionUseCase(</b>
+<b class="fc">&nbsp;    private val repository: AuthRepository,</b>
+&nbsp;) {
+&nbsp;    /** Requests restoration of the saved authentication session. */
+<b class="fc">&nbsp;    suspend operator fun invoke() = repository.restoreSession()</b>
+&nbsp;}
+&nbsp;
+&nbsp;/** Requests sign-out through the authentication repository. */
+&nbsp;class SignOutUseCase(
+&nbsp;    private val repository: AuthRepository,
+&nbsp;) {
+&nbsp;    /** Requests sign-out through the authentication repository. */
+&nbsp;    suspend operator fun invoke() = repository.signOut()
+&nbsp;}
+&nbsp;
+&nbsp;/** Requests deletion of the authenticated account. */
+&nbsp;class DeleteAccountUseCase(
+&nbsp;    private val repository: AuthRepository,
+&nbsp;) {
+&nbsp;    /** Requests deletion of the authenticated account. */
+&nbsp;    suspend operator fun invoke() = repository.deleteAccount()
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

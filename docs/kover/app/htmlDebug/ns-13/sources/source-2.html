@@ -1,0 +1,436 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > PhotoEditorKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.media</a>
+</div>
+
+<h1>Coverage Summary for Class: PhotoEditorKt (com.example.freshcook.presentation.media)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">PhotoEditorKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/27)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/75)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/135)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0,2%
+  </span>
+  <span class="absValue">
+    (4/1954)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">PhotoEditorKt$rememberPhotoEditor$4$1</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/11)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">PhotoEditorKt$WhenMappings</td>
+    <td class="coverageStat"/>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/28)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/75)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/136)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0,2%
+  </span>
+  <span class="absValue">
+    (4/1965)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.media
+&nbsp;
+&nbsp;import android.Manifest
+&nbsp;import android.net.Uri
+&nbsp;import androidx.activity.compose.rememberLauncherForActivityResult
+&nbsp;import androidx.activity.result.PickVisualMediaRequest
+&nbsp;import androidx.activity.result.contract.ActivityResultContracts
+&nbsp;import androidx.compose.foundation.layout.Arrangement
+&nbsp;import androidx.compose.foundation.layout.Column
+&nbsp;import androidx.compose.foundation.layout.fillMaxWidth
+&nbsp;import androidx.compose.foundation.layout.height
+&nbsp;import androidx.compose.material3.MaterialTheme
+&nbsp;import androidx.compose.material3.Text
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.runtime.LaunchedEffect
+&nbsp;import androidx.compose.runtime.getValue
+&nbsp;import androidx.compose.runtime.mutableStateOf
+&nbsp;import androidx.compose.runtime.saveable.rememberSaveable
+&nbsp;import androidx.compose.runtime.setValue
+&nbsp;import androidx.compose.ui.Modifier
+&nbsp;import androidx.compose.ui.platform.LocalContext
+&nbsp;import androidx.compose.ui.platform.LocalInspectionMode
+&nbsp;import androidx.compose.ui.platform.LocalResources
+&nbsp;import androidx.compose.ui.unit.dp
+&nbsp;import androidx.core.content.FileProvider
+&nbsp;import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+&nbsp;import androidx.lifecycle.Lifecycle
+&nbsp;import androidx.lifecycle.compose.LifecycleEventEffect
+&nbsp;import androidx.lifecycle.compose.collectAsStateWithLifecycle
+&nbsp;import com.example.freshcook.R
+&nbsp;import com.example.freshcook.presentation.common.CameraPermissionAction
+&nbsp;import com.example.freshcook.presentation.common.cameraPermissionAction
+&nbsp;import com.example.freshcook.presentation.common.openCameraSettings
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookButton
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookButtonStyle
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookCatalogImage
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookDetailImageScale
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookDialog
+&nbsp;import java.io.File
+&nbsp;
+&nbsp;/** Observable draft image and import status used by the photo editor. */
+&nbsp;class PhotoEditorState(
+&nbsp;    val imageUri: String?,
+&nbsp;    val busy: Boolean,
+&nbsp;    val error: String?,
+&nbsp;    val pick: () -&gt; Unit,
+&nbsp;    val capture: () -&gt; Unit,
+&nbsp;    val remove: () -&gt; Unit,
+&nbsp;    val openSettings: (() -&gt; Unit)? = null,
+&nbsp;)
+&nbsp;
+&nbsp;/** Launchers live at screen scope, not in a disposable LazyColumn item. */
+&nbsp;@Composable
+&nbsp;fun rememberPhotoEditor(
+&nbsp;    key: String,
+&nbsp;    initialUri: String?,
+&nbsp;): PhotoEditorState {
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    if (LocalInspectionMode.current) return PhotoEditorState(initialUri, false, null, {}, {}, {})</b>
+<b class="nc">&nbsp;    val context = LocalContext.current</b>
+<b class="nc">&nbsp;    val vm: PhotoEditorViewModel = hiltViewModel(key = &quot;photo-editor-$key&quot;)</b>
+<b class="nc">&nbsp;    val draft by vm.state.collectAsStateWithLifecycle()</b>
+<b class="nc">&nbsp;    LaunchedEffect(vm, initialUri) { vm.initialize(initialUri) }</b>
+<b class="nc">&nbsp;    var capturePath by rememberSaveable(key) { mutableStateOf&lt;String?&gt;(null) }</b>
+<b class="nc">&nbsp;    var error by rememberSaveable(key) { mutableStateOf&lt;String?&gt;(null) }</b>
+<b class="nc">&nbsp;    var denied by rememberSaveable(key) { mutableStateOf(false) }</b>
+<b class="nc">&nbsp;    var settingsNeeded by rememberSaveable(key) { mutableStateOf(false) }</b>
+<b class="nc">&nbsp;    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {</b>
+<b class="nc">&nbsp;        val action = cameraPermissionAction(context, denied)</b>
+<b class="nc">&nbsp;        if (action == CameraPermissionAction.OPEN_CAMERA) {</b>
+<b class="nc">&nbsp;            if (denied) error = null</b>
+<b class="nc">&nbsp;            denied = false</b>
+&nbsp;        }
+<b class="nc">&nbsp;        settingsNeeded = action == CameraPermissionAction.OPEN_SETTINGS</b>
+&nbsp;    }
+&nbsp;
+&nbsp;    fun importPhoto(
+&nbsp;        uri: Uri,
+<b class="nc">&nbsp;        temporary: File? = null,</b>
+&nbsp;    ) {
+<b class="nc">&nbsp;        error = null</b>
+<b class="nc">&nbsp;        vm.selectPhoto(uri.toString()) { temporary?.delete() }</b>
+&nbsp;    }
+<b class="nc">&nbsp;    val picker =</b>
+<b class="nc">&nbsp;        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri -&gt;</b>
+<b class="nc">&nbsp;            if (uri != null) importPhoto(uri)</b>
+&nbsp;        }
+<b class="nc">&nbsp;    val camera =</b>
+<b class="nc">&nbsp;        rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { success -&gt;</b>
+<b class="nc">&nbsp;            val file = capturePath?.let(::File)</b>
+<b class="nc">&nbsp;            capturePath = null</b>
+<b class="nc">&nbsp;            if (success &amp;&amp; file != null &amp;&amp; file.length() &gt; 0) {</b>
+<b class="nc">&nbsp;                importPhoto(Uri.fromFile(file), file)</b>
+&nbsp;            } else {
+<b class="nc">&nbsp;                file?.delete()</b>
+&nbsp;            }
+&nbsp;        }
+<b class="nc">&nbsp;    val launchCamera: () -&gt; Unit = {</b>
+<b class="nc">&nbsp;        var file: File? = null</b>
+&nbsp;        try {
+<b class="nc">&nbsp;            val directory = File(context.cacheDir, &quot;capture&quot;).apply { mkdirs() }</b>
+<b class="nc">&nbsp;            val target = File.createTempFile(&quot;photo_&quot;, &quot;.jpg&quot;, directory)</b>
+<b class="nc">&nbsp;            file = target</b>
+<b class="nc">&nbsp;            capturePath = target.absolutePath</b>
+<b class="nc">&nbsp;            val uri = FileProvider.getUriForFile(context, &quot;${context.packageName}.photos&quot;, target)</b>
+<b class="nc">&nbsp;            camera.launch(uri)</b>
+&nbsp;        } catch (_: Exception) {
+<b class="nc">&nbsp;            file?.delete()</b>
+<b class="nc">&nbsp;            capturePath = null</b>
+<b class="nc">&nbsp;            error = texts.getString(R.string.kamera_nedostupna_mozhno_vybrat)</b>
+&nbsp;        }
+&nbsp;    }
+<b class="nc">&nbsp;    val permission =</b>
+<b class="nc">&nbsp;        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -&gt;</b>
+<b class="nc">&nbsp;            denied = !granted</b>
+<b class="nc">&nbsp;            settingsNeeded = cameraPermissionAction(context, denied) == CameraPermissionAction.OPEN_SETTINGS</b>
+<b class="nc">&nbsp;            if (granted) {</b>
+<b class="nc">&nbsp;                launchCamera()</b>
+&nbsp;            } else {
+<b class="nc">&nbsp;                error = texts.getString(R.string.kamera_nuzhna_dlya_syomki)</b>
+&nbsp;            }
+&nbsp;        }
+<b class="nc">&nbsp;    return PhotoEditorState(</b>
+<b class="nc">&nbsp;        if (draft.initialized) draft.imageUri else initialUri,</b>
+<b class="nc">&nbsp;        draft.busy || capturePath != null || !draft.initialized,</b>
+<b class="nc">&nbsp;        error ?: draft.error,</b>
+<b class="nc">&nbsp;        pick = {</b>
+<b class="nc">&nbsp;            error = null</b>
+<b class="nc">&nbsp;            vm.clearError()</b>
+&nbsp;            try {
+<b class="nc">&nbsp;                picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))</b>
+&nbsp;            } catch (_: Exception) {
+<b class="nc">&nbsp;                error = texts.getString(R.string.ne_udalos_otkryt_galereyu)</b>
+&nbsp;            }
+&nbsp;        },
+<b class="nc">&nbsp;        capture = {</b>
+<b class="nc">&nbsp;            error = null</b>
+<b class="nc">&nbsp;            vm.clearError()</b>
+<b class="nc">&nbsp;            when (cameraPermissionAction(context, denied)) {</b>
+&nbsp;                CameraPermissionAction.OPEN_CAMERA -&gt; {
+<b class="nc">&nbsp;                    launchCamera()</b>
+&nbsp;                }
+&nbsp;
+&nbsp;                CameraPermissionAction.UNAVAILABLE -&gt; {
+<b class="nc">&nbsp;                    error = texts.getString(R.string.kamera_nedostupna_mozhno_vybrat)</b>
+&nbsp;                }
+&nbsp;
+&nbsp;                CameraPermissionAction.OPEN_SETTINGS -&gt; {
+<b class="nc">&nbsp;                    settingsNeeded = true</b>
+<b class="nc">&nbsp;                    error = texts.getString(R.string.dostup_k_kamere_zapreschyon)</b>
+&nbsp;                }
+&nbsp;
+&nbsp;                CameraPermissionAction.REQUEST,
+&nbsp;                CameraPermissionAction.EXPLAIN_AND_REQUEST,
+&nbsp;                -&gt; {
+&nbsp;                    try {
+<b class="nc">&nbsp;                        permission.launch(Manifest.permission.CAMERA)</b>
+&nbsp;                    } catch (_: Exception) {
+<b class="nc">&nbsp;                        error = texts.getString(R.string.ne_udalos_zaprosit_razreshenie)</b>
+&nbsp;                    }
+&nbsp;                }
+&nbsp;            }
+&nbsp;        },
+<b class="nc">&nbsp;        remove = {</b>
+<b class="nc">&nbsp;            vm.remove()</b>
+<b class="nc">&nbsp;            error = null</b>
+&nbsp;        },
+&nbsp;        openSettings =
+<b class="nc">&nbsp;            if (settingsNeeded) {</b>
+<b class="nc">&nbsp;                {</b>
+<b class="nc">&nbsp;                    if (!openCameraSettings(context)) error = texts.getString(R.string.ne_udalos_otkryt_nastroyki)</b>
+&nbsp;                }
+<b class="nc">&nbsp;            } else {</b>
+<b class="nc">&nbsp;                null</b>
+&nbsp;            },
+&nbsp;    )
+&nbsp;}
+&nbsp;
+&nbsp;/** Renders the photo editor field component using the supplied values and callbacks. */
+&nbsp;@Composable
+&nbsp;fun PhotoEditorField(
+&nbsp;    state: PhotoEditorState,
+<b class="nc">&nbsp;    fallbackImage: String? = null,</b>
+<b class="nc">&nbsp;    enabled: Boolean = true,</b>
+<b class="nc">&nbsp;    title: String = &quot;Фотография&quot;,</b>
+<b class="nc">&nbsp;    removeDescription: String = &quot;Фотография будет удалена из карточки после сохранения изменений.&quot;,</b>
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    val available = enabled &amp;&amp; !state.busy</b>
+<b class="nc">&nbsp;    var confirmRemove by rememberSaveable(state.imageUri) { mutableStateOf(false) }</b>
+<b class="nc">&nbsp;    if (confirmRemove &amp;&amp; state.imageUri != null &amp;&amp; available) {</b>
+<b class="nc">&nbsp;        FreshCookDialog(</b>
+<b class="nc">&nbsp;            title = texts.getString(R.string.udalit_fotografiyu),</b>
+<b class="nc">&nbsp;            confirmText = texts.getString(R.string.delete),</b>
+<b class="nc">&nbsp;            onDismiss = { confirmRemove = false },</b>
+<b class="nc">&nbsp;            onConfirm = {</b>
+<b class="nc">&nbsp;                confirmRemove = false</b>
+<b class="nc">&nbsp;                state.remove()</b>
+&nbsp;            },
+<b class="nc">&nbsp;        ) {</b>
+<b class="nc">&nbsp;            Text(</b>
+<b class="nc">&nbsp;                if (fallbackImage.isNullOrBlank()) {</b>
+<b class="nc">&nbsp;                    removeDescription</b>
+<b class="nc">&nbsp;                } else {</b>
+<b class="nc">&nbsp;                    texts.getString(R.string.posle_sokhraneniya_vosstanovitsya_fotografi)</b>
+&nbsp;                },
+&nbsp;            )
+<b class="nc">&nbsp;            Text(texts.getString(R.string.iskhodnyy_fayl_v_galeree))</b>
+&nbsp;        }
+&nbsp;    }
+<b class="nc">&nbsp;    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {</b>
+<b class="nc">&nbsp;        Text(title, style = MaterialTheme.typography.titleMedium)</b>
+<b class="nc">&nbsp;        FreshCookCatalogImage(</b>
+<b class="nc">&nbsp;            imageUrl = state.imageUri ?: fallbackImage,</b>
+<b class="nc">&nbsp;            contentDescription = texts.getString(R.string.photo),</b>
+<b class="nc">&nbsp;            modifier = Modifier.fillMaxWidth().height(200.dp),</b>
+<b class="nc">&nbsp;            contentScale = FreshCookDetailImageScale,</b>
+<b class="nc">&nbsp;            imagePadding = 8.dp,</b>
+<b class="nc">&nbsp;            placeholderTint = MaterialTheme.colorScheme.primary,</b>
+<b class="nc">&nbsp;            allowFullscreen = true,</b>
+&nbsp;        )
+<b class="nc">&nbsp;        FreshCookButton(</b>
+<b class="nc">&nbsp;            texts.getString(R.string.sdelat_foto),</b>
+<b class="nc">&nbsp;            state.capture,</b>
+<b class="nc">&nbsp;            Modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;            enabled = available,</b>
+<b class="nc">&nbsp;            style = FreshCookButtonStyle.SECONDARY,</b>
+&nbsp;        )
+<b class="nc">&nbsp;        FreshCookButton(</b>
+<b class="nc">&nbsp;            texts.getString(R.string.vybrat_iz_galerei),</b>
+<b class="nc">&nbsp;            state.pick,</b>
+<b class="nc">&nbsp;            Modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;            enabled = available,</b>
+<b class="nc">&nbsp;            style = FreshCookButtonStyle.SECONDARY,</b>
+&nbsp;        )
+<b class="nc">&nbsp;        if (state.imageUri != null) {</b>
+<b class="nc">&nbsp;            FreshCookButton(texts.getString(R.string.udalit_svoyo_foto), {</b>
+<b class="nc">&nbsp;                confirmRemove = true</b>
+<b class="nc">&nbsp;            }, Modifier.fillMaxWidth(), enabled = available, style = FreshCookButtonStyle.SECONDARY)</b>
+&nbsp;        }
+<b class="nc">&nbsp;        state.openSettings?.let { openSettings -&gt;</b>
+<b class="nc">&nbsp;            FreshCookButton(</b>
+<b class="nc">&nbsp;                texts.getString(R.string.permission_settings),</b>
+<b class="nc">&nbsp;                openSettings,</b>
+<b class="nc">&nbsp;                Modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;                enabled = available,</b>
+<b class="nc">&nbsp;                style = FreshCookButtonStyle.SECONDARY,</b>
+&nbsp;            )
+<b class="nc">&nbsp;        }</b>
+<b class="nc">&nbsp;        if (state.busy) Text(texts.getString(R.string.obrabotka_fotografii), style = MaterialTheme.typography.bodySmall)</b>
+<b class="nc">&nbsp;        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }</b>
+<b class="nc">&nbsp;    }</b>
+<b class="nc">&nbsp;}</b>
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

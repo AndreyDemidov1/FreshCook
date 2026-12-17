@@ -37,61 +37,71 @@ sealed interface BarcodeLookupState {
 
 /** Manages barcode result UI state and delegates operations to domain use cases. */
 @HiltViewModel
-class BarcodeResultViewModel
+class BarcodeResultViewModel internal constructor(
+    route: BarcodeResultRoute,
+    private val lookup: LookupProductWithSessionUseCase,
+    private val observeCurrentUser: ObserveCurrentUserUseCase,
+) : ViewModel() {
+    /** Resolves the typed navigation arguments in the Android entry point. */
     @Inject
     constructor(
         savedStateHandle: SavedStateHandle,
-        private val lookup: LookupProductWithSessionUseCase,
-        private val observeCurrentUser: ObserveCurrentUserUseCase,
-    ) : ViewModel() {
-        val code = savedStateHandle.toRoute<BarcodeResultRoute>().gtin
-        val state = MutableStateFlow<BarcodeLookupState>(BarcodeLookupState.Loading)
+        lookup: LookupProductWithSessionUseCase,
+        observeCurrentUser: ObserveCurrentUserUseCase,
+    ) : this(
+        savedStateHandle.toRoute<BarcodeResultRoute>(),
+        lookup,
+        observeCurrentUser,
+    )
 
-        private var lookupJob: Job? = null
+    val code = route.gtin
+    val state = MutableStateFlow<BarcodeLookupState>(BarcodeLookupState.Loading)
 
-        init {
-            retry()
-        }
+    private var lookupJob: Job? = null
 
-        /** Repeats product lookup for the scanned barcode. */
-        fun retry() {
-            if (lookupJob?.isActive == true) return
-            lookupJob =
-                viewModelScope.launch {
-                    state.value = BarcodeLookupState.Loading
-                    try {
-                        val result = lookup(code)
-                        state.value =
-                            when (result) {
-                                is DomainResult.Success -> {
-                                    BarcodeLookupState.Found(result.value)
-                                }
-
-                                is DomainResult.Failure -> {
-                                    BarcodeLookupState.Unavailable(
-                                        if (result.error == DomainError.AuthenticationRequired) {
-                                            if (observeCurrentUser().value == null) {
-                                                "Для поиска товара по штрихкоду нужно войти в аккаунт"
-                                            } else {
-                                                "Сессия не подтверждена сервером. Войди в аккаунт снова и повтори поиск."
-                                            }
-                                        } else if (result.error is DomainError.NotFound) {
-                                            "В каталоге нет товара с этим штрихкодом. Можно добавить его вручную."
-                                        } else {
-                                            result.error.userMessage()
-                                        },
-                                        notFound = result.error is DomainError.NotFound,
-                                    )
-                                }
-                            }
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (_: Exception) {
-                        state.value =
-                            BarcodeLookupState.Unavailable(
-                                "Не удалось выполнить поиск. Можно добавить продукт вручную",
-                            )
-                    }
-                }
-        }
+    init {
+        retry()
     }
+
+    /** Repeats product lookup for the scanned barcode. */
+    fun retry() {
+        if (lookupJob?.isActive == true) return
+        lookupJob =
+            viewModelScope.launch {
+                state.value = BarcodeLookupState.Loading
+                try {
+                    val result = lookup(code)
+                    state.value =
+                        when (result) {
+                            is DomainResult.Success -> {
+                                BarcodeLookupState.Found(result.value)
+                            }
+
+                            is DomainResult.Failure -> {
+                                BarcodeLookupState.Unavailable(
+                                    if (result.error == DomainError.AuthenticationRequired) {
+                                        if (observeCurrentUser().value == null) {
+                                            "Для поиска товара по штрихкоду нужно войти в аккаунт"
+                                        } else {
+                                            "Сессия не подтверждена сервером. Войди в аккаунт снова и повтори поиск."
+                                        }
+                                    } else if (result.error is DomainError.NotFound) {
+                                        "В каталоге нет товара с этим штрихкодом. Можно добавить его вручную."
+                                    } else {
+                                        result.error.userMessage()
+                                    },
+                                    notFound = result.error is DomainError.NotFound,
+                                )
+                            }
+                        }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    state.value =
+                        BarcodeLookupState.Unavailable(
+                            "Не удалось выполнить поиск. Можно добавить продукт вручную",
+                        )
+                }
+            }
+    }
+}

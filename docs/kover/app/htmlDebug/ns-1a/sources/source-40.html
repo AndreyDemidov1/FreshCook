@@ -1,0 +1,221 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > FreshCookTextFieldKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.ui.components</a>
+</div>
+
+<h1>Coverage Summary for Class: FreshCookTextFieldKt (com.example.freshcook.presentation.ui.components)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">FreshCookTextFieldKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/78)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/54)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1019)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.ui.components
+&nbsp;
+&nbsp;import androidx.compose.foundation.layout.Arrangement
+&nbsp;import androidx.compose.foundation.layout.Column
+&nbsp;import androidx.compose.foundation.layout.fillMaxWidth
+&nbsp;import androidx.compose.foundation.shape.RoundedCornerShape
+&nbsp;import androidx.compose.foundation.text.KeyboardActions
+&nbsp;import androidx.compose.foundation.text.KeyboardOptions
+&nbsp;import androidx.compose.material3.MaterialTheme
+&nbsp;import androidx.compose.material3.OutlinedTextField
+&nbsp;import androidx.compose.material3.Text
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.ui.Modifier
+&nbsp;import androidx.compose.ui.platform.LocalFocusManager
+&nbsp;import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+&nbsp;import androidx.compose.ui.semantics.contentDescription
+&nbsp;import androidx.compose.ui.semantics.semantics
+&nbsp;import androidx.compose.ui.text.font.FontWeight
+&nbsp;import androidx.compose.ui.text.input.ImeAction
+&nbsp;import androidx.compose.ui.text.input.VisualTransformation
+&nbsp;import androidx.compose.ui.unit.dp
+&nbsp;
+&nbsp;/** Renders the text field component using the supplied values and callbacks. */
+<b class="nc">&nbsp;@Composable</b>
+&nbsp;fun FreshCookTextField(
+&nbsp;    value: String,
+&nbsp;    onValueChange: (String) -&gt; Unit,
+&nbsp;    label: String,
+<b class="nc">&nbsp;    modifier: Modifier = Modifier,</b>
+<b class="nc">&nbsp;    placeholder: String? = null,</b>
+<b class="nc">&nbsp;    error: String? = null,</b>
+<b class="nc">&nbsp;    enabled: Boolean = true,</b>
+<b class="nc">&nbsp;    singleLine: Boolean = true,</b>
+<b class="nc">&nbsp;    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,</b>
+<b class="nc">&nbsp;    visualTransformation: VisualTransformation = VisualTransformation.None,</b>
+<b class="nc">&nbsp;    trailingIcon: @Composable (() -&gt; Unit)? = null,</b>
+<b class="nc">&nbsp;    leadingIcon: @Composable (() -&gt; Unit)? = null,</b>
+<b class="nc">&nbsp;    maxLines: Int = if (singleLine) 1 else Int.MAX_VALUE,</b>
+<b class="nc">&nbsp;    onImeAction: (() -&gt; Unit)? = null,</b>
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val focusManager = LocalFocusManager.current</b>
+<b class="nc">&nbsp;    val keyboardController = LocalSoftwareKeyboardController.current</b>
+<b class="nc">&nbsp;    val resolvedKeyboardOptions =</b>
+<b class="nc">&nbsp;        if (singleLine &amp;&amp; keyboardOptions.imeAction == ImeAction.Default) {</b>
+<b class="nc">&nbsp;            keyboardOptions.copy(imeAction = ImeAction.Done)</b>
+&nbsp;        } else {
+<b class="nc">&nbsp;            keyboardOptions</b>
+&nbsp;        }
+&nbsp;
+<b class="nc">&nbsp;    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {</b>
+<b class="nc">&nbsp;        if (label.isNotBlank()) {</b>
+<b class="nc">&nbsp;            Text(</b>
+<b class="nc">&nbsp;                text = label,</b>
+<b class="nc">&nbsp;                style = MaterialTheme.typography.bodyMedium,</b>
+<b class="nc">&nbsp;                color = MaterialTheme.colorScheme.onSurfaceVariant,</b>
+<b class="nc">&nbsp;                fontWeight = FontWeight.Normal,</b>
+&nbsp;            )
+&nbsp;        }
+<b class="nc">&nbsp;        OutlinedTextField(</b>
+<b class="nc">&nbsp;            value = value,</b>
+<b class="nc">&nbsp;            onValueChange = onValueChange,</b>
+&nbsp;            modifier =
+<b class="nc">&nbsp;                Modifier.fillMaxWidth().semantics {</b>
+<b class="nc">&nbsp;                    (label.takeIf { it.isNotBlank() } ?: placeholder)?.let { contentDescription = it }</b>
+&nbsp;                },
+<b class="nc">&nbsp;            placeholder = placeholder?.let { hint -&gt; { Text(hint) } },</b>
+<b class="nc">&nbsp;            supportingText = error?.let { message -&gt; { Text(message) } },</b>
+<b class="nc">&nbsp;            isError = !error.isNullOrBlank(),</b>
+<b class="nc">&nbsp;            enabled = enabled,</b>
+<b class="nc">&nbsp;            singleLine = singleLine,</b>
+<b class="nc">&nbsp;            maxLines = maxLines,</b>
+<b class="nc">&nbsp;            keyboardOptions = resolvedKeyboardOptions,</b>
+&nbsp;            keyboardActions =
+<b class="nc">&nbsp;                KeyboardActions(</b>
+<b class="nc">&nbsp;                    onDone = {</b>
+<b class="nc">&nbsp;                        onImeAction?.invoke()</b>
+<b class="nc">&nbsp;                        focusManager.clearFocus()</b>
+<b class="nc">&nbsp;                        keyboardController?.hide()</b>
+&nbsp;                    },
+<b class="nc">&nbsp;                    onSearch = {</b>
+<b class="nc">&nbsp;                        onImeAction?.invoke()</b>
+<b class="nc">&nbsp;                        focusManager.clearFocus()</b>
+<b class="nc">&nbsp;                        keyboardController?.hide()</b>
+&nbsp;                    },
+&nbsp;                ),
+<b class="nc">&nbsp;            visualTransformation = visualTransformation,</b>
+<b class="nc">&nbsp;            trailingIcon = trailingIcon,</b>
+<b class="nc">&nbsp;            leadingIcon = leadingIcon,</b>
+<b class="nc">&nbsp;            shape = RoundedCornerShape(12.dp),</b>
+<b class="nc">&nbsp;            textStyle = MaterialTheme.typography.bodyLarge,</b>
+&nbsp;        )
+<b class="nc">&nbsp;    }</b>
+<b class="nc">&nbsp;}</b>
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

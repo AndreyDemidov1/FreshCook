@@ -1,0 +1,352 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > SupabaseEmailAuthRepository</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.data.remote.auth</a>
+</div>
+
+<h1>Coverage Summary for Class: SupabaseEmailAuthRepository (com.example.freshcook.data.remote.auth)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">SupabaseEmailAuthRepository</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (6/6)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    42,3%
+  </span>
+  <span class="absValue">
+    (11/26)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    67,9%
+  </span>
+  <span class="absValue">
+    (19/28)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    73,3%
+  </span>
+  <span class="absValue">
+    (132/180)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">SupabaseEmailAuthRepository$call$1</td>
+    <td class="coverageStat"/>
+  </tr>
+  <tr>
+    <td class="name">SupabaseEmailAuthRepository$changePassword$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (25/25)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">SupabaseEmailAuthRepository$resendConfirmation$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (23/23)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">SupabaseEmailAuthRepository$verifyCode$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    55%
+  </span>
+  <span class="absValue">
+    (11/20)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (9/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    89,6%
+  </span>
+  <span class="absValue">
+    (95/106)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (9/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    47,8%
+  </span>
+  <span class="absValue">
+    (22/46)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    78%
+  </span>
+  <span class="absValue">
+    (32/41)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    82,3%
+  </span>
+  <span class="absValue">
+    (275/334)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.data.remote.auth
+&nbsp;
+&nbsp;import com.example.freshcook.domain.common.DomainError
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.model.EmailAuthPurpose
+&nbsp;import com.example.freshcook.domain.model.VerifiedEmailCode
+&nbsp;import com.example.freshcook.domain.repository.EmailAuthRepository
+&nbsp;import kotlinx.coroutines.CancellationException
+&nbsp;import retrofit2.HttpException
+&nbsp;import java.io.IOException
+&nbsp;import java.net.SocketTimeoutException
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;/** Does not read or overwrite the normal session or the shared access-token provider. */
+&nbsp;class SupabaseEmailAuthRepository
+<b class="fc">&nbsp;    @Inject</b>
+&nbsp;    constructor(
+<b class="fc">&nbsp;        private val api: SupabaseAuthApi,</b>
+&nbsp;    ) : EmailAuthRepository {
+&nbsp;        /** Verifies the email OTP for the specified authentication purpose. */
+&nbsp;        override suspend fun verifyCode(
+&nbsp;            email: String,
+&nbsp;            code: String,
+&nbsp;            purpose: EmailAuthPurpose,
+&nbsp;        ): DomainResult&lt;VerifiedEmailCode&gt; =
+<b class="fc">&nbsp;            call(verifying = true) {</b>
+<b class="pc">&nbsp;                val type = if (purpose == EmailAuthPurpose.RECOVERY) &quot;recovery&quot; else &quot;email&quot;</b>
+<b class="fc">&nbsp;                val response = api.verifyEmailCode(VerifyEmailCodeDto(email, code, type))</b>
+<b class="fc">&nbsp;                val user = response.user</b>
+<b class="fc">&nbsp;                val token = response.accessToken</b>
+<b class="pc">&nbsp;                val verifiedEmail = user?.email</b>
+<b class="pc">&nbsp;                if (token.isNullOrBlank() || verifiedEmail.isNullOrBlank() ||</b>
+<b class="pc">&nbsp;                    !verifiedEmail.equals(email, ignoreCase = true) || user?.emailConfirmedAt.isNullOrBlank()</b>
+&nbsp;                ) {
+<b class="fc">&nbsp;                    return@call DomainResult.Failure(DomainError.AuthenticationRequired)</b>
+&nbsp;                }
+<b class="fc">&nbsp;                DomainResult.Success(VerifiedEmailCode(purpose, verifiedEmail, token))</b>
+&nbsp;            }
+&nbsp;
+&nbsp;        /** Changes the password with the verified recovery token rather than the active application session. */
+&nbsp;        override suspend fun changePassword(
+&nbsp;            accessToken: String,
+&nbsp;            password: String,
+&nbsp;        ): DomainResult&lt;Unit&gt; =
+<b class="fc">&nbsp;            call {</b>
+<b class="fc">&nbsp;                api.changePassword(&quot;Bearer $accessToken&quot;, ChangePasswordDto(password))</b>
+<b class="fc">&nbsp;                DomainResult.Success(Unit)</b>
+&nbsp;            }
+&nbsp;
+&nbsp;        /** Requests a replacement signup confirmation email. */
+&nbsp;        override suspend fun resendConfirmation(email: String): DomainResult&lt;Unit&gt; =
+<b class="fc">&nbsp;            call {</b>
+<b class="fc">&nbsp;                api.resendConfirmation(ResendConfirmationDto(email, &quot;signup&quot;))</b>
+<b class="fc">&nbsp;                DomainResult.Success(Unit)</b>
+&nbsp;            }
+&nbsp;
+&nbsp;        private suspend fun &lt;T&gt; call(
+<b class="fc">&nbsp;            verifying: Boolean = false,</b>
+&nbsp;            block: suspend () -&gt; DomainResult&lt;T&gt;,
+&nbsp;        ): DomainResult&lt;T&gt; =
+&nbsp;            try {
+<b class="fc">&nbsp;                block()</b>
+&nbsp;            } catch (cancelled: CancellationException) {
+&nbsp;                throw cancelled
+&nbsp;            } catch (_: SocketTimeoutException) {
+<b class="nc">&nbsp;                DomainResult.Failure(DomainError.RequestTimeout)</b>
+&nbsp;            } catch (_: IOException) {
+<b class="nc">&nbsp;                DomainResult.Failure(DomainError.Offline)</b>
+&nbsp;            } catch (error: HttpException) {
+<b class="fc">&nbsp;                val status = error.code()</b>
+<b class="pc">&nbsp;                error.response()?.errorBody()?.close()</b>
+<b class="fc">&nbsp;                val failure =</b>
+<b class="fc">&nbsp;                    when (status) {</b>
+<b class="pc">&nbsp;                        401, 403 -&gt; {</b>
+<b class="fc">&nbsp;                            DomainError.AuthenticationRequired</b>
+&nbsp;                        }
+&nbsp;
+<b class="pc">&nbsp;                        429 -&gt; {</b>
+<b class="nc">&nbsp;                            DomainError.RateLimited</b>
+&nbsp;                        }
+&nbsp;
+<b class="pc">&nbsp;                        408, 504 -&gt; {</b>
+<b class="nc">&nbsp;                            DomainError.RequestTimeout</b>
+&nbsp;                        }
+&nbsp;
+<b class="pc">&nbsp;                        in 500..599 -&gt; {</b>
+<b class="fc">&nbsp;                            DomainError.ExternalFailure(&quot;Сервер временно недоступен. Повтори попытку.&quot;)</b>
+&nbsp;                        }
+&nbsp;
+<b class="nc">&nbsp;                        400, 422 -&gt; {</b>
+<b class="nc">&nbsp;                            if (verifying) {</b>
+<b class="nc">&nbsp;                                DomainError.AuthenticationRequired</b>
+&nbsp;                            } else {
+<b class="nc">&nbsp;                                DomainError.ExternalFailure(&quot;Сервер не принял запрос. Проверь данные или запроси новое письмо.&quot;)</b>
+&nbsp;                            }
+&nbsp;                        }
+&nbsp;
+&nbsp;                        else -&gt; {
+<b class="nc">&nbsp;                            DomainError.ExternalFailure(&quot;Не удалось выполнить запрос. Повтори попытку.&quot;)</b>
+&nbsp;                        }
+&nbsp;                    }
+<b class="fc">&nbsp;                DomainResult.Failure(failure)</b>
+&nbsp;            } catch (_: Exception) {
+<b class="fc">&nbsp;                DomainResult.Failure(DomainError.ExternalFailure(&quot;Не удалось обработать ответ сервера&quot;))</b>
+&nbsp;            }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

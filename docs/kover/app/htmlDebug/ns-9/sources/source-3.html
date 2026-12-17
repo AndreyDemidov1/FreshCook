@@ -1,0 +1,246 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > ProductLookupDto</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.data.remote.dto</a>
+</div>
+
+<h1>Coverage Summary for Class: ProductLookupDto (com.example.freshcook.data.remote.dto)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">ProductLookupDto</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    15,8%
+  </span>
+  <span class="absValue">
+    (6/38)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (7/7)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    60,1%
+  </span>
+  <span class="absValue">
+    (155/258)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">ProductLookupDto$Companion</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    15,8%
+  </span>
+  <span class="absValue">
+    (6/38)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (8/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    60,4%
+  </span>
+  <span class="absValue">
+    (157/260)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.data.remote.dto
+&nbsp;
+&nbsp;import kotlinx.serialization.Serializable
+&nbsp;
+&nbsp;/** Контракты соответствуют backend/openapi.yaml; это DTO, не UI-модели. */
+<b class="pc">&nbsp;@Serializable</b>
+&nbsp;data class ProductLookupDto(
+<b class="fc">&nbsp;    val barcode: String,</b>
+<b class="fc">&nbsp;    val name: String? = null,</b>
+<b class="fc">&nbsp;    val brand: String? = null,</b>
+<b class="fc">&nbsp;    val categories: List&lt;String&gt; = emptyList(),</b>
+<b class="fc">&nbsp;    val imageUrl: String? = null,</b>
+<b class="fc">&nbsp;    val source: String = &quot;openfoodfacts&quot;,</b>
+&nbsp;)
+&nbsp;
+&nbsp;/** Serialized summary of a recipe returned by the catalog API. */
+&nbsp;@Serializable
+&nbsp;data class RecipeSummaryDto(
+&nbsp;    val id: String,
+&nbsp;    val name: String,
+&nbsp;    val category: String? = null,
+&nbsp;    val area: String? = null,
+&nbsp;    val imageUrl: String? = null,
+&nbsp;    val source: String = &quot;themealdb&quot;,
+&nbsp;)
+&nbsp;
+&nbsp;/** Serialized collection of recipe summaries returned by the catalog API. */
+&nbsp;@Serializable
+&nbsp;data class RecipeSummaryListDto(
+&nbsp;    val items: List&lt;RecipeSummaryDto&gt;,
+&nbsp;)
+&nbsp;
+&nbsp;/** Serialized ingredient data supplied by the recipe API. */
+&nbsp;@Serializable
+&nbsp;data class RecipeIngredientDto(
+&nbsp;    val name: String,
+&nbsp;    val measureText: String = &quot;&quot;,
+&nbsp;    val quantity: Double? = null,
+&nbsp;    val unit: String? = null,
+&nbsp;)
+&nbsp;
+&nbsp;/** Serialized recipe details returned by the catalog API. */
+&nbsp;@Serializable
+&nbsp;data class RecipeDetailDto(
+&nbsp;    val id: String,
+&nbsp;    val name: String,
+&nbsp;    val category: String? = null,
+&nbsp;    val area: String? = null,
+&nbsp;    val instructions: String? = null,
+&nbsp;    val imageUrl: String? = null,
+&nbsp;    val ingredients: List&lt;RecipeIngredientDto&gt; = emptyList(),
+&nbsp;    val source: String = &quot;themealdb&quot;,
+&nbsp;)
+&nbsp;
+&nbsp;/** Serialized catalog API error response. */
+&nbsp;@Serializable
+&nbsp;data class ApiErrorDto(
+&nbsp;    val error: ErrorDetailsDto,
+&nbsp;)
+&nbsp;
+&nbsp;/** Additional structured information attached to a catalog API error. */
+&nbsp;@Serializable
+&nbsp;data class ErrorDetailsDto(
+&nbsp;    val code: String? = null,
+&nbsp;    val message: String? = null,
+&nbsp;    val requestId: String? = null,
+&nbsp;)
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

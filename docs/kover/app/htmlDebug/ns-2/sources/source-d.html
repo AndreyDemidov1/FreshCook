@@ -1,0 +1,201 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > StockBatchEntity</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.data.local.db</a>
+</div>
+
+<h1>Coverage Summary for Class: StockBatchEntity (com.example.freshcook.data.local.db)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">StockBatchEntity</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (9/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (42/42)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.data.local.db
+&nbsp;
+&nbsp;import androidx.room3.ColumnInfo
+&nbsp;import androidx.room3.Entity
+&nbsp;import androidx.room3.ForeignKey
+&nbsp;import androidx.room3.Index
+&nbsp;import androidx.room3.PrimaryKey
+&nbsp;
+&nbsp;/** Room persistence model for product data. */
+&nbsp;@Entity(tableName = &quot;products&quot;, indices = [Index(value = [&quot;gtin&quot;], unique = true)])
+&nbsp;data class ProductEntity(
+&nbsp;    @PrimaryKey val id: String,
+&nbsp;    val name: String,
+&nbsp;    val categoryId: String?,
+&nbsp;    val gtin: String?,
+&nbsp;    val imageUrl: String?,
+&nbsp;    val customImageUri: String?,
+&nbsp;)
+&nbsp;
+&nbsp;/** Room persistence model for stock batch data. */
+&nbsp;@Entity(
+&nbsp;    tableName = &quot;stock_batches&quot;,
+&nbsp;    foreignKeys = [
+&nbsp;        ForeignKey(
+&nbsp;            entity = ProductEntity::class,
+&nbsp;            parentColumns = [&quot;id&quot;],
+&nbsp;            childColumns = [&quot;productId&quot;],
+&nbsp;            onDelete = ForeignKey.RESTRICT,
+&nbsp;        ),
+&nbsp;    ],
+&nbsp;    indices = [Index(value = [&quot;productId&quot;])],
+&nbsp;)
+<b class="fc">&nbsp;data class StockBatchEntity(</b>
+<b class="fc">&nbsp;    @PrimaryKey val id: String,</b>
+<b class="fc">&nbsp;    val productId: String,</b>
+<b class="fc">&nbsp;    val quantity: String,</b>
+<b class="fc">&nbsp;    val unit: String,</b>
+<b class="fc">&nbsp;    val expiryDate: String?,</b>
+<b class="fc">&nbsp;    val storageZoneId: String,</b>
+<b class="fc">&nbsp;    val locationId: String?,</b>
+<b class="fc">&nbsp;    @ColumnInfo(defaultValue = &quot;0&quot;) val confirmedUsableWithoutExpiry: Boolean,</b>
+&nbsp;)
+&nbsp;
+&nbsp;/** Room persistence model for recipe data. */
+&nbsp;@Entity(tableName = &quot;recipes&quot;)
+&nbsp;data class RecipeEntity(
+&nbsp;    @PrimaryKey val id: String,
+&nbsp;    val title: String,
+&nbsp;    val baseServings: Int,
+&nbsp;    val ingredientsJson: String,
+&nbsp;    val stepsJson: String,
+&nbsp;    val imageUrl: String?,
+&nbsp;)
+&nbsp;
+&nbsp;/** Room persistence model for recipe search data. */
+&nbsp;@Entity(tableName = &quot;recipe_searches&quot;)
+&nbsp;data class RecipeSearchEntity(
+&nbsp;    @PrimaryKey val query: String,
+&nbsp;    val summariesJson: String,
+&nbsp;    val updatedAtEpochMillis: Long,
+&nbsp;)
+&nbsp;
+&nbsp;/** Room persistence model for meal plan data. */
+&nbsp;@Entity(tableName = &quot;meal_plan_selections&quot;)
+&nbsp;data class MealPlanEntity(
+&nbsp;    @PrimaryKey val recipeId: String,
+&nbsp;    val portions: Int,
+&nbsp;)
+&nbsp;
+&nbsp;/** Room persistence model for shopping item data. */
+&nbsp;@Entity(tableName = &quot;shopping_items&quot;)
+&nbsp;data class ShoppingItemEntity(
+&nbsp;    @PrimaryKey val id: String,
+&nbsp;    val name: String,
+&nbsp;    val quantity: String,
+&nbsp;    val unit: String,
+&nbsp;    val source: String,
+&nbsp;    val checked: Boolean,
+&nbsp;    val productId: String?,
+&nbsp;)
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

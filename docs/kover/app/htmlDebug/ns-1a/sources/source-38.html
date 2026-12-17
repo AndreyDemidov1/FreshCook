@@ -1,0 +1,256 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > FreshCookStatePanelKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.ui.components</a>
+</div>
+
+<h1>Coverage Summary for Class: FreshCookStatePanelKt (com.example.freshcook.presentation.ui.components)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">FreshCookStatePanelKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/4)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/28)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/64)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/775)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.ui.components
+&nbsp;
+&nbsp;import androidx.annotation.DrawableRes
+&nbsp;import androidx.annotation.StringRes
+&nbsp;import androidx.compose.foundation.layout.Arrangement
+&nbsp;import androidx.compose.foundation.layout.Box
+&nbsp;import androidx.compose.foundation.layout.Column
+&nbsp;import androidx.compose.foundation.layout.Row
+&nbsp;import androidx.compose.foundation.layout.fillMaxWidth
+&nbsp;import androidx.compose.foundation.layout.heightIn
+&nbsp;import androidx.compose.foundation.layout.padding
+&nbsp;import androidx.compose.foundation.layout.size
+&nbsp;import androidx.compose.foundation.shape.CircleShape
+&nbsp;import androidx.compose.foundation.shape.RoundedCornerShape
+&nbsp;import androidx.compose.material3.Card
+&nbsp;import androidx.compose.material3.CardDefaults
+&nbsp;import androidx.compose.material3.CircularProgressIndicator
+&nbsp;import androidx.compose.material3.Icon
+&nbsp;import androidx.compose.material3.MaterialTheme
+&nbsp;import androidx.compose.material3.Surface
+&nbsp;import androidx.compose.material3.Text
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.ui.Alignment
+&nbsp;import androidx.compose.ui.Modifier
+&nbsp;import androidx.compose.ui.res.painterResource
+&nbsp;import androidx.compose.ui.res.stringResource
+&nbsp;import androidx.compose.ui.text.font.FontWeight
+&nbsp;import androidx.compose.ui.text.style.TextAlign
+&nbsp;import androidx.compose.ui.unit.dp
+&nbsp;import com.example.freshcook.R
+&nbsp;import com.example.freshcook.presentation.common.LocalCompactHeight
+&nbsp;
+&nbsp;/** State model used to render fresh cook screen. */
+&nbsp;enum class FreshCookScreenState(
+&nbsp;    @param:StringRes val titleRes: Int,
+&nbsp;    @param:StringRes val descriptionRes: Int,
+&nbsp;    @param:DrawableRes val iconRes: Int,
+&nbsp;) {
+&nbsp;    EMPTY(R.string.dobav_pervyy_produkt, R.string.nachni_s_ruchnogo_vvoda, R.drawable.ic_plus_large),
+&nbsp;    LOADING(R.string.podbiraem_retsepty, R.string.proveryaem_dostupnye_ingredienty, R.drawable.ic_recipe_large),
+&nbsp;    OFFLINE(R.string.net_soedineniya, R.string.lokalnye_dannye_sokhraneny, R.drawable.ic_wifi),
+&nbsp;    ERROR(R.string.oshibka_servera, R.string.prover_soedinenie_i_povtori, R.drawable.ic_exclamation),
+&nbsp;    NO_CAMERA(R.string.kamera_nedostupna, R.string.razreshi_dostup_ili_vvedi, R.drawable.ic_camera),
+&nbsp;}
+&nbsp;
+&nbsp;/** Содержимое карточек пустых состояний, ошибок и загрузки из макетов. */
+<b class="nc">&nbsp;@Composable</b>
+&nbsp;fun FreshCookStatePanel(
+&nbsp;    state: FreshCookScreenState,
+<b class="nc">&nbsp;    modifier: Modifier = Modifier,</b>
+<b class="nc">&nbsp;    title: String = stringResource(state.titleRes),</b>
+<b class="nc">&nbsp;    description: String = stringResource(state.descriptionRes),</b>
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val compactHeight = LocalCompactHeight.current</b>
+<b class="nc">&nbsp;    Card(</b>
+<b class="nc">&nbsp;        modifier = modifier.fillMaxWidth(),</b>
+<b class="nc">&nbsp;        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),</b>
+<b class="nc">&nbsp;        shape = RoundedCornerShape(18.dp),</b>
+<b class="nc">&nbsp;    ) {</b>
+<b class="nc">&nbsp;        if (compactHeight) {</b>
+<b class="nc">&nbsp;            Row(</b>
+<b class="nc">&nbsp;                modifier = Modifier.fillMaxWidth().padding(12.dp),</b>
+<b class="nc">&nbsp;                horizontalArrangement = Arrangement.spacedBy(12.dp),</b>
+<b class="nc">&nbsp;                verticalAlignment = Alignment.CenterVertically,</b>
+&nbsp;            ) {
+<b class="nc">&nbsp;                StatePanelIcon(state, compact = true)</b>
+<b class="nc">&nbsp;                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {</b>
+<b class="nc">&nbsp;                    Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)</b>
+<b class="nc">&nbsp;                    Text(</b>
+<b class="nc">&nbsp;                        description,</b>
+<b class="nc">&nbsp;                        style = MaterialTheme.typography.bodyMedium,</b>
+<b class="nc">&nbsp;                        color = MaterialTheme.colorScheme.onSurfaceVariant,</b>
+&nbsp;                    )
+<b class="nc">&nbsp;                }</b>
+<b class="nc">&nbsp;            }</b>
+<b class="nc">&nbsp;        } else {</b>
+<b class="nc">&nbsp;            Column(</b>
+<b class="nc">&nbsp;                modifier = Modifier.fillMaxWidth().heightIn(min = 328.dp).padding(24.dp),</b>
+<b class="nc">&nbsp;                verticalArrangement = Arrangement.Center,</b>
+<b class="nc">&nbsp;                horizontalAlignment = Alignment.CenterHorizontally,</b>
+&nbsp;            ) {
+<b class="nc">&nbsp;                StatePanelIcon(state, compact = false)</b>
+<b class="nc">&nbsp;                Text(</b>
+<b class="nc">&nbsp;                    text = title,</b>
+<b class="nc">&nbsp;                    modifier = Modifier.padding(top = 22.dp),</b>
+<b class="nc">&nbsp;                    style = MaterialTheme.typography.bodyLarge,</b>
+<b class="nc">&nbsp;                    fontWeight = FontWeight.Bold,</b>
+<b class="nc">&nbsp;                    textAlign = TextAlign.Center,</b>
+&nbsp;                )
+<b class="nc">&nbsp;                Text(</b>
+<b class="nc">&nbsp;                    text = description,</b>
+<b class="nc">&nbsp;                    modifier = Modifier.padding(top = 12.dp).heightIn(min = 40.dp),</b>
+<b class="nc">&nbsp;                    style = MaterialTheme.typography.bodyMedium,</b>
+<b class="nc">&nbsp;                    color = MaterialTheme.colorScheme.onSurfaceVariant,</b>
+<b class="nc">&nbsp;                    textAlign = TextAlign.Center,</b>
+&nbsp;                )
+<b class="nc">&nbsp;            }</b>
+&nbsp;        }
+&nbsp;    }
+<b class="nc">&nbsp;}</b>
+&nbsp;
+&nbsp;@Composable
+&nbsp;private fun StatePanelIcon(
+&nbsp;    state: FreshCookScreenState,
+&nbsp;    compact: Boolean,
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    Surface(</b>
+<b class="nc">&nbsp;        modifier = Modifier.size(if (compact) 56.dp else 132.dp),</b>
+<b class="nc">&nbsp;        shape = CircleShape,</b>
+<b class="nc">&nbsp;        color = MaterialTheme.colorScheme.surfaceVariant,</b>
+<b class="nc">&nbsp;    ) {</b>
+<b class="nc">&nbsp;        Box(contentAlignment = Alignment.Center) {</b>
+<b class="nc">&nbsp;            Icon(</b>
+<b class="nc">&nbsp;                painter = painterResource(state.iconRes),</b>
+<b class="nc">&nbsp;                contentDescription = null,</b>
+<b class="nc">&nbsp;                modifier = Modifier.size(if (compact) 28.dp else 58.dp),</b>
+<b class="nc">&nbsp;                tint = freshCookIconTintForTheme(state.iconRes),</b>
+&nbsp;            )
+<b class="nc">&nbsp;            if (state == FreshCookScreenState.LOADING) {</b>
+<b class="nc">&nbsp;                CircularProgressIndicator(</b>
+<b class="nc">&nbsp;                    modifier = Modifier.size(if (compact) 44.dp else 92.dp),</b>
+<b class="nc">&nbsp;                    color = MaterialTheme.colorScheme.primary,</b>
+<b class="nc">&nbsp;                    strokeWidth = 3.dp,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;        }</b>
+&nbsp;    }
+<b class="nc">&nbsp;}</b>
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

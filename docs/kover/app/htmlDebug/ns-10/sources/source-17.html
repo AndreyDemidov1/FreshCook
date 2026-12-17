@@ -1,0 +1,202 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > SyncOverviewScreenKt</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.presentation.account</a>
+</div>
+
+<h1>Coverage Summary for Class: SyncOverviewScreenKt (com.example.freshcook.presentation.account)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">SyncOverviewScreenKt</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/5)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/24)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/39)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/467)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.presentation.account
+&nbsp;
+&nbsp;import androidx.compose.material3.MaterialTheme
+&nbsp;import androidx.compose.material3.Text
+&nbsp;import androidx.compose.runtime.Composable
+&nbsp;import androidx.compose.ui.platform.LocalResources
+&nbsp;import com.example.freshcook.R
+&nbsp;import com.example.freshcook.presentation.common.FreshCookScreenFrame
+&nbsp;import com.example.freshcook.presentation.common.russianPlural
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookSyncState
+&nbsp;import com.example.freshcook.presentation.ui.components.FreshCookSyncStatusCard
+&nbsp;
+&nbsp;/** Renders the sync overview screen from the supplied state and event callbacks. */
+&nbsp;@Composable
+&nbsp;fun SyncOverviewScreen(
+&nbsp;    stockCount: Int,
+&nbsp;    recipeCount: Int,
+&nbsp;    signedIn: Boolean,
+&nbsp;    darkTheme: Boolean,
+&nbsp;    onThemeChange: (Boolean) -&gt; Unit,
+&nbsp;    onBack: () -&gt; Unit,
+&nbsp;    snackbarHost: @Composable () -&gt; Unit,
+<b class="nc">&nbsp;) {</b>
+<b class="nc">&nbsp;    val texts = LocalResources.current</b>
+<b class="nc">&nbsp;    FreshCookScreenFrame(</b>
+<b class="nc">&nbsp;        title = texts.getString(R.string.sync),</b>
+<b class="nc">&nbsp;        subtitle = texts.getString(R.string.khranenie_i_sokhrannost_dannykh),</b>
+<b class="nc">&nbsp;        darkTheme = darkTheme,</b>
+<b class="nc">&nbsp;        onThemeChange = onThemeChange,</b>
+<b class="nc">&nbsp;        onBack = onBack,</b>
+<b class="nc">&nbsp;        snackbarHost = snackbarHost,</b>
+<b class="nc">&nbsp;        content = {</b>
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                FreshCookSyncStatusCard(</b>
+<b class="nc">&nbsp;                    state = FreshCookSyncState.NOT_CONNECTED,</b>
+<b class="nc">&nbsp;                    statusText = texts.getString(R.string.oblachnaya_sinkhronizatsiya_eschyo_ne),</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                Text(</b>
+<b class="nc">&nbsp;                    texts.getString(</b>
+<b class="nc">&nbsp;                        R.string.local_data_summary,</b>
+<b class="nc">&nbsp;                        stockCount,</b>
+<b class="nc">&nbsp;                        russianPlural(</b>
+<b class="nc">&nbsp;                            stockCount,</b>
+<b class="nc">&nbsp;                            texts.getString(R.string.stock_batch_one),</b>
+<b class="nc">&nbsp;                            texts.getString(R.string.stock_batch_few),</b>
+<b class="nc">&nbsp;                            texts.getString(R.string.stock_batch_many),</b>
+&nbsp;                        ),
+<b class="nc">&nbsp;                        recipeCount,</b>
+<b class="nc">&nbsp;                        russianPlural(</b>
+<b class="nc">&nbsp;                            recipeCount,</b>
+<b class="nc">&nbsp;                            texts.getString(R.string.saved_recipe_one),</b>
+<b class="nc">&nbsp;                            texts.getString(R.string.saved_recipe_few),</b>
+<b class="nc">&nbsp;                            texts.getString(R.string.saved_recipe_many),</b>
+&nbsp;                        ),
+&nbsp;                    ),
+<b class="nc">&nbsp;                    style = MaterialTheme.typography.bodyLarge,</b>
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            item {</b>
+<b class="nc">&nbsp;                Text(</b>
+<b class="nc">&nbsp;                    if (signedIn) {</b>
+<b class="nc">&nbsp;                        texts.getString(R.string.vkhod_vypolnen_dannye_v)</b>
+&nbsp;                    } else {
+<b class="nc">&nbsp;                        texts.getString(R.string.vkhod_v_akkaunt_potrebuetsya) +</b>
+<b class="nc">&nbsp;                            texts.getString(R.string.seychas_produkty_i_retsepty)</b>
+&nbsp;                    },
+<b class="nc">&nbsp;                    color = MaterialTheme.colorScheme.onSurfaceVariant,</b>
+&nbsp;                )
+&nbsp;            }
+&nbsp;        },
+&nbsp;    )
+<b class="nc">&nbsp;}</b>
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

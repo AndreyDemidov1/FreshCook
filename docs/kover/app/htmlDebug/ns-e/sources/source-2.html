@@ -1,0 +1,213 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > MlKitCameraScanSession</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.platform.scanner</a>
+</div>
+
+<h1>Coverage Summary for Class: MlKitCameraScanSession (com.example.freshcook.platform.scanner)</h1>
+
+<table class="coverageStats">
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Class, %
+</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">MlKitCameraScanSession</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/26)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/44)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/245)
+  </span>
+</td>
+</tr>
+
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.platform.scanner
+&nbsp;
+&nbsp;import android.content.Context
+&nbsp;import androidx.camera.core.ExperimentalGetImage
+&nbsp;import androidx.camera.core.ImageAnalysis
+&nbsp;import androidx.core.content.ContextCompat
+&nbsp;import com.example.freshcook.domain.common.expandedUpcE
+&nbsp;import com.example.freshcook.domain.common.scannedProductGtin
+&nbsp;import com.example.freshcook.domain.scanner.ScanResult
+&nbsp;import com.google.mlkit.vision.barcode.BarcodeScannerOptions
+&nbsp;import com.google.mlkit.vision.barcode.BarcodeScanning
+&nbsp;import com.google.mlkit.vision.barcode.common.Barcode
+&nbsp;import com.google.mlkit.vision.common.InputImage
+&nbsp;import kotlinx.coroutines.CompletableDeferred
+&nbsp;
+&nbsp;/** Camera analysis session backed by ML Kit barcode recognition. */
+&nbsp;@androidx.annotation.OptIn(ExperimentalGetImage::class)
+<b class="nc">&nbsp;class MlKitCameraScanSession(</b>
+&nbsp;    context: Context,
+&nbsp;    onError: (String) -&gt; Unit,
+&nbsp;) : CameraScanSession {
+<b class="nc">&nbsp;    private val executor = ContextCompat.getMainExecutor(context)</b>
+&nbsp;    private val options =
+&nbsp;        BarcodeScannerOptions
+<b class="nc">&nbsp;            .Builder()</b>
+<b class="nc">&nbsp;            .setBarcodeFormats(</b>
+<b class="nc">&nbsp;                Barcode.FORMAT_EAN_8,</b>
+<b class="nc">&nbsp;                Barcode.FORMAT_EAN_13,</b>
+<b class="nc">&nbsp;                Barcode.FORMAT_UPC_A,</b>
+<b class="nc">&nbsp;                Barcode.FORMAT_UPC_E,</b>
+<b class="nc">&nbsp;                Barcode.FORMAT_ITF,</b>
+<b class="nc">&nbsp;                Barcode.FORMAT_CODE_128,</b>
+<b class="nc">&nbsp;                Barcode.FORMAT_QR_CODE,</b>
+<b class="nc">&nbsp;                Barcode.FORMAT_DATA_MATRIX,</b>
+<b class="nc">&nbsp;            ).build()</b>
+<b class="nc">&nbsp;    private val scanner = BarcodeScanning.getClient(options)</b>
+<b class="nc">&nbsp;    private val result = CompletableDeferred&lt;ScanResult&gt;()</b>
+<b class="nc">&nbsp;    private var active = true</b>
+<b class="nc">&nbsp;    override val analysis = ImageAnalysis.Builder().setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST).build()</b>
+&nbsp;
+<b class="nc">&nbsp;    init {</b>
+<b class="nc">&nbsp;        analysis.setAnalyzer(executor) { frame -&gt;</b>
+<b class="nc">&nbsp;            val image = frame.image</b>
+<b class="nc">&nbsp;            if (!active || result.isCompleted || image == null) {</b>
+&nbsp;                frame.close()
+&nbsp;            } else {
+<b class="nc">&nbsp;                try {</b>
+<b class="nc">&nbsp;                    scanner</b>
+<b class="nc">&nbsp;                        .process(InputImage.fromMediaImage(image, frame.imageInfo.rotationDegrees))</b>
+<b class="nc">&nbsp;                        .addOnSuccessListener(executor) { codes -&gt;</b>
+<b class="nc">&nbsp;                            if (active &amp;&amp; !result.isCompleted &amp;&amp; codes.isNotEmpty()) {</b>
+<b class="nc">&nbsp;                                val gtin =</b>
+<b class="nc">&nbsp;                                    codes.firstNotNullOfOrNull { code -&gt;</b>
+<b class="nc">&nbsp;                                        code.rawValue?.let { raw -&gt;</b>
+<b class="nc">&nbsp;                                            if (code.format == Barcode.FORMAT_UPC_E) expandedUpcE(raw) else scannedProductGtin(raw)</b>
+<b class="nc">&nbsp;                                        }</b>
+&nbsp;                                    }
+<b class="nc">&nbsp;                                if (gtin != null) {</b>
+<b class="nc">&nbsp;                                    result.complete(ScanResult.Detected(gtin))</b>
+&nbsp;                                } else {
+<b class="nc">&nbsp;                                    onError(&quot;Код распознан, но не содержит поддерживаемого GTIN&quot;)</b>
+&nbsp;                                }
+&nbsp;                            }
+<b class="nc">&nbsp;                        }.addOnFailureListener(executor) {</b>
+<b class="nc">&nbsp;                            if (active) onError(&quot;Не удалось распознать код. Попробуй ещё раз.&quot;)</b>
+<b class="nc">&nbsp;                        }.addOnCompleteListener(executor) { frame.close() }</b>
+&nbsp;                } catch (_: Exception) {
+&nbsp;                    frame.close()
+<b class="nc">&nbsp;                    if (active) onError(&quot;Не удалось обработать кадр&quot;)</b>
+&nbsp;                }
+&nbsp;            }
+&nbsp;        }
+<b class="nc">&nbsp;    }</b>
+&nbsp;
+&nbsp;    /** Performs a barcode scan and returns its outcome. */
+<b class="nc">&nbsp;    override suspend fun scan(): ScanResult = result.await()</b>
+&nbsp;
+&nbsp;    /** Closes the scanner session and releases its resources. */
+&nbsp;    override fun close() {
+<b class="nc">&nbsp;        active = false</b>
+<b class="nc">&nbsp;        analysis.clearAnalyzer()</b>
+<b class="nc">&nbsp;        result.complete(ScanResult.Cancelled)</b>
+<b class="nc">&nbsp;        scanner.close()</b>
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

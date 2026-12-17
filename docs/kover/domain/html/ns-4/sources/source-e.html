@@ -1,0 +1,200 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>domain Coverage Report > GenerateShoppingListUseCase</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: domain<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.domain.usecase</a>
+</div>
+
+<h1>Coverage Summary for Class: GenerateShoppingListUseCase (com.example.freshcook.domain.usecase)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">GenerateShoppingListUseCase</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    83,3%
+  </span>
+  <span class="absValue">
+    (10/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (27/27)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    98,3%
+  </span>
+  <span class="absValue">
+    (175/178)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">GenerateShoppingListUseCase$invoke$1</td>
+    <td class="coverageStat"/>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    83,3%
+  </span>
+  <span class="absValue">
+    (10/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (27/27)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    98,3%
+  </span>
+  <span class="absValue">
+    (175/178)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.domain.usecase
+&nbsp;
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.model.ShoppingItem
+&nbsp;import com.example.freshcook.domain.model.ShoppingSource
+&nbsp;import com.example.freshcook.domain.repository.ShoppingRepository
+&nbsp;
+&nbsp;/** Атомарно заменяет только GENERATED; ручные покупки не затрагиваются. */
+<b class="fc">&nbsp;class GenerateShoppingListUseCase(</b>
+<b class="fc">&nbsp;    private val calculator: CalculateMissingIngredientsUseCase,</b>
+<b class="fc">&nbsp;    private val shopping: ShoppingRepository,</b>
+&nbsp;) {
+&nbsp;    /** Calculates missing ingredients and replaces the generated part of the shopping list. */
+&nbsp;    suspend operator fun invoke(): DomainResult&lt;List&lt;ShoppingItem&gt;&gt; {
+<b class="fc">&nbsp;        val calculation =</b>
+<b class="fc">&nbsp;            when (val result = calculator()) {</b>
+<b class="pc">&nbsp;                is DomainResult.Failure -&gt; return result</b>
+<b class="fc">&nbsp;                is DomainResult.Success -&gt; result.value</b>
+&nbsp;            }
+&nbsp;        // Сохраняем отметку &quot;куплено&quot; только если потребность не изменилась.
+<b class="fc">&nbsp;        val oldItems = shopping.getItems().associateBy { it.id }</b>
+<b class="fc">&nbsp;        val generated =</b>
+<b class="fc">&nbsp;            calculation.missing.map { missing -&gt;</b>
+<b class="fc">&nbsp;                ShoppingItem(</b>
+<b class="fc">&nbsp;                    id = &quot;generated:${missing.productId ?: missing.name.trim().lowercase()}:${missing.unit.name}&quot;,</b>
+<b class="fc">&nbsp;                    name = missing.name,</b>
+<b class="fc">&nbsp;                    quantity = missing.quantity,</b>
+<b class="fc">&nbsp;                    unit = missing.unit,</b>
+<b class="fc">&nbsp;                    productId = missing.productId,</b>
+<b class="fc">&nbsp;                    source = ShoppingSource.GENERATED,</b>
+<b class="fc">&nbsp;                ).let { item -&gt;</b>
+<b class="fc">&nbsp;                    val previous = oldItems[item.id]</b>
+<b class="fc">&nbsp;                    if (previous?.source == ShoppingSource.GENERATED &amp;&amp; previous.quantity == item.quantity) {</b>
+<b class="fc">&nbsp;                        item.copy(checked = previous.checked)</b>
+&nbsp;                    } else {
+<b class="fc">&nbsp;                        item</b>
+<b class="fc">&nbsp;                    }</b>
+<b class="fc">&nbsp;                }</b>
+&nbsp;            }
+<b class="fc">&nbsp;        return when (val saved = shopping.replaceGeneratedItems(generated)) {</b>
+<b class="pc">&nbsp;            is DomainResult.Failure -&gt; saved</b>
+<b class="fc">&nbsp;            is DomainResult.Success -&gt; DomainResult.Success(generated)</b>
+&nbsp;        }
+&nbsp;    }
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

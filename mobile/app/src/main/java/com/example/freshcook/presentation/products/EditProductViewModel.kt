@@ -25,76 +25,86 @@ import javax.inject.Inject
 
 /** Manages edit product UI state and delegates operations to domain use cases. */
 @HiltViewModel
-class EditProductViewModel
+class EditProductViewModel internal constructor(
+    route: EditProductRoute,
+    observeStock: ObserveStockEntriesUseCase,
+    private val edit: EditProductStockUseCase,
+) : ViewModel() {
+    /** Resolves the typed navigation arguments in the Android entry point. */
     @Inject
     constructor(
         savedStateHandle: SavedStateHandle,
         observeStock: ObserveStockEntriesUseCase,
-        private val edit: EditProductStockUseCase,
-    ) : ViewModel() {
-        private val batchId = savedStateHandle.toRoute<EditProductRoute>().batchId
-        val entry =
-            observeStock()
-                .map { entries -> entries.firstOrNull { it.batch.id == batchId } }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-        val saving = MutableStateFlow(false)
-        val errors = MutableStateFlow<Map<String, String>>(emptyMap())
-        private val messagesFlow = MutableSharedFlow<String>(extraBufferCapacity = 1)
-        val messages = messagesFlow.asSharedFlow()
-        private val savedFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-        val saved = savedFlow.asSharedFlow()
+        edit: EditProductStockUseCase,
+    ) : this(
+        savedStateHandle.toRoute<EditProductRoute>(),
+        observeStock,
+        edit,
+    )
 
-        /** Submits edited product and stock information through the domain scenario. */
-        fun save(
-            name: String,
-            quantity: String,
-            unit: MeasurementUnit,
-            storage: String,
-            expiry: String,
-            withoutExpiry: Boolean,
-            categoryId: String?,
-            gtin: String,
-            customImageUri: String?,
-        ) {
-            val current: StockEntry = entry.value ?: return
-            if (saving.value) return
-            viewModelScope.launch {
-                saving.value = true
-                errors.value = emptyMap()
-                try {
-                    when (
-                        val result =
-                            edit(
-                                current,
-                                name,
-                                quantity,
-                                unit,
-                                storage,
-                                expiry,
-                                withoutExpiry,
-                                categoryId,
-                                gtin,
-                                customImageUri,
-                            )
-                    ) {
-                        is DomainResult.Success -> {
-                            savedFlow.emit(Unit)
-                        }
+    private val batchId = route.batchId
+    val entry =
+        observeStock()
+            .map { entries -> entries.firstOrNull { it.batch.id == batchId } }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val saving = MutableStateFlow(false)
+    val errors = MutableStateFlow<Map<String, String>>(emptyMap())
+    private val messagesFlow = MutableSharedFlow<String>(extraBufferCapacity = 1)
+    val messages = messagesFlow.asSharedFlow()
+    private val savedFlow = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val saved = savedFlow.asSharedFlow()
 
-                        is DomainResult.Failure -> {
-                            when (val error = result.error) {
-                                is DomainError.InvalidInput -> errors.value = mapOf(error.field to error.reason)
-                                else -> messagesFlow.emit(error.userMessage())
-                            }
+    /** Submits edited product and stock information through the domain scenario. */
+    fun save(
+        name: String,
+        quantity: String,
+        unit: MeasurementUnit,
+        storage: String,
+        expiry: String,
+        withoutExpiry: Boolean,
+        categoryId: String?,
+        gtin: String,
+        customImageUri: String?,
+    ) {
+        val current: StockEntry = entry.value ?: return
+        if (saving.value) return
+        viewModelScope.launch {
+            saving.value = true
+            errors.value = emptyMap()
+            try {
+                when (
+                    val result =
+                        edit(
+                            current,
+                            name,
+                            quantity,
+                            unit,
+                            storage,
+                            expiry,
+                            withoutExpiry,
+                            categoryId,
+                            gtin,
+                            customImageUri,
+                        )
+                ) {
+                    is DomainResult.Success -> {
+                        savedFlow.emit(Unit)
+                    }
+
+                    is DomainResult.Failure -> {
+                        when (val error = result.error) {
+                            is DomainError.InvalidInput -> errors.value = mapOf(error.field to error.reason)
+                            else -> messagesFlow.emit(error.userMessage())
                         }
                     }
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    messagesFlow.emit("Не удалось изменить продукт")
-                } finally {
-                    saving.value = false
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                messagesFlow.emit("Не удалось изменить продукт")
+            } finally {
+                saving.value = false
             }
         }
     }
+}

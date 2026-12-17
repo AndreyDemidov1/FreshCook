@@ -1,0 +1,354 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > AuthResponseDto</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.data.remote.auth</a>
+</div>
+
+<h1>Coverage Summary for Class: AuthResponseDto (com.example.freshcook.data.remote.auth)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">AuthResponseDto</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    25,9%
+  </span>
+  <span class="absValue">
+    (14/54)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (8/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    52,7%
+  </span>
+  <span class="absValue">
+    (156/296)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">AuthResponseDto$Companion</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (2/2)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (3/3)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    25,9%
+  </span>
+  <span class="absValue">
+    (14/54)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (9/9)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    53%
+  </span>
+  <span class="absValue">
+    (158/298)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.data.remote.auth
+&nbsp;
+&nbsp;import kotlinx.serialization.SerialName
+&nbsp;import kotlinx.serialization.Serializable
+&nbsp;import kotlinx.serialization.json.JsonObject
+&nbsp;import retrofit2.http.Body
+&nbsp;import retrofit2.http.DELETE
+&nbsp;import retrofit2.http.GET
+&nbsp;import retrofit2.http.Header
+&nbsp;import retrofit2.http.Headers
+&nbsp;import retrofit2.http.PATCH
+&nbsp;import retrofit2.http.POST
+&nbsp;import retrofit2.http.PUT
+&nbsp;import retrofit2.http.Query
+&nbsp;
+&nbsp;/** Email and password payload for the Supabase token endpoint. */
+&nbsp;@Serializable
+&nbsp;data class AuthCredentialsDto(
+&nbsp;    val email: String,
+&nbsp;    val password: String,
+&nbsp;)
+&nbsp;
+&nbsp;/** Registration payload for Supabase Auth. */
+&nbsp;@Serializable
+&nbsp;data class SignupDto(
+&nbsp;    val email: String,
+&nbsp;    val password: String,
+&nbsp;    val data: Map&lt;String, String&gt;,
+&nbsp;)
+&nbsp;
+&nbsp;/** Email payload for a Supabase password recovery request. */
+&nbsp;@Serializable
+&nbsp;data class RecoverDto(
+&nbsp;    val email: String,
+&nbsp;)
+&nbsp;
+&nbsp;/** Payload for requesting a replacement signup confirmation message. */
+&nbsp;@Serializable
+&nbsp;data class ResendConfirmationDto(
+&nbsp;    val email: String,
+&nbsp;    val type: String,
+&nbsp;)
+&nbsp;
+&nbsp;/** Payload containing an email OTP and its verification purpose. */
+&nbsp;@Serializable
+&nbsp;data class VerifyEmailCodeDto(
+&nbsp;    val email: String,
+&nbsp;    val token: String,
+&nbsp;    val type: String,
+&nbsp;)
+&nbsp;
+&nbsp;/** New password payload for the authenticated user endpoint. */
+&nbsp;@Serializable
+&nbsp;data class ChangePasswordDto(
+&nbsp;    val password: String,
+&nbsp;)
+&nbsp;
+&nbsp;/** Refresh token payload for renewing a Supabase session. */
+&nbsp;@Serializable
+&nbsp;data class RefreshDto(
+&nbsp;    @SerialName(&quot;refresh_token&quot;) val refreshToken: String,
+&nbsp;)
+&nbsp;
+&nbsp;/** Payload for updating Supabase account metadata. */
+&nbsp;@Serializable
+&nbsp;data class UpdateAccountDto(
+&nbsp;    val data: Map&lt;String, String&gt;,
+&nbsp;)
+&nbsp;
+&nbsp;/** Serialized user information returned by Supabase Auth. */
+&nbsp;@Serializable
+&nbsp;data class AuthUserDto(
+&nbsp;    val id: String,
+&nbsp;    val email: String? = null,
+&nbsp;    @SerialName(&quot;user_metadata&quot;) val metadata: JsonObject = JsonObject(emptyMap()),
+&nbsp;    @SerialName(&quot;email_confirmed_at&quot;) val emailConfirmedAt: String? = null,
+&nbsp;)
+&nbsp;
+&nbsp;/** Serialized authentication response containing user and session information. */
+<b class="pc">&nbsp;@Serializable</b>
+&nbsp;data class AuthResponseDto(
+<b class="fc">&nbsp;    @SerialName(&quot;access_token&quot;) val accessToken: String? = null,</b>
+<b class="fc">&nbsp;    @SerialName(&quot;refresh_token&quot;) val refreshToken: String? = null,</b>
+<b class="fc">&nbsp;    @SerialName(&quot;expires_in&quot;) val expiresIn: Long = 3600,</b>
+<b class="fc">&nbsp;    val user: AuthUserDto? = null,</b>
+&nbsp;    // В зависимости от настроек Supabase регистрация возвращает user без токенов.
+<b class="fc">&nbsp;    val id: String? = null,</b>
+<b class="fc">&nbsp;    val email: String? = null,</b>
+<b class="fc">&nbsp;    @SerialName(&quot;user_metadata&quot;) val metadata: JsonObject = JsonObject(emptyMap()),</b>
+&nbsp;)
+&nbsp;
+&nbsp;/** Serialized error fields returned by Supabase Auth. */
+&nbsp;@Serializable
+&nbsp;data class AuthApiErrorDto(
+&nbsp;    val message: String? = null,
+&nbsp;    val msg: String? = null,
+&nbsp;    val code: Int? = null,
+&nbsp;    @SerialName(&quot;error_code&quot;) val errorCode: String? = null,
+&nbsp;)
+&nbsp;
+&nbsp;/** Retrofit contract for Supabase Auth and related account endpoints. */
+&nbsp;interface SupabaseAuthApi {
+&nbsp;    /** Authenticates using the supplied credentials. */
+&nbsp;    @POST(&quot;auth/v1/token&quot;)
+&nbsp;    suspend fun signIn(
+&nbsp;        @Query(&quot;grant_type&quot;) type: String = &quot;password&quot;,
+&nbsp;        @Body credentials: AuthCredentialsDto,
+&nbsp;    ): AuthResponseDto
+&nbsp;
+&nbsp;    /** Submits a refresh token to the Supabase token endpoint. */
+&nbsp;    @POST(&quot;auth/v1/token&quot;)
+&nbsp;    suspend fun refresh(
+&nbsp;        @Query(&quot;grant_type&quot;) type: String = &quot;refresh_token&quot;,
+&nbsp;        @Body refresh: RefreshDto,
+&nbsp;    ): AuthResponseDto
+&nbsp;
+&nbsp;    /** Submits account registration to the authentication endpoint. */
+&nbsp;    @POST(&quot;auth/v1/signup&quot;)
+&nbsp;    suspend fun signUp(
+&nbsp;        @Body registration: SignupDto,
+&nbsp;    ): AuthResponseDto
+&nbsp;
+&nbsp;    /** Requests a password recovery message. */
+&nbsp;    @POST(&quot;auth/v1/recover&quot;)
+&nbsp;    suspend fun recover(
+&nbsp;        @Body body: RecoverDto,
+&nbsp;    )
+&nbsp;
+&nbsp;    /** Requests a replacement signup confirmation email. */
+&nbsp;    @POST(&quot;auth/v1/resend&quot;)
+&nbsp;    suspend fun resendConfirmation(
+&nbsp;        @Body body: ResendConfirmationDto,
+&nbsp;    )
+&nbsp;
+&nbsp;    /** Submits an email code to the verification endpoint. */
+&nbsp;    @POST(&quot;auth/v1/verify&quot;)
+&nbsp;    suspend fun verifyEmailCode(
+&nbsp;        @Body body: VerifyEmailCodeDto,
+&nbsp;    ): AuthResponseDto
+&nbsp;
+&nbsp;    /** Sends a password update with the explicitly supplied authorization header. */
+&nbsp;    @PUT(&quot;auth/v1/user&quot;)
+&nbsp;    suspend fun changePassword(
+&nbsp;        @Header(&quot;Authorization&quot;) authorization: String,
+&nbsp;        @Body changes: ChangePasswordDto,
+&nbsp;    ): AuthUserDto
+&nbsp;
+&nbsp;    /** Requests the authenticated user from Supabase. */
+&nbsp;    @GET(&quot;auth/v1/user&quot;)
+&nbsp;    suspend fun getUser(): AuthUserDto
+&nbsp;
+&nbsp;    /** Sends account metadata changes to Supabase. */
+&nbsp;    @PUT(&quot;auth/v1/user&quot;)
+&nbsp;    suspend fun updateUser(
+&nbsp;        @Body changes: UpdateAccountDto,
+&nbsp;    ): AuthUserDto
+&nbsp;
+&nbsp;    /** Updates the user profile name. */
+&nbsp;    @Headers(&quot;Prefer: return=minimal&quot;)
+&nbsp;    @PATCH(&quot;rest/v1/profiles&quot;)
+&nbsp;    suspend fun updateProfileName(
+&nbsp;        @Query(&quot;auth_user_id&quot;) userFilter: String,
+&nbsp;        @Body body: Map&lt;String, String&gt;,
+&nbsp;    )
+&nbsp;
+&nbsp;    /** Requests deletion of the authenticated account. */
+&nbsp;    @DELETE(&quot;functions/v1/delete-account&quot;)
+&nbsp;    suspend fun deleteAccount()
+&nbsp;
+&nbsp;    /** Signs out the authenticated user. */
+&nbsp;    @POST(&quot;auth/v1/logout&quot;)
+&nbsp;    suspend fun signOut(
+&nbsp;        @Query(&quot;scope&quot;) scope: String = &quot;local&quot;,
+&nbsp;    )
+&nbsp;}
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>

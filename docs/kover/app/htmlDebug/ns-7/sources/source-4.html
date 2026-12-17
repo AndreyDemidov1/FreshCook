@@ -1,0 +1,323 @@
+
+
+
+<!DOCTYPE html>
+<html id="htmlId">
+<head>
+  <meta http-equiv="Content-Type" content="text/html;charset=UTF-8"> 
+  <title>app Coverage Report > RemoteCatalogDataSource</title>
+  <style type="text/css">
+    @import "../../css/coverage.css";
+    @import "../../css/idea.min.css";
+  </style>
+  <script type="text/javascript" src="../../js/highlight.min.js"></script>
+  <script type="text/javascript" src="../../js/highlightjs-line-numbers.min.js"></script>
+</head>
+
+<body>
+<div class="content">
+<div class="breadCrumbs">
+Current scope: app<span class="separator">|</span>    <a href="../../index.html">all classes</a>
+    <span class="separator">|</span>
+    <a href="../index.html">com.example.freshcook.data.remote</a>
+</div>
+
+<h1>Coverage Summary for Class: RemoteCatalogDataSource (com.example.freshcook.data.remote)</h1>
+
+<table class="coverageStats">
+
+<tr>
+  <th class="name">Class</th>
+<th class="coverageStat 
+">
+  Method, %
+</th>
+<th class="coverageStat 
+">
+  Branch, %
+</th>
+<th class="coverageStat 
+">
+  Line, %
+</th>
+<th class="coverageStat 
+">
+  Instruction, %
+</th>
+</tr>
+<tr>
+  <td class="name">RemoteCatalogDataSource</td>
+<td class="coverageStat">
+  <span class="percent">
+    62,5%
+  </span>
+  <span class="absValue">
+    (5/8)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (5/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    57,1%
+  </span>
+  <span class="absValue">
+    (12/21)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    62,4%
+  </span>
+  <span class="absValue">
+    (106/170)
+  </span>
+</td>
+</tr>
+  <tr>
+    <td class="name">RemoteCatalogDataSource$findProduct$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (23/23)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">RemoteCatalogDataSource$recipeDetails$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (23/23)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">RemoteCatalogDataSource$recipesByIngredient$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    0%
+  </span>
+  <span class="absValue">
+    (0/23)
+  </span>
+</td>
+  </tr>
+  <tr>
+    <td class="name">RemoteCatalogDataSource$searchRecipes$2</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+    <td class="coverageStat"/>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (1/1)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    100%
+  </span>
+  <span class="absValue">
+    (23/23)
+  </span>
+</td>
+  </tr>
+<tr>
+  <td class="name"><strong>Total</strong></td>
+<td class="coverageStat">
+  <span class="percent">
+    66,7%
+  </span>
+  <span class="absValue">
+    (8/12)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    50%
+  </span>
+  <span class="absValue">
+    (5/10)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    60%
+  </span>
+  <span class="absValue">
+    (15/25)
+  </span>
+</td>
+<td class="coverageStat">
+  <span class="percent">
+    66,8%
+  </span>
+  <span class="absValue">
+    (175/262)
+  </span>
+</td>
+</tr>
+</table>
+
+<br/>
+<br/>
+
+
+<pre>
+<code class="sourceCode" id="sourceCode">&nbsp;package com.example.freshcook.data.remote
+&nbsp;
+&nbsp;import com.example.freshcook.data.mapper.toDomain
+&nbsp;import com.example.freshcook.domain.common.DomainError
+&nbsp;import com.example.freshcook.domain.common.DomainResult
+&nbsp;import com.example.freshcook.domain.model.CatalogRecipeSummary
+&nbsp;import com.example.freshcook.domain.model.Product
+&nbsp;import com.example.freshcook.domain.model.Recipe
+&nbsp;import java.util.UUID
+&nbsp;import javax.inject.Inject
+&nbsp;
+&nbsp;/** Вызовы внешнего API каталога. */
+&nbsp;class RemoteCatalogDataSource
+<b class="fc">&nbsp;    @Inject</b>
+&nbsp;    constructor(
+<b class="fc">&nbsp;        private val api: CatalogApi,</b>
+<b class="fc">&nbsp;        private val executor: RemoteCallExecutor,</b>
+&nbsp;    ) {
+&nbsp;        /** Looks up product information by GTIN. */
+&nbsp;        suspend fun findProduct(gtin: String): DomainResult&lt;Product&gt; {
+<b class="fc">&nbsp;            if (!gtin.matches(Regex(&quot;[0-9]{8,14}&quot;))) {</b>
+<b class="fc">&nbsp;                return DomainResult.Failure(DomainError.InvalidInput(&quot;gtin&quot;, &quot;Введите 8–14 цифр&quot;))</b>
+&nbsp;            }
+&nbsp;            // ID создаётся один раз на результат удалённого поиска; сохранением управляет репозиторий.
+<b class="fc">&nbsp;            return executor.execute(request = { api.findProduct(gtin) }, convert = { dto -&gt;</b>
+<b class="fc">&nbsp;                dto.toDomain(localId = UUID.randomUUID().toString())</b>
+&nbsp;            })
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Searches the recipe catalog using the supplied query. */
+&nbsp;        suspend fun searchRecipes(query: String): DomainResult&lt;List&lt;CatalogRecipeSummary&gt;&gt; {
+<b class="fc">&nbsp;            val normalized = query.trim()</b>
+<b class="pc">&nbsp;            if (normalized.isEmpty() || normalized.length &gt; 100) {</b>
+<b class="nc">&nbsp;                return DomainResult.Failure(DomainError.InvalidInput(&quot;query&quot;, &quot;Запрос: от 1 до 100 символов&quot;))</b>
+&nbsp;            }
+<b class="fc">&nbsp;            return executor.execute({ api.searchRecipes(normalized) }) { it.items.map { dto -&gt; dto.toDomain() } }</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Loads details for the specified recipe. */
+&nbsp;        suspend fun recipeDetails(id: String): DomainResult&lt;Recipe&gt; {
+<b class="pc">&nbsp;            if (!id.matches(Regex(&quot;[0-9]{1,20}&quot;))) {</b>
+<b class="nc">&nbsp;                return DomainResult.Failure(DomainError.InvalidInput(&quot;id&quot;, &quot;Некорректный идентификатор рецепта&quot;))</b>
+&nbsp;            }
+<b class="fc">&nbsp;            return executor.execute({ api.recipeDetails(id) }) { it.toDomain() }</b>
+&nbsp;        }
+&nbsp;
+&nbsp;        /** Searches recipes using an ingredient as the query. */
+&nbsp;        suspend fun recipesByIngredient(ingredient: String): DomainResult&lt;List&lt;CatalogRecipeSummary&gt;&gt; {
+<b class="nc">&nbsp;            val normalized = ingredient.trim()</b>
+<b class="nc">&nbsp;            if (!normalized.matches(Regex(&quot;&quot;&quot;[\p{L}\p{N} _-]{1,80}&quot;&quot;&quot;))) {</b>
+<b class="nc">&nbsp;                return DomainResult.Failure(</b>
+<b class="nc">&nbsp;                    DomainError.InvalidInput(</b>
+<b class="nc">&nbsp;                        &quot;ingredient&quot;,</b>
+<b class="nc">&nbsp;                        &quot;Название ингредиента: от 1 до 80 символов (буквы, цифры, пробел, _ или -)&quot;,</b>
+&nbsp;                    ),
+&nbsp;                )
+&nbsp;            }
+<b class="nc">&nbsp;            return executor.execute({ api.recipesByIngredient(normalized) }) { it.items.map { dto -&gt; dto.toDomain() } }</b>
+&nbsp;        }
+&nbsp;    }
+</code>
+</pre>
+</div>
+
+<script type="text/javascript">
+(function() {
+    var msie = false, msie9 = false;
+    /*@cc_on
+      msie = true;
+      @if (@_jscript_version >= 9)
+        msie9 = true;
+      @end
+    @*/
+
+    if (!msie || msie && msie9) {
+      hljs.highlightAll()
+      hljs.initLineNumbersOnLoad();
+    }
+})();
+</script>
+
+<div class="footer">
+    
+    <div style="float:right;">generated on 2026-12-17 06:45</div>
+</div>
+</body>
+</html>
