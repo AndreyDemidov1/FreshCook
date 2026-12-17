@@ -1,0 +1,12 @@
+# WorkManager's internal Room database is instantiated through reflection.
+-keep class * extends androidx.room.RoomDatabase {
+    <init>();
+}
+
+# Preserve constructors used by WorkManager's reflective factories.
+-keep class * extends androidx.work.InputMerger {
+    <init>();
+}
+-keep class * extends androidx.work.ListenableWorker {
+    <init>(android.content.Context, androidx.work.WorkerParameters);
+}
